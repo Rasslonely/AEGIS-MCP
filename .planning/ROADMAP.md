@@ -8,7 +8,7 @@
   - [x] `01-03`: Shared runtime and artifact contracts (`tests/unit/01-03.test.ts`)
 
 - [ ] **Phase 02: Local Persistence and Recovery**
-  - [ ] `02-01`: SQLite schema and migration (`tests/unit/02-01.test.ts`)
+  - [x] `02-01`: SQLite schema and migration (`tests/unit/02-01.test.ts`)
   - [ ] `02-02`: Transactional state repository (`tests/unit/02-02.test.ts`)
   - [ ] `02-03`: Recovery and single-writer fencing (`tests/unit/02-03.test.ts`)
 
