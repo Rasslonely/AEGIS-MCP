@@ -3,8 +3,8 @@
 - **Active Phase:** 03
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 7 / 48
-- **Current Focus:** Execution Unit 03-02
+- **Completed Units:** 8 / 48
+- **Current Focus:** Execution Unit 03-03
 - **Status:** In progress (Phase 03 via Kiro V3)
 
 ## Execution History
@@ -14,4 +14,5 @@
 - `02-01`: COMPLETED (`5655751`) — SQLite schema and migration (`44/44` unit tests, `typecheck`, `biome` PASS)
 - `02-02`: COMPLETED (`aaa80c1`) — Transactional state repository (`119/119` unit tests, `typecheck`, `biome` PASS)
 - `02-03`: COMPLETED (`b3d27d3`) — Recovery and single-writer fencing (`30/30` unit tests, `typecheck`, `biome` PASS)
-- `03-01`: COMPLETED — Bounded canonical JSON parser (`45/45` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
+- `03-01`: COMPLETED (`872f1bd`) — Bounded canonical JSON parser (`45/45` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
+- `03-02`: COMPLETED — WebCrypto domain-separated primitives (`56/56` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
