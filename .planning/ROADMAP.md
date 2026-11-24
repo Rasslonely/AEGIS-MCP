@@ -2,10 +2,10 @@
 
 > Master milestone and phase checklist for autonomous execution.
 
-- [ ] **Phase 01: Contracts and Configuration**
+- [x] **Phase 01: Contracts and Configuration**
   - [x] `01-01`: Toolchain and reproducible install (`tests/unit/01-01.test.ts`)
   - [x] `01-02`: Quality gates and repository hygiene (`tests/unit/01-02.test.ts`)
-  - [ ] `01-03`: Shared runtime and artifact contracts (`tests/unit/01-03.test.ts`)
+  - [x] `01-03`: Shared runtime and artifact contracts (`tests/unit/01-03.test.ts`)
 
 - [ ] **Phase 02: Local Persistence and Recovery**
   - [ ] `02-01`: SQLite schema and migration (`tests/unit/02-01.test.ts`)
