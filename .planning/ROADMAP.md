@@ -3,7 +3,7 @@
 > Master milestone and phase checklist for autonomous execution.
 
 - [ ] **Phase 01: Contracts and Configuration**
-  - [ ] `01-01`: Toolchain and reproducible install (`tests/unit/01-01.test.ts`)
+  - [x] `01-01`: Toolchain and reproducible install (`tests/unit/01-01.test.ts`)
   - [ ] `01-02`: Quality gates and repository hygiene (`tests/unit/01-02.test.ts`)
   - [ ] `01-03`: Shared runtime and artifact contracts (`tests/unit/01-03.test.ts`)
 
