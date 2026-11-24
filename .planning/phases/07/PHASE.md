@@ -2,7 +2,7 @@
 
 - **Milestone:** M07
 - **Execution Unit Count:** 3
-- **Status:** planned
+- **Status:** completed
 - **Binding Contract:** `.planning/EXECUTION_CONTRACT.md`
 - **Authority:** `SYSTEM_ARCHITECTURE.md`
 - **Aggregate Implementation Files (5):** `packages/core/src/scan.ts`, `packages/core/src/schema.ts`, `packages/host/src/schema-worker.ts`, `packages/core/src/unicode.ts`, `packages/core/data/confusables.txt`

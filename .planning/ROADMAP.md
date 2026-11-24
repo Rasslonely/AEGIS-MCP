@@ -32,10 +32,10 @@
   - [x] `06-02`: Authorization-partitioned catalog cache (`tests/unit/06-02.test.ts`)
   - [x] `06-03`: STRICT REVIEW TOFU lock attestation (`tests/unit/06-03.test.ts`)
 
-- [ ] **Phase 07: Schema and Unicode Inspection**
-  - [ ] `07-01`: Bounded AST and credential scanning (`tests/unit/07-01.test.ts`)
-  - [ ] `07-02`: Killable JSON Schema validation (`tests/unit/07-02.test.ts`)
-  - [ ] `07-03`: Pinned Unicode confusables and diff (`tests/unit/07-03.test.ts`)
+- [x] **Phase 07: Schema and Unicode Inspection**
+  - [x] `07-01`: Bounded AST and credential scanning (`tests/unit/07-01.test.ts`)
+  - [x] `07-02`: Killable JSON Schema validation (`tests/unit/07-02.test.ts`)
+  - [x] `07-03`: Pinned Unicode confusables and diff (`tests/unit/07-03.test.ts`)
 
 - [ ] **Phase 08: Execution Context and Runtime Governance**
   - [ ] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)

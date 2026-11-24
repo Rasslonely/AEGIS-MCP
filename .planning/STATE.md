@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 07
+- **Active Phase:** 08
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 18 / 48
-- **Current Focus:** Execution Unit 07-01
-- **Status:** Phase 06 complete; ready for Phase 07 via Kiro V3
+- **Completed Units:** 21 / 48
+- **Current Focus:** Execution Unit 08-01
+- **Status:** Phase 07 complete; ready for Phase 08 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -26,3 +26,6 @@
 - `06-01`: COMPLETED (`669866d`) — Canonical catalog and non-destructive projection (`38/38` unit tests, `typecheck`, `biome` PASS)
 - `06-02`: COMPLETED (`e5515e5`) — Authorization-partitioned catalog cache (`38/38` unit tests, `typecheck`, `biome` PASS)
 - `06-03`: COMPLETED (`f917bf9`) — STRICT REVIEW TOFU lock attestation (`46/46` unit tests, `typecheck`, `biome` PASS)
+- `07-01`: COMPLETED (`e51abc9`) — Bounded AST and credential scanning (`57/57` unit tests, `typecheck`, `biome` PASS)
+- `07-02`: COMPLETED (`e7ebb68`) — Killable JSON Schema validation (`104/104` unit tests, `typecheck`, `biome` PASS)
+- `07-03`: COMPLETED (`e5f43d6`) — Pinned Unicode confusables and diff (`32/32` unit tests, `typecheck`, `biome` PASS)
