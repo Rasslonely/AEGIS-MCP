@@ -1,0 +1,40 @@
+{
+	"name": "aegis-mcp",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "npm@11.13.0",
+	"bin": {
+		"aegis-mcp-proxy": "dist/packages/host/src/cli.js"
+	},
+	"files": [
+		"dist",
+		"!dist/tests"
+	],
+	"scripts": {
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"build:host": "tsc --outDir dist --noEmit false && node --input-type=module -e \"import{mkdirSync,copyFileSync}from'node:fs';mkdirSync('dist/packages/host/src',{recursive:true});copyFileSync('packages/host/src/schema.sql','dist/packages/host/src/schema.sql');mkdirSync('dist/packages/core/data',{recursive:true});copyFileSync('packages/core/data/confusables.txt','dist/packages/core/data/confusables.txt')\"",
+		"build:web": "node --input-type=module -e \"import{build}from'vite';import{resolve}from'node:path';const root=resolve('apps/crucible');const worker=resolve('apps/crucible/src/worker.ts');const plugin={name:'aegis-worker-branch',resolveId(id){return id.startsWith('virtual:aegis-')?'\\0'+id:null},load(id){const m=/^\\0virtual:aegis-(entry|branch)-(controller|schema)$/.exec(id);if(!m)return null;return m[1]==='branch'?'globalThis.__AEGIS_WORKER_BRANCH__='+JSON.stringify(m[2])+';':'import '+JSON.stringify('virtual:aegis-branch-'+m[2])+';import '+JSON.stringify(worker)+';'}};await build({root,configFile:false,plugins:[plugin],build:{outDir:'../../dist/crucible',emptyOutDir:true,rollupOptions:{input:{index:resolve(root,'index.html'),'aegis-worker':'virtual:aegis-entry-controller','schema-worker':'virtual:aegis-entry-schema'},output:{entryFileNames:c=>c.name.endsWith('-worker')?'assets/[name].js':'assets/[name]-[hash].js'}}}})\"",
+		"build:console": "vite build apps/console --outDir ../../dist/console --emptyOutDir",
+		"build": "npm run build:host && npm run build:web",
+		"build:all": "npm run build:host && npm run build:web && npm run build:console",
+		"test:e2e": "playwright test tests/e2e/12-03.test.ts",
+		"test:e2e:prod": "playwright test tests/e2e/16-03.test.ts",
+		"bench": "node dist/packages/bench/src/run.js"
+	},
+	"dependencies": {
+		"ajv": "8.20.0",
+		"json-canonicalize": "3.0.1"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.4",
+		"@playwright/test": "1.64.1",
+		"@types/node": "24.19.2",
+		"fast-check": "4.10.2",
+		"typescript": "5.9.3",
+		"vite": "8.3.5",
+		"vitest": "5.1.0"
+	}
+}

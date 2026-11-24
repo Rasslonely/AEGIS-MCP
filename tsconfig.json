@@ -1,0 +1,17 @@
+{
+	"compilerOptions": {
+		"rootDir": ".",
+		"target": "ES2023",
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"strict": true,
+		"noEmit": true,
+		"noUncheckedIndexedAccess": true,
+		"exactOptionalPropertyTypes": true,
+		"useUnknownInCatchVariables": true,
+		"declaration": false,
+		"skipLibCheck": true,
+		"isolatedModules": true
+	},
+	"include": ["packages", "apps", "scripts", "tests"]
+}
