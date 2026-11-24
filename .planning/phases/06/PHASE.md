@@ -2,7 +2,7 @@
 
 - **Milestone:** M06
 - **Execution Unit Count:** 3
-- **Status:** planned
+- **Status:** completed
 - **Binding Contract:** `.planning/EXECUTION_CONTRACT.md`
 - **Authority:** `SYSTEM_ARCHITECTURE.md`
 - **Aggregate Implementation Files (3):** `packages/core/src/manifest.ts`, `packages/core/src/cache.ts`, `packages/host/src/lockfile.ts`

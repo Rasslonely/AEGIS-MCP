@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 06
+- **Active Phase:** 07
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 15 / 48
-- **Current Focus:** Execution Unit 06-01
-- **Status:** Phase 05 complete; ready for Phase 06 via Kiro V3
+- **Completed Units:** 18 / 48
+- **Current Focus:** Execution Unit 07-01
+- **Status:** Phase 06 complete; ready for Phase 07 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -23,3 +23,6 @@
 - `05-01`: COMPLETED (`99dac32`) — JSON-RPC and SSE wire decoding (`59/59` unit tests, `typecheck`, `biome` PASS)
 - `05-02`: COMPLETED (`bae790c`) — Modern metadata headers and MRTR (`99/99` unit tests, `typecheck`, `biome` PASS)
 - `05-03`: COMPLETED (`633034d`) — Legacy lifecycle and callback isolation (`41/41` unit tests, `typecheck`, `biome` PASS)
+- `06-01`: COMPLETED (`669866d`) — Canonical catalog and non-destructive projection (`38/38` unit tests, `typecheck`, `biome` PASS)
+- `06-02`: COMPLETED (`e5515e5`) — Authorization-partitioned catalog cache (`38/38` unit tests, `typecheck`, `biome` PASS)
+- `06-03`: COMPLETED (`f917bf9`) — STRICT REVIEW TOFU lock attestation (`46/46` unit tests, `typecheck`, `biome` PASS)

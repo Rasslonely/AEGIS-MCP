@@ -27,10 +27,10 @@
   - [x] `05-02`: Modern metadata headers and MRTR (`tests/unit/05-02.test.ts`)
   - [x] `05-03`: Legacy lifecycle and callback isolation (`tests/unit/05-03.test.ts`)
 
-- [ ] **Phase 06: Catalog Integrity and Trust Bootstrap**
-  - [ ] `06-01`: Canonical catalog and non-destructive projection (`tests/unit/06-01.test.ts`)
-  - [ ] `06-02`: Authorization-partitioned catalog cache (`tests/unit/06-02.test.ts`)
-  - [ ] `06-03`: STRICT REVIEW TOFU lock attestation (`tests/unit/06-03.test.ts`)
+- [x] **Phase 06: Catalog Integrity and Trust Bootstrap**
+  - [x] `06-01`: Canonical catalog and non-destructive projection (`tests/unit/06-01.test.ts`)
+  - [x] `06-02`: Authorization-partitioned catalog cache (`tests/unit/06-02.test.ts`)
+  - [x] `06-03`: STRICT REVIEW TOFU lock attestation (`tests/unit/06-03.test.ts`)
 
 - [ ] **Phase 07: Schema and Unicode Inspection**
   - [ ] `07-01`: Bounded AST and credential scanning (`tests/unit/07-01.test.ts`)
