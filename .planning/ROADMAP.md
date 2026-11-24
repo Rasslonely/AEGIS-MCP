@@ -37,10 +37,10 @@
   - [x] `07-02`: Killable JSON Schema validation (`tests/unit/07-02.test.ts`)
   - [x] `07-03`: Pinned Unicode confusables and diff (`tests/unit/07-03.test.ts`)
 
-- [ ] **Phase 08: Execution Context and Runtime Governance**
+- [x] **Phase 08: Execution Context and Runtime Governance**
   - [x] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)
   - [x] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
-  - [ ] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
+  - [x] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
 
 - [ ] **Phase 09: Dual-Tier Forensic Evidence**
   - [ ] `09-01`: Redacted forensic events (`tests/unit/09-01.test.ts`)
