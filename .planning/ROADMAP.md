@@ -17,10 +17,10 @@
   - [x] `03-02`: WebCrypto domain-separated primitives (`tests/unit/03-02.test.ts`)
   - [x] `03-03`: Independent public key trust store (`tests/unit/03-03.test.ts`)
 
-- [ ] **Phase 04: Secure Process Bootstrap**
-  - [ ] `04-01`: Pinned executable and argv validation (`tests/unit/04-01.test.ts`)
-  - [ ] `04-02`: Child environment minimization (`tests/unit/04-02.test.ts`)
-  - [ ] `04-03`: Child lifecycle and STDIO framing (`tests/unit/04-03.test.ts`)
+- [x] **Phase 04: Secure Process Bootstrap**
+  - [x] `04-01`: Pinned executable and argv validation (`tests/unit/04-01.test.ts`)
+  - [x] `04-02`: Child environment minimization (`tests/unit/04-02.test.ts`)
+  - [x] `04-03`: Child lifecycle and STDIO framing (`tests/unit/04-03.test.ts`)
 
 - [ ] **Phase 05: Dual-Era Protocol Adapters**
   - [ ] `05-01`: JSON-RPC and SSE wire decoding (`tests/unit/05-01.test.ts`)
