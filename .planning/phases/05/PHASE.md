@@ -2,7 +2,7 @@
 
 - **Milestone:** M05
 - **Execution Unit Count:** 3
-- **Status:** planned
+- **Status:** completed
 - **Binding Contract:** `.planning/EXECUTION_CONTRACT.md`
 - **Authority:** `SYSTEM_ARCHITECTURE.md`
 - **Aggregate Implementation Files (5):** `packages/core/src/wire.ts`, `packages/host/src/sse.ts`, `packages/core/src/modern.ts`, `packages/core/src/mrtr.ts`, `packages/core/src/legacy.ts`

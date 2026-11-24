@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 05
+- **Active Phase:** 06
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 12 / 48
-- **Current Focus:** Execution Unit 05-01
-- **Status:** Phase 04 complete; ready for Phase 05 via Kiro V3
+- **Completed Units:** 15 / 48
+- **Current Focus:** Execution Unit 06-01
+- **Status:** Phase 05 complete; ready for Phase 06 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -20,3 +20,6 @@
 - `04-01`: COMPLETED (`d1cefa9`) — Pinned executable and argv validation (`44/44` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
 - `04-02`: COMPLETED (`8bb2fa0`) — Child environment minimization (`39/39` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
 - `04-03`: COMPLETED (`831cd70`) — Child lifecycle and STDIO framing (`72/72` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
+- `05-01`: COMPLETED (`99dac32`) — JSON-RPC and SSE wire decoding (`59/59` unit tests, `typecheck`, `biome` PASS)
+- `05-02`: COMPLETED (`bae790c`) — Modern metadata headers and MRTR (`99/99` unit tests, `typecheck`, `biome` PASS)
+- `05-03`: COMPLETED (`633034d`) — Legacy lifecycle and callback isolation (`41/41` unit tests, `typecheck`, `biome` PASS)

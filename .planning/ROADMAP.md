@@ -22,10 +22,10 @@
   - [x] `04-02`: Child environment minimization (`tests/unit/04-02.test.ts`)
   - [x] `04-03`: Child lifecycle and STDIO framing (`tests/unit/04-03.test.ts`)
 
-- [ ] **Phase 05: Dual-Era Protocol Adapters**
-  - [ ] `05-01`: JSON-RPC and SSE wire decoding (`tests/unit/05-01.test.ts`)
-  - [ ] `05-02`: Modern metadata headers and MRTR (`tests/unit/05-02.test.ts`)
-  - [ ] `05-03`: Legacy lifecycle and callback isolation (`tests/unit/05-03.test.ts`)
+- [x] **Phase 05: Dual-Era Protocol Adapters**
+  - [x] `05-01`: JSON-RPC and SSE wire decoding (`tests/unit/05-01.test.ts`)
+  - [x] `05-02`: Modern metadata headers and MRTR (`tests/unit/05-02.test.ts`)
+  - [x] `05-03`: Legacy lifecycle and callback isolation (`tests/unit/05-03.test.ts`)
 
 - [ ] **Phase 06: Catalog Integrity and Trust Bootstrap**
   - [ ] `06-01`: Canonical catalog and non-destructive projection (`tests/unit/06-01.test.ts`)
