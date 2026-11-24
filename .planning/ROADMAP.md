@@ -12,10 +12,10 @@
   - [x] `02-02`: Transactional state repository (`tests/unit/02-02.test.ts`)
   - [x] `02-03`: Recovery and single-writer fencing (`tests/unit/02-03.test.ts`)
 
-- [ ] **Phase 03: Canonicalization and Cryptography**
+- [x] **Phase 03: Canonicalization and Cryptography**
   - [x] `03-01`: Bounded canonical JSON parser (`tests/unit/03-01.test.ts`)
   - [x] `03-02`: WebCrypto domain-separated primitives (`tests/unit/03-02.test.ts`)
-  - [ ] `03-03`: Independent public key trust store (`tests/unit/03-03.test.ts`)
+  - [x] `03-03`: Independent public key trust store (`tests/unit/03-03.test.ts`)
 
 - [ ] **Phase 04: Secure Process Bootstrap**
   - [ ] `04-01`: Pinned executable and argv validation (`tests/unit/04-01.test.ts`)
