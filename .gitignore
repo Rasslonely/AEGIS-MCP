@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+
+# Local environment (keep the example tracked)
+.env*
+!.env.example
+
+# SQLite databases and WAL/SHM sidecars
+*.db
+*.sqlite
+*.sqlite3
+*-wal
+*-shm
+
+# Logs
+*.log
+
+# Local secrets and keys
+*.key
+*.pem
+
+# Kiro CLI runner scratch state (briefs, NDJSON logs, credit ledger)
+.kiro-runner/
