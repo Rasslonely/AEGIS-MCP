@@ -38,7 +38,7 @@
   - [x] `07-03`: Pinned Unicode confusables and diff (`tests/unit/07-03.test.ts`)
 
 - [ ] **Phase 08: Execution Context and Runtime Governance**
-  - [ ] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)
+  - [x] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)
   - [ ] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
   - [ ] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
 
