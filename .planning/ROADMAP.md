@@ -39,7 +39,7 @@
 
 - [ ] **Phase 08: Execution Context and Runtime Governance**
   - [x] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)
-  - [ ] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
+  - [x] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
   - [ ] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
 
 - [ ] **Phase 09: Dual-Tier Forensic Evidence**
