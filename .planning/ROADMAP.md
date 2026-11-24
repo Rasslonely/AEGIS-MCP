@@ -1,0 +1,83 @@
+# GSD Execution Roadmap
+
+> Master milestone and phase checklist for autonomous execution.
+
+- [ ] **Phase 01: Contracts and Configuration**
+  - [ ] `01-01`: Toolchain and reproducible install (`tests/unit/01-01.test.ts`)
+  - [ ] `01-02`: Quality gates and repository hygiene (`tests/unit/01-02.test.ts`)
+  - [ ] `01-03`: Shared runtime and artifact contracts (`tests/unit/01-03.test.ts`)
+
+- [ ] **Phase 02: Local Persistence and Recovery**
+  - [ ] `02-01`: SQLite schema and migration (`tests/unit/02-01.test.ts`)
+  - [ ] `02-02`: Transactional state repository (`tests/unit/02-02.test.ts`)
+  - [ ] `02-03`: Recovery and single-writer fencing (`tests/unit/02-03.test.ts`)
+
+- [ ] **Phase 03: Canonicalization and Cryptography**
+  - [ ] `03-01`: Bounded canonical JSON parser (`tests/unit/03-01.test.ts`)
+  - [ ] `03-02`: WebCrypto domain-separated primitives (`tests/unit/03-02.test.ts`)
+  - [ ] `03-03`: Independent public key trust store (`tests/unit/03-03.test.ts`)
+
+- [ ] **Phase 04: Secure Process Bootstrap**
+  - [ ] `04-01`: Pinned executable and argv validation (`tests/unit/04-01.test.ts`)
+  - [ ] `04-02`: Child environment minimization (`tests/unit/04-02.test.ts`)
+  - [ ] `04-03`: Child lifecycle and STDIO framing (`tests/unit/04-03.test.ts`)
+
+- [ ] **Phase 05: Dual-Era Protocol Adapters**
+  - [ ] `05-01`: JSON-RPC and SSE wire decoding (`tests/unit/05-01.test.ts`)
+  - [ ] `05-02`: Modern metadata headers and MRTR (`tests/unit/05-02.test.ts`)
+  - [ ] `05-03`: Legacy lifecycle and callback isolation (`tests/unit/05-03.test.ts`)
+
+- [ ] **Phase 06: Catalog Integrity and Trust Bootstrap**
+  - [ ] `06-01`: Canonical catalog and non-destructive projection (`tests/unit/06-01.test.ts`)
+  - [ ] `06-02`: Authorization-partitioned catalog cache (`tests/unit/06-02.test.ts`)
+  - [ ] `06-03`: STRICT REVIEW TOFU lock attestation (`tests/unit/06-03.test.ts`)
+
+- [ ] **Phase 07: Schema and Unicode Inspection**
+  - [ ] `07-01`: Bounded AST and credential scanning (`tests/unit/07-01.test.ts`)
+  - [ ] `07-02`: Killable JSON Schema validation (`tests/unit/07-02.test.ts`)
+  - [ ] `07-03`: Pinned Unicode confusables and diff (`tests/unit/07-03.test.ts`)
+
+- [ ] **Phase 08: Execution Context and Runtime Governance**
+  - [ ] `08-01`: Monotonic execution contexts (`tests/unit/08-01.test.ts`)
+  - [ ] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
+  - [ ] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
+
+- [ ] **Phase 09: Dual-Tier Forensic Evidence**
+  - [ ] `09-01`: Redacted forensic events (`tests/unit/09-01.test.ts`)
+  - [ ] `09-02`: Private HMAC and public digest chains (`tests/unit/09-02.test.ts`)
+  - [ ] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
+
+- [ ] **Phase 10: Host Gateway and CLI Delivery**
+  - [ ] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
+  - [ ] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
+  - [ ] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
+
+- [ ] **Phase 11: Adversarial Demonstration and Kiro**
+  - [ ] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
+  - [ ] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
+  - [ ] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
+
+- [ ] **Phase 12: Browser Crucible and Release Gates**
+  - [ ] `12-01`: Browser-only worker and RPC bridge (`tests/unit/12-01.test.ts`)
+  - [ ] `12-02`: Accessible Crucible editor and verifier (`tests/unit/12-02.test.ts`)
+  - [ ] `12-03`: Static deployment environment and CI (`tests/e2e/12-03.test.ts`)
+
+- [ ] **Phase 13: Multi-Runtime Bootstrap and Real Remote MCP Auth**
+  - [ ] `13-01`: Multi-runtime launch grammars and OCI digest pinning (`tests/unit/13-01.test.ts`)
+  - [ ] `13-02`: Real remote Streamable HTTP client and TLS pinning (`tests/unit/13-02.test.ts`)
+  - [ ] `13-03`: OAuth 2.1 PKCE issuer validation and token vault (`tests/unit/13-03.test.ts`)
+
+- [ ] **Phase 14: OS Containment, Keychain, and Storage Lifecycle**
+  - [ ] `14-01`: OS process containment and descendant cleanup (`tests/unit/14-01.test.ts`)
+  - [ ] `14-02`: OS keychain sealing and zero-downtime key rotation (`tests/unit/14-02.test.ts`)
+  - [ ] `14-03`: Automated storage rotation archival and backup (`tests/unit/14-03.test.ts`)
+
+- [ ] **Phase 15: Local Operational Control Plane and Observability**
+  - [ ] `15-01`: Authenticated loopback control API and approval queue (`tests/unit/15-01.test.ts`)
+  - [ ] `15-02`: Real-data operational console UI (`tests/unit/15-02.test.ts`)
+  - [ ] `15-03`: OpenTelemetry OTLP metrics and SIEM sink (`tests/unit/15-03.test.ts`)
+
+- [ ] **Phase 16: Real-World MCP Interop, OS Service, and Signed Release**
+  - [ ] `16-01`: Real-world MCP server interop and conformance harness (`tests/unit/16-01.test.ts`)
+  - [ ] `16-02`: OS service daemonization and ops CLI subcommands (`tests/unit/16-02.test.ts`)
+  - [ ] `16-03`: Signed release pipeline SBOM and real-data soak E2E (`tests/e2e/16-03.test.ts`)
