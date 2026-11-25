@@ -1,0 +1,27 @@
+{
+	"version": "v1",
+	"hooks": [
+		{
+			"name": "aegis-hook-gate",
+			"description": "Deny any MCP tool call that the operator-signed AEGIS policy does not map. Exit 2 blocks the call. Replace <reviewed-file> with the reviewed signed profile path.",
+			"trigger": "PreToolUse",
+			"matcher": "@mcp",
+			"action": {
+				"type": "command",
+				"command": "aegis-mcp-proxy hook-gate --profile <reviewed-file>"
+			},
+			"timeout": 10
+		},
+		{
+			"name": "aegis-lint-on-save",
+			"description": "Read-only lint after a TypeScript source save. Generated logs, exports and artifacts never match, and the command writes nothing, so it cannot trigger another save.",
+			"trigger": "PostFileSave",
+			"matcher": "^(?!(?:.*[\\\\/])?(?:dist|node_modules|exports?|artifacts?|\\.kiro-runner|\\.aegis-mcp)[\\\\/])(?:.*[\\\\/])?(?:packages|apps|tests)[\\\\/].*\\.tsx?$",
+			"action": {
+				"type": "command",
+				"command": "npm run lint"
+			},
+			"timeout": 30
+		}
+	]
+}
