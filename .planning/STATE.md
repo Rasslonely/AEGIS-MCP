@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 13
+- **Active Phase:** 14
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 36 / 48
-- **Current Focus:** Execution Unit 13-01
-- **Status:** Phase 12 (Stage A Core + Kiroween Gate) complete; ready for Phase 13 via Kiro V3
+- **Completed Units:** 39 / 48
+- **Current Focus:** Execution Unit 14-01
+- **Status:** Phase 13 complete; ready for Phase 14 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -43,4 +43,7 @@
 - `11-03`: COMPLETED (`4a81433`) — Kiro EARS policy and hook integration (`30/30` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
 - `12-01`: COMPLETED (`65375f7`) — Browser-only worker and RPC bridge (`118/118` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `12-02`: COMPLETED (`8a18af5`) — Accessible Crucible editor and verifier (`7/7` Playwright unit tests, `typecheck`, `biome`, `sloplint` 0/0/0, Gate G4-B PASS)
-- `12-03`: COMPLETED — Static deployment environment and CI (`6/6` Playwright E2E tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `12-03`: COMPLETED (`76a8883`) — Static deployment environment and CI (`6/6` Playwright E2E tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `13-01`: COMPLETED (`17daeff`) — Multi-runtime launch grammars and OCI digest pinning (`156/156` unit tests, `typecheck`, `biome`, `carbon_gate` PASS)
+- `13-02`: COMPLETED (`dd22567`) — Real remote Streamable HTTP client and TLS pinning (`34/34` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `13-03`: COMPLETED — OAuth 2.1 PKCE issuer validation and token vault (`42/42` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)

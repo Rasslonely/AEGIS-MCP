@@ -62,10 +62,10 @@
   - [x] `12-02`: Accessible Crucible editor and verifier (`tests/unit/12-02.test.ts`)
   - [x] `12-03`: Static deployment environment and CI (`tests/e2e/12-03.test.ts`)
 
-- [ ] **Phase 13: Multi-Runtime Bootstrap and Real Remote MCP Auth**
-  - [ ] `13-01`: Multi-runtime launch grammars and OCI digest pinning (`tests/unit/13-01.test.ts`)
-  - [ ] `13-02`: Real remote Streamable HTTP client and TLS pinning (`tests/unit/13-02.test.ts`)
-  - [ ] `13-03`: OAuth 2.1 PKCE issuer validation and token vault (`tests/unit/13-03.test.ts`)
+- [x] **Phase 13: Multi-Runtime Bootstrap and Real Remote MCP Auth**
+  - [x] `13-01`: Multi-runtime launch grammars and OCI digest pinning (`tests/unit/13-01.test.ts`)
+  - [x] `13-02`: Real remote Streamable HTTP client and TLS pinning (`tests/unit/13-02.test.ts`)
+  - [x] `13-03`: OAuth 2.1 PKCE issuer validation and token vault (`tests/unit/13-03.test.ts`)
 
 - [ ] **Phase 14: OS Containment, Keychain, and Storage Lifecycle**
   - [ ] `14-01`: OS process containment and descendant cleanup (`tests/unit/14-01.test.ts`)
