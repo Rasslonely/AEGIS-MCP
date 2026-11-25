@@ -49,7 +49,7 @@
 
 - [ ] **Phase 10: Host Gateway and CLI Delivery**
   - [x] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
-  - [ ] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
+  - [x] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
   - [ ] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
 
 - [ ] **Phase 11: Adversarial Demonstration and Kiro**
