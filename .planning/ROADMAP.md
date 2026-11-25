@@ -48,7 +48,7 @@
   - [x] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
 
 - [ ] **Phase 10: Host Gateway and CLI Delivery**
-  - [ ] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
+  - [x] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
   - [ ] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
   - [ ] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
 
