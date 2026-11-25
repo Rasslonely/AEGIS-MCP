@@ -52,10 +52,10 @@
   - [x] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
   - [x] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
 
-- [ ] **Phase 11: Adversarial Demonstration and Kiro**
+- [x] **Phase 11: Adversarial Demonstration and Kiro**
   - [x] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
   - [x] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
-  - [ ] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
+  - [x] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
 
 - [ ] **Phase 12: Browser Crucible and Release Gates**
   - [ ] `12-01`: Browser-only worker and RPC bridge (`tests/unit/12-01.test.ts`)
