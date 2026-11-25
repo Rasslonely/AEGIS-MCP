@@ -47,10 +47,10 @@
   - [x] `09-02`: Private HMAC and public digest chains (`tests/unit/09-02.test.ts`)
   - [x] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
 
-- [ ] **Phase 10: Host Gateway and CLI Delivery**
+- [x] **Phase 10: Host Gateway and CLI Delivery**
   - [x] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
   - [x] `10-02`: Loopback authenticated HTTP entrypoint (`tests/unit/10-02.test.ts`)
-  - [ ] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
+  - [x] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
 
 - [ ] **Phase 11: Adversarial Demonstration and Kiro**
   - [ ] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
