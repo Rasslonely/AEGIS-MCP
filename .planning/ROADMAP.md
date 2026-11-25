@@ -57,10 +57,10 @@
   - [x] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
   - [x] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
 
-- [ ] **Phase 12: Browser Crucible and Release Gates**
-  - [ ] `12-01`: Browser-only worker and RPC bridge (`tests/unit/12-01.test.ts`)
-  - [ ] `12-02`: Accessible Crucible editor and verifier (`tests/unit/12-02.test.ts`)
-  - [ ] `12-03`: Static deployment environment and CI (`tests/e2e/12-03.test.ts`)
+- [x] **Phase 12: Browser Crucible and Release Gates**
+  - [x] `12-01`: Browser-only worker and RPC bridge (`tests/unit/12-01.test.ts`)
+  - [x] `12-02`: Accessible Crucible editor and verifier (`tests/unit/12-02.test.ts`)
+  - [x] `12-03`: Static deployment environment and CI (`tests/e2e/12-03.test.ts`)
 
 - [ ] **Phase 13: Multi-Runtime Bootstrap and Real Remote MCP Auth**
   - [ ] `13-01`: Multi-runtime launch grammars and OCI digest pinning (`tests/unit/13-01.test.ts`)

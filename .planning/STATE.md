@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 12
+- **Active Phase:** 13
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 33 / 48
-- **Current Focus:** Execution Unit 12-01
-- **Status:** Phase 11 complete; ready for Phase 12 via Kiro V3
+- **Completed Units:** 36 / 48
+- **Current Focus:** Execution Unit 13-01
+- **Status:** Phase 12 (Stage A Core + Kiroween Gate) complete; ready for Phase 13 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -41,3 +41,6 @@
 - `11-01`: COMPLETED (`470e749`) — Canary-only adversarial fixture server (`27/27` unit tests, `typecheck`, `biome` PASS)
 - `11-02`: COMPLETED (`06bf90a`) — Reproducible paired benchmark harness (`22/22` unit tests, `typecheck`, `biome` PASS)
 - `11-03`: COMPLETED (`4a81433`) — Kiro EARS policy and hook integration (`30/30` unit tests, `typecheck`, `biome`, Gate G3.5 PASS)
+- `12-01`: COMPLETED (`65375f7`) — Browser-only worker and RPC bridge (`118/118` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `12-02`: COMPLETED (`8a18af5`) — Accessible Crucible editor and verifier (`7/7` Playwright unit tests, `typecheck`, `biome`, `sloplint` 0/0/0, Gate G4-B PASS)
+- `12-03`: COMPLETED — Static deployment environment and CI (`6/6` Playwright E2E tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
