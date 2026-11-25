@@ -42,10 +42,10 @@
   - [x] `08-02`: Capability ceiling and deny-first policy (`tests/unit/08-02.test.ts`)
   - [x] `08-03`: Scoped approval and atomic nonce use (`tests/unit/08-03.test.ts`)
 
-- [ ] **Phase 09: Dual-Tier Forensic Evidence**
+- [x] **Phase 09: Dual-Tier Forensic Evidence**
   - [x] `09-01`: Redacted forensic events (`tests/unit/09-01.test.ts`)
   - [x] `09-02`: Private HMAC and public digest chains (`tests/unit/09-02.test.ts`)
-  - [ ] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
+  - [x] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
 
 - [ ] **Phase 10: Host Gateway and CLI Delivery**
   - [ ] `10-01`: Audited dispatch orchestration (`tests/unit/10-01.test.ts`)
