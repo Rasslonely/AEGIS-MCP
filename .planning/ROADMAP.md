@@ -44,7 +44,7 @@
 
 - [ ] **Phase 09: Dual-Tier Forensic Evidence**
   - [x] `09-01`: Redacted forensic events (`tests/unit/09-01.test.ts`)
-  - [ ] `09-02`: Private HMAC and public digest chains (`tests/unit/09-02.test.ts`)
+  - [x] `09-02`: Private HMAC and public digest chains (`tests/unit/09-02.test.ts`)
   - [ ] `09-03`: Checkpoint signing and independent verification (`tests/unit/09-03.test.ts`)
 
 - [ ] **Phase 10: Host Gateway and CLI Delivery**
