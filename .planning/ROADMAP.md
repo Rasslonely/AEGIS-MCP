@@ -53,7 +53,7 @@
   - [x] `10-03`: Proxy review approval and verify CLI (`tests/unit/10-03.test.ts`)
 
 - [ ] **Phase 11: Adversarial Demonstration and Kiro**
-  - [ ] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
+  - [x] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
   - [ ] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
   - [ ] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
 
