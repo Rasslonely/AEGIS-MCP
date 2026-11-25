@@ -54,7 +54,7 @@
 
 - [ ] **Phase 11: Adversarial Demonstration and Kiro**
   - [x] `11-01`: Canary-only adversarial fixture server (`tests/unit/11-01.test.ts`)
-  - [ ] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
+  - [x] `11-02`: Reproducible paired benchmark harness (`tests/unit/11-02.test.ts`)
   - [ ] `11-03`: Kiro EARS policy and hook integration (`tests/unit/11-03.test.ts`)
 
 - [ ] **Phase 12: Browser Crucible and Release Gates**
