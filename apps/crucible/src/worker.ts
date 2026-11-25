@@ -807,10 +807,22 @@ export function bootWorker(
 	startControllerBranch(scope, options);
 }
 
-const BUILD_BRANCH: unknown = (
-	globalThis as { __AEGIS_WORKER_BRANCH__?: unknown }
-).__AEGIS_WORKER_BRANCH__;
-const selectedBranch = selectWorkerBranch(BUILD_BRANCH);
-if (selectedBranch !== null) {
-	bootWorker(self, selectedBranch, {});
+function readBuildBranch(): unknown {
+	return (globalThis as { __AEGIS_WORKER_BRANCH__?: unknown })
+		.__AEGIS_WORKER_BRANCH__;
+}
+
+function bootFromBuildGlobal(): void {
+	const selected = selectWorkerBranch(readBuildBranch());
+	if (selected !== null) {
+		bootWorker(self, selected, {});
+	}
+}
+
+// Vite/Rolldown hoists static chunk imports ahead of entry statements; deferring
+// via microtask ensures the build-owned global assignment completes before boot.
+if (readBuildBranch() !== undefined) {
+	bootFromBuildGlobal();
+} else if (typeof queueMicrotask === "function") {
+	queueMicrotask(bootFromBuildGlobal);
 }
