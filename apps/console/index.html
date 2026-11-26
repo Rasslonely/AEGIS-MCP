@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>AEGIS-MCP operator console</title>
+		<meta
+			name="description"
+			content="Loopback operator console for AEGIS-MCP: review pending approvals, inspect attested tool catalogs and follow the live audit and decision stream."
+		/>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 5 7v8c0 7 4.5 12 11 14 6.5-2 11-7 11-14V7z' fill='none' stroke='skyblue' stroke-width='2'/%3E%3C/svg%3E"
+		/>
+		<link rel="stylesheet" href="./src/styles.css" />
+		<script type="module" src="./src/main.ts"></script>
+	</head>
+	<body>
+		<a class="skip-link" href="#main">Skip to main content</a>
+
+		<header class="masthead">
+			<h1>AEGIS-MCP operator console</h1>
+			<p class="lede">
+				Review pending approvals, attested catalogs, and live events from the loopback API.
+			</p>
+		</header>
+
+		<nav class="section-nav" aria-label="Console sections">
+			<a href="#connection">Connection</a>
+			<a href="#health">Health</a>
+			<a href="#approvals">Approvals</a>
+			<a href="#catalogs">Catalogs</a>
+			<a href="#events">Event stream</a>
+		</nav>
+
+		<main id="main" class="shell" tabindex="-1">
+			<p
+				id="status-live"
+				class="status-bar"
+				data-kind="info"
+				aria-live="polite"
+			>
+				Not connected. Enter the operator bearer token to begin.
+			</p>
+
+			<section id="connection" class="panel" aria-labelledby="connection-title">
+				<h2 id="connection-title">Operator connection</h2>
+				<form id="connect-form" class="connect-form" autocomplete="off">
+					<div class="field">
+						<label for="bearer-token-input">Bearer token</label>
+						<input
+							id="bearer-token-input"
+							name="bearer-token"
+							type="password"
+							autocomplete="off"
+							spellcheck="false"
+							aria-describedby="token-hint"
+						/>
+						<p id="token-hint" class="hint">
+							Held in memory only. It is never written to browser storage and is
+							forgotten when you disconnect or close this tab.
+						</p>
+					</div>
+					<div class="actions">
+						<button id="btn-connect" type="submit" class="btn btn-primary">
+							Connect
+						</button>
+						<button id="btn-disconnect" type="button" class="btn" disabled>
+							Disconnect
+						</button>
+					</div>
+				</form>
+			</section>
+
+			<section id="health" class="panel" aria-labelledby="health-title">
+				<h2 id="health-title">Health summary</h2>
+				<div class="metric-band">
+					<article class="metric-card" aria-labelledby="sandbox-label">
+						<h3 id="sandbox-label" class="metric-label">OS sandbox</h3>
+						<p id="sandbox-value" class="metric-value">Unknown</p>
+						<p id="sandbox-note" class="metric-note">Connect to read status.</p>
+					</article>
+					<article class="metric-card" aria-labelledby="keychain-label">
+						<h3 id="keychain-label" class="metric-label">Keychain backend</h3>
+						<p id="keychain-value" class="metric-value">Unknown</p>
+						<p id="keychain-note" class="metric-note">Connect to read status.</p>
+					</article>
+					<article class="metric-card" aria-labelledby="counts-label">
+						<h3 id="counts-label" class="metric-label">
+							Contexts and approvals
+						</h3>
+						<p class="metric-value">
+							<span id="contexts-value">0</span>
+							<span class="metric-unit">active contexts</span>
+						</p>
+						<p class="metric-value">
+							<span id="pending-value">0</span>
+							<span class="metric-unit">pending approvals</span>
+						</p>
+					</article>
+				</div>
+			</section>
+
+			<section id="approvals" class="panel" aria-labelledby="approvals-title">
+				<h2 id="approvals-title">Approval inbox</h2>
+				<ul id="approval-list" class="item-list" aria-label="Approval requests">
+					<li class="empty-state">No pending approvals</li>
+				</ul>
+			</section>
+
+			<section id="catalogs" class="panel" aria-labelledby="catalogs-title">
+				<h2 id="catalogs-title">Catalog review</h2>
+				<ul id="catalog-list" class="item-list" aria-label="Attested catalogs">
+					<li class="empty-state">No catalogs loaded</li>
+				</ul>
+			</section>
+
+			<section id="events" class="panel" aria-labelledby="events-title">
+				<h2 id="events-title">Audit and decision stream</h2>
+				<p
+					id="stream-status"
+					class="stream-status"
+					data-kind="info"
+					aria-live="polite"
+				>
+					Stream: disconnected
+				</p>
+				<ol id="event-stream" class="item-list" aria-label="Live events">
+					<li class="empty-state">No events received</li>
+				</ol>
+			</section>
+		</main>
+
+		<footer class="footer">
+			<p>
+				AEGIS-MCP local console. Decisions are bound to the SHA-256 of the exact
+				arguments shown above.
+			</p>
+		</footer>
+	</body>
+</html>
