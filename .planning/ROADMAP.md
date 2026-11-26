@@ -72,10 +72,10 @@
   - [x] `14-02`: OS keychain sealing and zero-downtime key rotation (`tests/unit/14-02.test.ts`)
   - [x] `14-03`: Automated storage rotation archival and backup (`tests/unit/14-03.test.ts`)
 
-- [ ] **Phase 15: Local Operational Control Plane and Observability**
-  - [ ] `15-01`: Authenticated loopback control API and approval queue (`tests/unit/15-01.test.ts`)
-  - [ ] `15-02`: Real-data operational console UI (`tests/unit/15-02.test.ts`)
-  - [ ] `15-03`: OpenTelemetry OTLP metrics and SIEM sink (`tests/unit/15-03.test.ts`)
+- [x] **Phase 15: Local Operational Control Plane and Observability**
+  - [x] `15-01`: Authenticated loopback control API and approval queue (`tests/unit/15-01.test.ts`)
+  - [x] `15-02`: Real-data operational console UI (`tests/unit/15-02.test.ts`)
+  - [x] `15-03`: OpenTelemetry OTLP metrics and SIEM sink (`tests/unit/15-03.test.ts`)
 
 - [ ] **Phase 16: Real-World MCP Interop, OS Service, and Signed Release**
   - [ ] `16-01`: Real-world MCP server interop and conformance harness (`tests/unit/16-01.test.ts`)

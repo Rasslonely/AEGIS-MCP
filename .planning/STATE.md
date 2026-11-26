@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 15
+- **Active Phase:** 16
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 42 / 48
-- **Current Focus:** Execution Unit 15-01
-- **Status:** Phase 14 complete; ready for Phase 15 via Kiro V3
+- **Completed Units:** 45 / 48
+- **Current Focus:** Execution Unit 16-01
+- **Status:** Phase 15 complete; ready for Phase 16 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -49,4 +49,7 @@
 - `13-03`: COMPLETED — OAuth 2.1 PKCE issuer validation and token vault (`42/42` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `14-01`: COMPLETED (`9a73bbc`) — OS process containment and descendant cleanup (`30/30` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `14-02`: COMPLETED (`9442f79`) — OS keychain sealing and zero-downtime key rotation (`30/30` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
-- `14-03`: COMPLETED — Automated storage rotation archival and backup (`17/17` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `14-03`: COMPLETED (`108e26f`) — Automated storage rotation archival and backup (`17/17` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `15-01`: COMPLETED — Authenticated loopback control API and approval queue (`39/39` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `15-02`: COMPLETED (`bf46d36`) — Real-data operational console UI (`9/9` Playwright tests, `typecheck`, `biome`, `sloplint` 0/0/0, Gate G4-B PASS)
+- `15-03`: COMPLETED — OpenTelemetry OTLP metrics and SIEM sink (`22/22` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
