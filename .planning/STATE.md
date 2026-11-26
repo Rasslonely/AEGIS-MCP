@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 14
+- **Active Phase:** 15
 - **Total Phases:** 16
 - **Total Execution Units:** 48
-- **Completed Units:** 39 / 48
-- **Current Focus:** Execution Unit 14-01
-- **Status:** Phase 13 complete; ready for Phase 14 via Kiro V3
+- **Completed Units:** 42 / 48
+- **Current Focus:** Execution Unit 15-01
+- **Status:** Phase 14 complete; ready for Phase 15 via Kiro V3
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -47,3 +47,6 @@
 - `13-01`: COMPLETED (`17daeff`) — Multi-runtime launch grammars and OCI digest pinning (`156/156` unit tests, `typecheck`, `biome`, `carbon_gate` PASS)
 - `13-02`: COMPLETED (`dd22567`) — Real remote Streamable HTTP client and TLS pinning (`34/34` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `13-03`: COMPLETED — OAuth 2.1 PKCE issuer validation and token vault (`42/42` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `14-01`: COMPLETED (`9a73bbc`) — OS process containment and descendant cleanup (`30/30` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `14-02`: COMPLETED (`9442f79`) — OS keychain sealing and zero-downtime key rotation (`30/30` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `14-03`: COMPLETED — Automated storage rotation archival and backup (`17/17` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)

@@ -67,10 +67,10 @@
   - [x] `13-02`: Real remote Streamable HTTP client and TLS pinning (`tests/unit/13-02.test.ts`)
   - [x] `13-03`: OAuth 2.1 PKCE issuer validation and token vault (`tests/unit/13-03.test.ts`)
 
-- [ ] **Phase 14: OS Containment, Keychain, and Storage Lifecycle**
-  - [ ] `14-01`: OS process containment and descendant cleanup (`tests/unit/14-01.test.ts`)
-  - [ ] `14-02`: OS keychain sealing and zero-downtime key rotation (`tests/unit/14-02.test.ts`)
-  - [ ] `14-03`: Automated storage rotation archival and backup (`tests/unit/14-03.test.ts`)
+- [x] **Phase 14: OS Containment, Keychain, and Storage Lifecycle**
+  - [x] `14-01`: OS process containment and descendant cleanup (`tests/unit/14-01.test.ts`)
+  - [x] `14-02`: OS keychain sealing and zero-downtime key rotation (`tests/unit/14-02.test.ts`)
+  - [x] `14-03`: Automated storage rotation archival and backup (`tests/unit/14-03.test.ts`)
 
 - [ ] **Phase 15: Local Operational Control Plane and Observability**
   - [ ] `15-01`: Authenticated loopback control API and approval queue (`tests/unit/15-01.test.ts`)
