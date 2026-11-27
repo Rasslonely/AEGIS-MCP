@@ -34,9 +34,9 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
 	LIMITS,
 	type VerificationReport,
@@ -1405,7 +1405,26 @@ if (
 	process.argv[1] !== undefined &&
 	import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-	runCli(process.argv.slice(2), processIo()).then((code) => {
+	const argv = process.argv.slice(2);
+	const io = processIo();
+	const runMain = async (): Promise<number> => {
+		const { OPS_SUBCOMMANDS, runOpsCli } = await import("./ops-cli.js");
+		if (
+			argv[0] !== undefined &&
+			(OPS_SUBCOMMANDS as readonly string[]).includes(argv[0])
+		) {
+			const consoleStaticDir = resolve(
+				dirname(fileURLToPath(import.meta.url)),
+				"../../../../dist/console",
+			);
+			return runOpsCli(argv, io, {
+				...(existsSync(consoleStaticDir) ? { consoleStaticDir } : {}),
+			});
+		}
+		const { createDefaultRuntime } = await import("./runtime.js");
+		return runCli(argv, { ...io, runtime: createDefaultRuntime() });
+	};
+	runMain().then((code) => {
 		process.exitCode = code;
 	});
 }
