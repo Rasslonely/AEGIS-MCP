@@ -77,7 +77,7 @@
   - [x] `15-02`: Real-data operational console UI (`tests/unit/15-02.test.ts`)
   - [x] `15-03`: OpenTelemetry OTLP metrics and SIEM sink (`tests/unit/15-03.test.ts`)
 
-- [ ] **Phase 16: Real-World MCP Interop, OS Service, and Signed Release**
-  - [ ] `16-01`: Real-world MCP server interop and conformance harness (`tests/unit/16-01.test.ts`)
-  - [ ] `16-02`: OS service daemonization and ops CLI subcommands (`tests/unit/16-02.test.ts`)
-  - [ ] `16-03`: Signed release pipeline SBOM and real-data soak E2E (`tests/e2e/16-03.test.ts`)
+- [x] **Phase 16: Real-World MCP Interop, OS Service, and Signed Release**
+  - [x] `16-01`: Real-world MCP server interop and conformance harness (`tests/unit/16-01.test.ts`)
+  - [x] `16-02`: OS service daemonization and ops CLI subcommands (`tests/unit/16-02.test.ts`)
+  - [x] `16-03`: Signed release pipeline SBOM and real-data soak E2E (`tests/e2e/16-03.test.ts`)
