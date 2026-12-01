@@ -1,11 +1,11 @@
 # GSD Project State
 
-- **Active Phase:** 16 (Completed)
-- **Total Phases:** 16
-- **Total Execution Units:** 48
-- **Completed Units:** 48 / 48
-- **Current Focus:** All 16 phases complete
-- **Status:** ALL 16 PHASES COMPLETE (48/48) — Target 1 `$0`-Cost Production Local Workstation verified end-to-end
+- **Active Phase:** 17 (Completed)
+- **Total Phases:** 17
+- **Total Execution Units:** 52
+- **Completed Units:** 52 / 52
+- **Current Focus:** All 17 phases complete (including Kiroween Remotion Demo Pipeline & Repo Hygiene)
+- **Status:** ALL 17 PHASES COMPLETE (52/52) — Target 1 `$0`-Cost Production Local Workstation + Remotion Motion Graphics Pipeline verified end-to-end
 
 ## Execution History
 - `01-01`: COMPLETED (`9a4663e`) — Toolchain and reproducible install (`14/14` unit tests, `npm ci`, `typecheck`, `biome` PASS)
@@ -56,3 +56,7 @@
 - `16-01`: COMPLETED (`5b32d23`) — Real-world MCP server interop and conformance harness (`46/46` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `16-02`: COMPLETED (`b4247b5`) — OS service daemonization and ops CLI subcommands (`43/43` unit tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
 - `16-03`: COMPLETED (`f286870`) — Signed release pipeline, SBOM, and real-data soak E2E (`6/6` Playwright E2E tests, `typecheck`, `biome`, `carbon_gate`, `ast_gate` PASS)
+- `17-01`: COMPLETED (`20c6ad5`) — Deterministic `06-03.test.ts` base64url fix, semantic `<section>` a11y fix in `apps/crucible/index.html`, and Biome clean (`117/117` files `0` errors)
+- `17-02`: COMPLETED (`b90f7fc`) — Kiroween `BEAT_SHEET.md`, isolated Remotion scaffold (`videos/aegis-kiroween`), `theme.ts`, and 7 deterministic 48kHz 16-bit WAV SFX assets
+- `17-03`: COMPLETED (`99f778b`) — Reusable `MotionKit.tsx` primitives and `Scene01Hook`, `Scene02Architecture`, `Scene03HowToUse` (`typecheck` & `biome` PASS)
+- `17-04`: COMPLETED — `Scene04SplitAttack`, `Scene05CrucibleProof`, `Scene06Outro`, `AegisDemoVideo`, `Root`, `index`, and 6-frame `remotion still` visual QA (`typecheck`, `biome`, `build:all` PASS)

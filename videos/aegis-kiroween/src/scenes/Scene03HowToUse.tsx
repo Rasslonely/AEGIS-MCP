@@ -657,7 +657,7 @@ export const Scene03HowToUse: React.FC = () => {
 											<span style={{ color: COLORS.accent }}>"command"</span>:{" "}
 											<span style={{ color: COLORS.text }}>
 												{
-													'"aegis-mcp-proxy hook-gate --profile <reviewed-file>"'
+													"\u0022aegis-mcp-proxy hook-gate --profile <reviewed-file>\u0022"
 												}
 											</span>
 											,

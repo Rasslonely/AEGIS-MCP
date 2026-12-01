@@ -141,8 +141,7 @@ function synthesizeMechLockThud() {
 		const latchFreq = 420 + 620 * Math.exp(-t * 70);
 		latchPhase += (2 * Math.PI * latchFreq) / SAMPLE_RATE;
 		const latchEnv = Math.min(1, t / 0.002) * Math.exp(-t * 36);
-		const latch =
-			(Math.sin(latchPhase) * 0.5 + nextNoise() * 0.25) * latchEnv;
+		const latch = (Math.sin(latchPhase) * 0.5 + nextNoise() * 0.25) * latchEnv;
 
 		const boltT = Math.max(0, t - 0.018);
 		const boltGate = t >= 0.018 ? 1 : 0;

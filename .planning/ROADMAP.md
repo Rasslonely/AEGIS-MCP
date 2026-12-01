@@ -81,3 +81,9 @@
   - [x] `16-01`: Real-world MCP server interop and conformance harness (`tests/unit/16-01.test.ts`)
   - [x] `16-02`: OS service daemonization and ops CLI subcommands (`tests/unit/16-02.test.ts`)
   - [x] `16-03`: Signed release pipeline SBOM and real-data soak E2E (`tests/e2e/16-03.test.ts`)
+
+- [x] **Phase 17: Repo Hygiene Fixes & Kiroween Motion Graphics Demo Pipeline**
+  - [x] `17-01`: Deterministic `06-03.test.ts` base64url test & Biome lint/a11y hygiene (`tests/unit/06-03.test.ts`, `apps/crucible/index.html`)
+  - [x] `17-02`: Kiroween demo `BEAT_SHEET.md`, isolated Remotion scaffold, `theme.ts` & deterministic WAV SFX kit (`videos/aegis-kiroween/`)
+  - [x] `17-03`: Reusable `MotionKit.tsx` primitives & Scenes 01–03 (`videos/aegis-kiroween/src/`)
+  - [x] `17-04`: Scenes 04–06, `Root.tsx` composition & 6-frame `remotion still` visual QA (`videos/aegis-kiroween/src/`)

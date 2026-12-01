@@ -45,15 +45,16 @@ function sampleCubic(a: number, b: number, u: number): number {
 
 function sampleCubicDerivative(a: number, b: number, u: number): number {
 	const inv = 1 - u;
-	return (
-		3 * inv * inv * a + 6 * inv * u * (b - a) + 3 * u * u * (1 - b)
-	);
+	return 3 * inv * inv * a + 6 * inv * u * (b - a) + 3 * u * u * (1 - b);
 }
 
 /**
  * Deterministic cubic-bezier evaluator supporting overshoot Y control points.
  */
-export function evaluateCubicBezier(curve: BezierTuple, progress: number): number {
+export function evaluateCubicBezier(
+	curve: BezierTuple,
+	progress: number,
+): number {
 	if (progress <= 0) {
 		return 0;
 	}
@@ -265,7 +266,8 @@ export const BEATS: readonly BeatMarker[] = [
 		focalPoint: "Cut-the-Curve Seam 01 -> 02",
 		sfx: "soft_whoosh.wav",
 		gainDb: -10,
-		description: "Leftward velocity-matched transition into Isometric Glass-Box",
+		description:
+			"Leftward velocity-matched transition into Isometric Glass-Box",
 	},
 	{
 		id: "beat-05-proxy-lock",
@@ -342,7 +344,8 @@ export const BEATS: readonly BeatMarker[] = [
 		focalPoint: ".kiro/hooks/aegis.json PreToolUse",
 		sfx: "mech_lock_thud.wav",
 		gainDb: -7,
-		description: "Macro focus on PreToolUse @mcp matcher and exit 0 / exit 2 gate",
+		description:
+			"Macro focus on PreToolUse @mcp matcher and exit 0 / exit 2 gate",
 	},
 	{
 		id: "beat-12-seam-03-04",
@@ -419,7 +422,8 @@ export const BEATS: readonly BeatMarker[] = [
 		focalPoint: "aegis-receipt.json Drop & Chain Links",
 		sfx: "ui_click_crisp.wav",
 		gainDb: -9,
-		description: "Receipt file drops into Crucible; SHA-256 chain lights sequentially",
+		description:
+			"Receipt file drops into Crucible; SHA-256 chain lights sequentially",
 	},
 	{
 		id: "beat-19-chain-valid",
@@ -430,7 +434,8 @@ export const BEATS: readonly BeatMarker[] = [
 		focalPoint: "SIGNATURE_AND_CHAIN_VALID Badge",
 		sfx: "harmonic_chime.wav",
 		gainDb: -8,
-		description: "Independent WebCrypto Ed25519 proof verified + odometer counts",
+		description:
+			"Independent WebCrypto Ed25519 proof verified + odometer counts",
 	},
 	{
 		id: "beat-20-seam-05-06",
