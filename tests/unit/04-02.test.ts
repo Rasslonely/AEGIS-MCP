@@ -103,7 +103,9 @@ beforeAll(async () => {
 	const home = join(base, "aegis-home");
 	store = KeyTrustStore.open({ aegisHome: home });
 	await store.init();
-	const record = (await store.load()).find((entry) => entry.role === "operator");
+	const record = (await store.load()).find(
+		(entry) => entry.role === "operator",
+	);
 	if (record === undefined) {
 		throw new Error("missing operator key");
 	}
@@ -364,7 +366,12 @@ describe("04-02 Windows child environment (§3.2)", () => {
 
 	it("finds SystemRoot under any casing and emits exactly one canonical SystemRoot key", async () => {
 		const launch = await launchFor("SystemRoot");
-		for (const spelling of ["SYSTEMROOT", "systemroot", "SystemRoot", "sYsTeMrOoT"]) {
+		for (const spelling of [
+			"SYSTEMROOT",
+			"systemroot",
+			"SystemRoot",
+			"sYsTeMrOoT",
+		]) {
 			const env = buildChildEnvironment(launch, {
 				parentEnv: ambientParent({ [spelling]: "C:\\Windows" }),
 				platform: "win32",
@@ -501,7 +508,12 @@ describe("04-02 explicit denylist (§3.2)", () => {
 	});
 
 	it("denies every DYLD-prefixed name", () => {
-		for (const name of ["DYLD", "DYLD_X", "dyld_insert_libraries", "DyldAnything"]) {
+		for (const name of [
+			"DYLD",
+			"DYLD_X",
+			"dyld_insert_libraries",
+			"DyldAnything",
+		]) {
 			expect(isDeniedEnvName(name), name).toBe(true);
 		}
 	});
@@ -552,7 +564,15 @@ describe("04-02 explicit denylist (§3.2)", () => {
 	});
 
 	it("rejects malformed names and over-long lists", () => {
-		const bad = ["", "1ABC", "A=B", "A B", "A\u0000B", "AEGİS_HOME", "NAME-WITH-DASH"];
+		const bad = [
+			"",
+			"1ABC",
+			"A=B",
+			"A B",
+			"A\u0000B",
+			"AEGİS_HOME",
+			"NAME-WITH-DASH",
+		];
 		for (const name of bad) {
 			expect(
 				codeOf(() => normalizeEnvironmentNames([name])),
@@ -560,10 +580,12 @@ describe("04-02 explicit denylist (§3.2)", () => {
 			).toBe("ENV_NAME_INVALID");
 		}
 		const many = Array.from({ length: 65 }, (_, index) => `NAME_${index}`);
-		expect(codeOf(() => normalizeEnvironmentNames(many))).toBe("ENV_NAME_INVALID");
-		expect(
-			codeOf(() => normalizeEnvironmentNames(["A".repeat(129)])),
-		).toBe("ENV_NAME_INVALID");
+		expect(codeOf(() => normalizeEnvironmentNames(many))).toBe(
+			"ENV_NAME_INVALID",
+		);
+		expect(codeOf(() => normalizeEnvironmentNames(["A".repeat(129)]))).toBe(
+			"ENV_NAME_INVALID",
+		);
 	});
 
 	it("rejects duplicate names, including casing variants", () => {
@@ -647,7 +669,10 @@ describe("04-02 reviewed per-server bindings", () => {
 			["a"],
 		];
 		for (const value of hostile) {
-			const bindings = { LOG_LEVEL: value } as unknown as Record<string, string>;
+			const bindings = { LOG_LEVEL: value } as unknown as Record<
+				string,
+				string
+			>;
 			let caught: unknown;
 			try {
 				buildChildEnvironment(launch, {
@@ -692,7 +717,15 @@ describe("04-02 reviewed per-server bindings", () => {
 			enumerable: true,
 			value: "x",
 		});
-		const invalid: unknown[] = ["LOG_LEVEL=info", 1, null, ["info"], accessor, exotic, withSymbol];
+		const invalid: unknown[] = [
+			"LOG_LEVEL=info",
+			1,
+			null,
+			["info"],
+			accessor,
+			exotic,
+			withSymbol,
+		];
 		for (const bindings of invalid) {
 			expect(
 				codeOf(() =>
@@ -745,7 +778,9 @@ describe("04-02 reviewed per-server bindings", () => {
 		});
 		expect(Object.getPrototypeOf(env)).toBe(Object.prototype);
 		expect(Object.keys(env)).toEqual(["__proto__"]);
-		expect(Object.getOwnPropertyDescriptor(env, "__proto__")?.value).toBe("data");
+		expect(Object.getOwnPropertyDescriptor(env, "__proto__")?.value).toBe(
+			"data",
+		);
 		expect(({} as Record<string, unknown>).data).toBeUndefined();
 	});
 });

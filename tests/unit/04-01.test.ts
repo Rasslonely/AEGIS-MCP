@@ -64,9 +64,7 @@ const ICACLS = "C:\\Windows\\System32\\icacls.exe";
 const created: string[] = [];
 
 function tempDir(): string {
-	const dir = realpathSync.native(
-		mkdtempSync(join(tmpdir(), "aegis-04-01-")),
-	);
+	const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "aegis-04-01-")));
 	created.push(dir);
 	return dir;
 }
@@ -306,16 +304,16 @@ function insidePath(child: string, parent: string): boolean {
 }
 
 /** Inspector whose answers differ from the real disk only where overridden. */
-function inspectorWith(
-	overrides: Partial<InstallInspector>,
-): InstallInspector {
+function inspectorWith(overrides: Partial<InstallInspector>): InstallInspector {
 	return { ...createNodeInstallInspector(), ...overrides };
 }
 
 function writableAt(targets: readonly string[]): Partial<InstallInspector> {
 	return {
 		untrustedWritersOf: (path) =>
-			targets.some((target) => samePath(target, path)) ? ["BUILTIN\\Users"] : [],
+			targets.some((target) => samePath(target, path))
+				? ["BUILTIN\\Users"]
+				: [],
 		untrustedWritersInTree: (root) =>
 			targets.some(
 				(target) => samePath(target, root) || insidePath(target, root),
@@ -363,7 +361,9 @@ describe("04-01 launch profile contract (Â§3.2, Â§3.4)", () => {
 				approvedProfileSha256: "f".repeat(64),
 			}),
 		).resolves.toBe(expected);
-		await expect(computeApprovedProfileSha256(unsigned)).resolves.toBe(expected);
+		await expect(computeApprovedProfileSha256(unsigned)).resolves.toBe(
+			expected,
+		);
 		// Hashing the full object would be the self-referential, wrong rule.
 		expect(await sha256(canonicalBytes(profile))).not.toBe(expected);
 	});
@@ -407,7 +407,11 @@ describe("04-01 launch profile contract (Â§3.2, Â§3.4)", () => {
 	it("signs the envelope under AEGIS-LAUNCH-v1 over JCS {profile,keyId}", async () => {
 		const layout = buildLayout();
 		const envelope = await signedFor(layout);
-		expect(Object.keys(envelope).sort()).toEqual(["keyId", "profile", "signature"]);
+		expect(Object.keys(envelope).sort()).toEqual([
+			"keyId",
+			"profile",
+			"signature",
+		]);
 		const trusted = await store.resolve(operator.keyId, "operator");
 		const payload = { profile: envelope.profile, keyId: envelope.keyId };
 		await expect(
@@ -433,15 +437,20 @@ describe("04-01 launch profile contract (Â§3.2, Â§3.4)", () => {
 		const envelope = await signedFor(layout);
 		const text = JSON.stringify(envelope);
 		expect(parseLaunchEnvelopeText(text)).toEqual(envelope);
-		const duplicated = text.replace('"serverId":', '"serverId":"x","serverId":');
+		const duplicated = text.replace(
+			'"serverId":',
+			'"serverId":"x","serverId":',
+		);
 		expect(() => parseLaunchEnvelopeText(duplicated)).toThrow(LaunchError);
 		expect(() =>
-			parseLaunchEnvelopeText(text.replace('"keyId":', '"__proto__":1,"keyId":')),
+			parseLaunchEnvelopeText(
+				text.replace('"keyId":', '"__proto__":1,"keyId":'),
+			),
 		).toThrow(LaunchError);
 		expect(() => parseLaunchEnvelopeText("not json")).toThrow(LaunchError);
-		expect(() =>
-			parseLaunchEnvelopeText(" ".repeat(70_000) + text),
-		).toThrow(LaunchError);
+		expect(() => parseLaunchEnvelopeText(" ".repeat(70_000) + text)).toThrow(
+			LaunchError,
+		);
 	});
 
 	it("rejects malformed shapes before anything else", async () => {
@@ -451,71 +460,115 @@ describe("04-01 launch profile contract (Â§3.2, Â§3.4)", () => {
 			["null", null],
 			["array", []],
 			["bare profile", envelope.profile],
-			["extra envelope field", tamper(envelope, (d) => void (d.extra = 1))],
+			[
+				"extra envelope field",
+				tamper(envelope, (d) => {
+					d.extra = 1;
+				}),
+			],
 			[
 				"extra profile field",
-				tamper(envelope, (d) => void (d.profile.shell = true)),
+				tamper(envelope, (d) => {
+					d.profile.shell = true;
+				}),
 			],
 			[
 				"extra signature field",
-				tamper(envelope, (d) => void (d.signature.note = "x")),
+				tamper(envelope, (d) => {
+					d.signature.note = "x";
+				}),
 			],
 			[
 				"missing profile field",
-				tamper(envelope, (d) => void delete d.profile.cwdRealPath),
+				tamper(envelope, (d) => {
+					delete d.profile.cwdRealPath;
+				}),
 			],
 			[
 				"missing signature",
-				tamper(envelope, (d) => void delete (d as Record<string, unknown>).signature),
+				tamper(envelope, (d) => {
+					delete (d as Record<string, unknown>).signature;
+				}),
 			],
-			["numeric serverId", tamper(envelope, (d) => void (d.profile.serverId = 7))],
-			["empty serverId", tamper(envelope, (d) => void (d.profile.serverId = ""))],
+			[
+				"numeric serverId",
+				tamper(envelope, (d) => {
+					d.profile.serverId = 7;
+				}),
+			],
+			[
+				"empty serverId",
+				tamper(envelope, (d) => {
+					d.profile.serverId = "";
+				}),
+			],
 			[
 				"uppercase digest",
-				tamper(
-					envelope,
-					(d) =>
-						void (d.profile.executableSha256 = String(
-							d.profile.executableSha256,
-						).toUpperCase()),
-				),
+				tamper(envelope, (d) => {
+					d.profile.executableSha256 = String(
+						d.profile.executableSha256,
+					).toUpperCase();
+				}),
 			],
 			[
 				"short digest",
-				tamper(envelope, (d) => void (d.profile.entrypointSha256 = "abc")),
+				tamper(envelope, (d) => {
+					d.profile.entrypointSha256 = "abc";
+				}),
 			],
-			["argv not array", tamper(envelope, (d) => void (d.profile.argv = "x"))],
-			["argv holds number", tamper(envelope, (d) => void (d.profile.argv = [1]))],
+			[
+				"argv not array",
+				tamper(envelope, (d) => {
+					d.profile.argv = "x";
+				}),
+			],
+			[
+				"argv holds number",
+				tamper(envelope, (d) => {
+					d.profile.argv = [1];
+				}),
+			],
 			[
 				"argv too long",
-				tamper(
-					envelope,
-					(d) => void (d.profile.argv = Array.from({ length: 129 }, () => "a")),
-				),
+				tamper(envelope, (d) => {
+					d.profile.argv = Array.from({ length: 129 }, () => "a");
+				}),
 			],
 			[
 				"duplicate environment name",
-				tamper(
-					envelope,
-					(d) => void (d.profile.environmentNames = ["LANG", "LANG"]),
-				),
+				tamper(envelope, (d) => {
+					d.profile.environmentNames = ["LANG", "LANG"];
+				}),
 			],
 			[
 				"env name with equals",
-				tamper(envelope, (d) => void (d.profile.environmentNames = ["A=b"])),
+				tamper(envelope, (d) => {
+					d.profile.environmentNames = ["A=b"];
+				}),
 			],
-			["numeric keyId", tamper(envelope, (d) => void (d.keyId = 1))],
-			["short keyId", tamper(envelope, (d) => void (d.keyId = "abc"))],
+			[
+				"numeric keyId",
+				tamper(envelope, (d) => {
+					d.keyId = 1;
+				}),
+			],
+			[
+				"short keyId",
+				tamper(envelope, (d) => {
+					d.keyId = "abc";
+				}),
+			],
 			[
 				"NUL in path",
-				tamper(
-					envelope,
-					(d) => void (d.profile.cwdRealPath = `${layout.cwd}\u0000x`),
-				),
+				tamper(envelope, (d) => {
+					d.profile.cwdRealPath = `${layout.cwd}\u0000x`;
+				}),
 			],
 		];
 		for (const [label, input] of bad) {
-			const error = await errorOf(Promise.resolve().then(() => parseLaunchEnvelope(input)));
+			const error = await errorOf(
+				Promise.resolve().then(() => parseLaunchEnvelope(input)),
+			);
 			expect(error, label).toBeInstanceOf(LaunchError);
 			expect(error, label).toMatchObject({ code: "SHAPE_INVALID" });
 			await expectRejectedBeforeSpawn(layout, input, "SHAPE_INVALID");
@@ -572,49 +625,73 @@ describe("04-01 operator signature verification", () => {
 		const layout = buildLayout();
 		const envelope = await signedFor(layout);
 		const tampers: Array<[string, (draft: Draft) => void]> = [
-			["serverId", (d) => void (d.profile.serverId = "other-server")],
+			[
+				"serverId",
+				(d) => {
+					d.profile.serverId = "other-server";
+				},
+			],
 			[
 				"executableRealPath",
-				(d) => void (d.profile.executableRealPath = `${layout.executable}x`),
+				(d) => {
+					d.profile.executableRealPath = `${layout.executable}x`;
+				},
 			],
 			[
 				"executableSha256",
-				(d) =>
-					void (d.profile.executableSha256 = flipHex(
+				(d) => {
+					d.profile.executableSha256 = flipHex(
 						envelope.profile.executableSha256,
-					)),
+					);
+				},
 			],
 			[
 				"entrypointRealPath",
-				(d) =>
-					void (d.profile.entrypointRealPath = layout.outsideEntrypoint),
+				(d) => {
+					d.profile.entrypointRealPath = layout.outsideEntrypoint;
+				},
 			],
 			[
 				"entrypointSha256",
-				(d) =>
-					void (d.profile.entrypointSha256 = flipHex(
+				(d) => {
+					d.profile.entrypointSha256 = flipHex(
 						envelope.profile.entrypointSha256,
-					)),
+					);
+				},
 			],
-			["argv", (d) => void (d.profile.argv = [layout.entrypoint, "--seed=1"])],
-			["cwdRealPath", (d) => void (d.profile.cwdRealPath = layout.outsideDir)],
+			[
+				"argv",
+				(d) => {
+					d.profile.argv = [layout.entrypoint, "--seed=1"];
+				},
+			],
+			[
+				"cwdRealPath",
+				(d) => {
+					d.profile.cwdRealPath = layout.outsideDir;
+				},
+			],
 			[
 				"dependencyLockSha256",
-				(d) =>
-					void (d.profile.dependencyLockSha256 = flipHex(
+				(d) => {
+					d.profile.dependencyLockSha256 = flipHex(
 						envelope.profile.dependencyLockSha256,
-					)),
+					);
+				},
 			],
 			[
 				"environmentNames",
-				(d) => void (d.profile.environmentNames = ["SystemRoot", "LANG"]),
+				(d) => {
+					d.profile.environmentNames = ["SystemRoot", "LANG"];
+				},
 			],
 			[
 				"approvedProfileSha256",
-				(d) =>
-					void (d.profile.approvedProfileSha256 = flipHex(
+				(d) => {
+					d.profile.approvedProfileSha256 = flipHex(
 						envelope.profile.approvedProfileSha256,
-					)),
+					);
+				},
 			],
 		];
 		for (const [label, mutate] of tampers) {
@@ -633,34 +710,46 @@ describe("04-01 operator signature verification", () => {
 		const flipped = flipHex(operator.keyId);
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.keyId = flipped)),
+			tamper(envelope, (d) => {
+				d.keyId = flipped;
+			}),
 			"SIGNER_UNTRUSTED",
 		);
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.keyId = receipt.keyId)),
+			tamper(envelope, (d) => {
+				d.keyId = receipt.keyId;
+			}),
 			"SIGNER_UNTRUSTED",
 		);
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.signature.keyId = receipt.keyId)),
+			tamper(envelope, (d) => {
+				d.signature.keyId = receipt.keyId;
+			}),
 			"SIGNATURE_KEY_MISMATCH",
 		);
 		const value = envelope.signature.valueBase64url;
 		const swapped = `${value.startsWith("A") ? "B" : "A"}${value.slice(1)}`;
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.signature.valueBase64url = swapped)),
+			tamper(envelope, (d) => {
+				d.signature.valueBase64url = swapped;
+			}),
 			"SIGNATURE_INVALID",
 		);
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.signature.valueBase64url = "AAAA")),
+			tamper(envelope, (d) => {
+				d.signature.valueBase64url = "AAAA";
+			}),
 			"SHAPE_INVALID",
 		);
 		await expectRejectedBeforeSpawn(
 			layout,
-			tamper(envelope, (d) => void (d.signature.algorithm = "RS256")),
+			tamper(envelope, (d) => {
+				d.signature.algorithm = "RS256";
+			}),
 			"SHAPE_INVALID",
 		);
 	});
@@ -715,7 +804,10 @@ describe("04-01 operator signature verification", () => {
 		const good = await makeProfile(layout);
 		await expectRejectedBeforeSpawn(
 			layout,
-			await sign({ ...good, approvedProfileSha256: flipHex(good.approvedProfileSha256) }),
+			await sign({
+				...good,
+				approvedProfileSha256: flipHex(good.approvedProfileSha256),
+			}),
 			"PROFILE_DIGEST_MISMATCH",
 		);
 		const selfReferential = await sha256(canonicalBytes(good));
@@ -732,9 +824,14 @@ describe("04-01 operator signature verification", () => {
 		const brokenStore = {
 			resolve: () => Promise.reject(new Error("registry unreadable")),
 		};
-		await expectRejectedBeforeSpawn(layout, envelope, "VERIFICATION_UNAVAILABLE", {
-			trustStore: brokenStore,
-		});
+		await expectRejectedBeforeSpawn(
+			layout,
+			envelope,
+			"VERIFICATION_UNAVAILABLE",
+			{
+				trustStore: brokenStore,
+			},
+		);
 	});
 });
 
@@ -773,15 +870,27 @@ describe("04-01 pinned digests", () => {
 		const layout = buildLayout();
 		const envelope = await signedFor(layout);
 		writeFileSync(layout.entrypoint, "process.stdout.write('edited');\n");
-		await expectRejectedBeforeSpawn(layout, envelope, "ENTRYPOINT_DIGEST_MISMATCH");
+		await expectRejectedBeforeSpawn(
+			layout,
+			envelope,
+			"ENTRYPOINT_DIGEST_MISMATCH",
+		);
 		const second = buildLayout();
 		const lockEnvelope = await signedFor(second);
 		writeFileSync(second.lock, '{"lockfileVersion":3,"packages":{}}\n');
-		await expectRejectedBeforeSpawn(second, lockEnvelope, "LOCK_DIGEST_MISMATCH");
+		await expectRejectedBeforeSpawn(
+			second,
+			lockEnvelope,
+			"LOCK_DIGEST_MISMATCH",
+		);
 		const third = buildLayout();
 		const exeEnvelope = await signedFor(third);
 		writeFileSync(third.executable, "swapped runtime\n");
-		await expectRejectedBeforeSpawn(third, exeEnvelope, "EXECUTABLE_DIGEST_MISMATCH");
+		await expectRejectedBeforeSpawn(
+			third,
+			exeEnvelope,
+			"EXECUTABLE_DIGEST_MISMATCH",
+		);
 	});
 
 	it("rejects a missing dependency lock", async () => {
@@ -862,7 +971,9 @@ describe("04-01 install root containment", () => {
 
 	it("rejects a prefix look-alike root such as install2 for install", async () => {
 		const layout = buildLayout();
-		expect(layout.lookalikeEntrypoint.startsWith(layout.installRoot)).toBe(true);
+		expect(layout.lookalikeEntrypoint.startsWith(layout.installRoot)).toBe(
+			true,
+		);
 		await expectRejectedBeforeSpawn(
 			layout,
 			await signedFor(layout, {
@@ -1033,12 +1144,24 @@ describe("04-01 writable-by-untrusted policy", () => {
 
 	it("treats POSIX group/other write and foreign owners as untrusted", () => {
 		const trusted = [1000, 0];
-		expect(isPosixWriteUntrusted({ mode: 0o100755, uid: 1000 }, trusted)).toBe(false);
-		expect(isPosixWriteUntrusted({ mode: 0o100700, uid: 0 }, trusted)).toBe(false);
-		expect(isPosixWriteUntrusted({ mode: 0o100775, uid: 1000 }, trusted)).toBe(true);
-		expect(isPosixWriteUntrusted({ mode: 0o100757, uid: 1000 }, trusted)).toBe(true);
-		expect(isPosixWriteUntrusted({ mode: 0o40777, uid: 1000 }, trusted)).toBe(true);
-		expect(isPosixWriteUntrusted({ mode: 0o100755, uid: 2000 }, trusted)).toBe(true);
+		expect(isPosixWriteUntrusted({ mode: 0o100755, uid: 1000 }, trusted)).toBe(
+			false,
+		);
+		expect(isPosixWriteUntrusted({ mode: 0o100700, uid: 0 }, trusted)).toBe(
+			false,
+		);
+		expect(isPosixWriteUntrusted({ mode: 0o100775, uid: 1000 }, trusted)).toBe(
+			true,
+		);
+		expect(isPosixWriteUntrusted({ mode: 0o100757, uid: 1000 }, trusted)).toBe(
+			true,
+		);
+		expect(isPosixWriteUntrusted({ mode: 0o40777, uid: 1000 }, trusted)).toBe(
+			true,
+		);
+		expect(isPosixWriteUntrusted({ mode: 0o100755, uid: 2000 }, trusted)).toBe(
+			true,
+		);
 	});
 
 	it("parses icacls output and flags only non-trusted principals holding write rights", () => {
@@ -1061,11 +1184,17 @@ describe("04-01 writable-by-untrusted policy", () => {
 		const trusted = ["host\\operator"];
 		expect(findUntrustedAclWriters(output, [dir, file], trusted)).toEqual([]);
 
-		const writable = output.replace("BUILTIN\\Users:(I)(OI)(CI)(RX)", "BUILTIN\\Users:(I)(OI)(CI)(M)");
+		const writable = output.replace(
+			"BUILTIN\\Users:(I)(OI)(CI)(RX)",
+			"BUILTIN\\Users:(I)(OI)(CI)(M)",
+		);
 		expect(findUntrustedAclWriters(writable, [dir, file], trusted)).toEqual([
 			"BUILTIN\\Users",
 		]);
-		const everyone = output.replace("Everyone:(I)(DENY)(W)", "Everyone:(I)(WD,AD)");
+		const everyone = output.replace(
+			"Everyone:(I)(DENY)(W)",
+			"Everyone:(I)(WD,AD)",
+		);
 		expect(findUntrustedAclWriters(everyone, [dir, file], trusted)).toEqual([
 			"Everyone",
 		]);
@@ -1082,7 +1211,9 @@ describe("04-01 writable-by-untrusted policy", () => {
 			`C:\\elsewhere NT AUTHORITY\\SYSTEM:(F)\r\n\r\nSuccessfully processed 1 files; Failed processing 0 files\r\n`,
 		];
 		for (const output of failures) {
-			expect(() => findUntrustedAclWriters(output, [dir], [])).toThrow(LaunchError);
+			expect(() => findUntrustedAclWriters(output, [dir], [])).toThrow(
+				LaunchError,
+			);
 		}
 		expect(() => findUntrustedAclWriters(good, [dir, `${dir}\\x`], [])).toThrow(
 			LaunchError,
@@ -1103,8 +1234,12 @@ describe("04-01 writable-by-untrusted policy", () => {
 		} else {
 			chmodSync(layout.nestedFile, 0o666);
 		}
-		expect(inspector.untrustedWritersOf(layout.nestedFile).length).toBeGreaterThan(0);
-		expect(inspector.untrustedWritersInTree(layout.cwd).length).toBeGreaterThan(0);
+		expect(
+			inspector.untrustedWritersOf(layout.nestedFile).length,
+		).toBeGreaterThan(0);
+		expect(inspector.untrustedWritersInTree(layout.cwd).length).toBeGreaterThan(
+			0,
+		);
 		expect(inspector.untrustedWritersOf(layout.entrypoint)).toEqual([]);
 	});
 });
@@ -1167,7 +1302,13 @@ describe("04-01 executable and argv grammar", () => {
 
 	it("allows only .js, .mjs and .cjs entrypoints", async () => {
 		const layout = buildLayout();
-		for (const name of ["start.py", "start.sh", "start", "start.ps1", "start.json"]) {
+		for (const name of [
+			"start.py",
+			"start.sh",
+			"start",
+			"start.ps1",
+			"start.json",
+		]) {
 			const path = join(layout.cwd, name);
 			writeFileSync(path, "content\n");
 			await expectRejectedBeforeSpawn(
@@ -1359,7 +1500,9 @@ describe("04-01 ValidatedLaunch and bootstrap", () => {
 		expect(launch.argv).toEqual([layout.entrypoint, "--stdio"]);
 		expect(launch.cwd).toBe(layout.cwd);
 		expect(launch.environmentNames).toEqual(["SystemRoot", "LANG"]);
-		expect(launch.approvedProfileSha256).toBe(envelope.profile.approvedProfileSha256);
+		expect(launch.approvedProfileSha256).toBe(
+			envelope.profile.approvedProfileSha256,
+		);
 		expect(launch.signerKeyId).toBe(operator.keyId);
 		expect(launch.shell).toBe(false);
 		expect(launch.windowsHide).toBe(true);
@@ -1398,7 +1541,9 @@ describe("04-01 ValidatedLaunch and bootstrap", () => {
 			expect(isValidatedLaunch(candidate)).toBe(false);
 			expect(() => assertValidatedLaunch(candidate)).toThrow(LaunchError);
 		}
-		expect(() => new (ValidatedLaunch as unknown as new () => unknown)()).toThrow();
+		expect(
+			() => new (ValidatedLaunch as unknown as new () => unknown)(),
+		).toThrow();
 	});
 
 	it("never accepts a cast profile, JSON text or a bare profile as authority", async () => {
@@ -1426,7 +1571,9 @@ describe("04-01 ValidatedLaunch and bootstrap", () => {
 		const matrix: Array<[string, unknown, LaunchErrorCode]> = [
 			[
 				"tampered signature",
-				tamper(await sign(good), (d) => void (d.profile.serverId = "x")),
+				tamper(await sign(good), (d) => {
+					d.profile.serverId = "x";
+				}),
 				"SIGNATURE_INVALID",
 			],
 			[
@@ -1441,7 +1588,9 @@ describe("04-01 ValidatedLaunch and bootstrap", () => {
 			],
 			[
 				"wrong digest",
-				await signedFor(layout, { entrypointSha256: flipHex(good.entrypointSha256) }),
+				await signedFor(layout, {
+					entrypointSha256: flipHex(good.entrypointSha256),
+				}),
 				"ENTRYPOINT_DIGEST_MISMATCH",
 			],
 			[

@@ -102,9 +102,9 @@
 					</div>
 				</div>
 
-				<div class="output-block" id="inspect-output" aria-label="Manifest inspection result">
+				<section class="output-block" id="inspect-output" aria-label="Manifest inspection result">
 					<p class="muted-note">No inspection executed yet.</p>
-				</div>
+				</section>
 			</section>
 
 			<section id="section-diff" class="panel" aria-labelledby="heading-diff">
@@ -112,9 +112,9 @@
 				<p class="panel-desc">
 					Compares baseline and candidate JSON using deterministic RFC 6901 pointers. Raw characters are never normalized or interpreted as HTML.
 				</p>
-				<div class="output-block" id="diff-output" aria-label="Escaped JSON diff output">
+				<section class="output-block" id="diff-output" aria-label="Escaped JSON diff output">
 					<p class="muted-note">Run Inspect or Compute Escaped Diff to view structural changes.</p>
-				</div>
+				</section>
 			</section>
 
 			<section id="section-timeline" class="panel" aria-labelledby="heading-timeline">
@@ -156,9 +156,9 @@
 						<strong>Bound Canonical Digest:</strong>
 						<span id="approval-digest">none</span>
 					</p>
-					<div id="approval-output" aria-label="Approval simulation result">
+					<section id="approval-output" aria-label="Approval simulation result">
 						<p class="muted-note">Issue an approval to bind canonical arguments.</p>
-					</div>
+					</section>
 				</div>
 			</section>
 
@@ -190,11 +190,11 @@
 					</button>
 				</div>
 
-				<div class="output-block" id="verify-output" aria-label="Receipt verification report">
+				<section class="output-block" id="verify-output" aria-label="Receipt verification report">
 					<p class="muted-note">
 						No external freshness anchor (NOT_EXTERNALLY_ANCHORED): verification checks signature and hash-chain validity under the separately pinned key only.
 					</p>
-				</div>
+				</section>
 			</section>
 		</main>
 

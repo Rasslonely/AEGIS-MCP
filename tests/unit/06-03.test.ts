@@ -467,7 +467,7 @@ describe("06-03 closed LockEntry / LockFile validation", () => {
 		const good = entry.operatorSignature.valueBase64url;
 		const values = [
 			`${good}==`,
-			good.replaceAll("-", "+"),
+			good.includes("-") ? good.replaceAll("-", "+") : `+${good.slice(1)}`,
 			good.slice(0, 80),
 			`${good}A`,
 			"",

@@ -404,9 +404,9 @@ describe("02-01 migration lifecycle", () => {
 		const result = migrate(db, { nowUtc: () => NOW });
 		expect(result).toBe(SCHEMA_VERSION);
 		expect(SCHEMA_VERSION).toBe(1);
-		expect(rows(db, "SELECT version, installed_at_utc FROM schema_version")).toEqual([
-			{ version: 1, installed_at_utc: NOW },
-		]);
+		expect(
+			rows(db, "SELECT version, installed_at_utc FROM schema_version"),
+		).toEqual([{ version: 1, installed_at_utc: NOW }]);
 	});
 
 	it("is idempotent and preserves existing data and the original install time", () => {
@@ -422,9 +422,9 @@ describe("02-01 migration lifecycle", () => {
 		expect(rows(db, "SELECT nonce FROM approvals")).toEqual([
 			{ nonce: "nonce-1" },
 		]);
-		expect(rows(db, "SELECT version, installed_at_utc FROM schema_version")).toEqual([
-			{ version: 1, installed_at_utc: NOW },
-		]);
+		expect(
+			rows(db, "SELECT version, installed_at_utc FROM schema_version"),
+		).toEqual([{ version: 1, installed_at_utc: NOW }]);
 		expect(userTableNames(db)).toEqual(TABLES);
 	});
 
@@ -447,9 +447,9 @@ describe("02-01 migration lifecycle", () => {
 			"CREATE TABLE schema_version (version INTEGER PRIMARY KEY, installed_at_utc TEXT NOT NULL) STRICT; INSERT INTO schema_version VALUES (2, '2030-01-01T00:00:00.000Z');",
 		);
 		expect(() => migrate(db)).toThrow(UnsupportedSchemaVersionError);
-		expect(rows(db, "SELECT version, installed_at_utc FROM schema_version")).toEqual([
-			{ version: 2, installed_at_utc: "2030-01-01T00:00:00.000Z" },
-		]);
+		expect(
+			rows(db, "SELECT version, installed_at_utc FROM schema_version"),
+		).toEqual([{ version: 2, installed_at_utc: "2030-01-01T00:00:00.000Z" }]);
 		expect(userTableNames(db)).toEqual(["schema_version"]);
 	});
 
@@ -480,7 +480,9 @@ describe("02-01 migration lifecycle", () => {
 
 	it("rejects an unversioned DB that already holds foreign objects", () => {
 		const db = memoryDb();
-		db.exec("CREATE TABLE contexts (x TEXT) STRICT; INSERT INTO contexts VALUES ('keep');");
+		db.exec(
+			"CREATE TABLE contexts (x TEXT) STRICT; INSERT INTO contexts VALUES ('keep');",
+		);
 		expect(() => migrate(db)).toThrow(UnsupportedSchemaVersionError);
 		expect(rows(db, "SELECT x FROM contexts")).toEqual([{ x: "keep" }]);
 		expect(userTableNames(db)).toEqual(["contexts"]);
@@ -619,7 +621,11 @@ describe("02-01 adversarial constraint rejection", () => {
 
 	it("accepts every legal enum value", () => {
 		const db = migrated();
-		for (const [i, status] of ["ACTIVE", "CLOSED", "BLOCKED_RECOVERY"].entries()) {
+		for (const [i, status] of [
+			"ACTIVE",
+			"CLOSED",
+			"BLOCKED_RECOVERY",
+		].entries()) {
 			insertContext(db, `c-${i}`, `r-${i}`);
 			db.prepare("UPDATE contexts SET status=? WHERE context_id=?").run(
 				status,
@@ -648,8 +654,12 @@ describe("02-01 adversarial constraint rejection", () => {
 				"INSERT INTO key_rotations(rotation_id,role,previous_key_id,next_key_id,rollover_digest,rotated_at_utc) VALUES(?,?,?,?,?,?)",
 			).run(`rot-${i}`, role, "a", "b", H64, NOW);
 		}
-		expect(rows(db, "SELECT count(*) AS n FROM operations")).toEqual([{ n: 5 }]);
-		expect(rows(db, "SELECT count(*) AS n FROM key_rotations")).toEqual([{ n: 6 }]);
+		expect(rows(db, "SELECT count(*) AS n FROM operations")).toEqual([
+			{ n: 5 },
+		]);
+		expect(rows(db, "SELECT count(*) AS n FROM key_rotations")).toEqual([
+			{ n: 6 },
+		]);
 	});
 
 	it("rejects hashes and digests of the wrong length in every length-checked column", () => {
@@ -658,8 +668,12 @@ describe("02-01 adversarial constraint rejection", () => {
 		insertHead(db);
 		const short = "a".repeat(63);
 		const long = "a".repeat(65);
-		expect(() => insertApproval(db, "n1", null, short)).toThrow(/CHECK constraint/);
-		expect(() => insertApproval(db, "n2", null, long)).toThrow(/CHECK constraint/);
+		expect(() => insertApproval(db, "n1", null, short)).toThrow(
+			/CHECK constraint/,
+		);
+		expect(() => insertApproval(db, "n2", null, long)).toThrow(
+			/CHECK constraint/,
+		);
 		expect(() =>
 			db
 				.prepare(
@@ -681,7 +695,9 @@ describe("02-01 adversarial constraint rejection", () => {
 				)
 				.run(H64, long),
 		).toThrow(/CHECK constraint/);
-		expect(() => insertEvent(db, 1, "e1", "log-1", short)).toThrow(/CHECK constraint/);
+		expect(() => insertEvent(db, 1, "e1", "log-1", short)).toThrow(
+			/CHECK constraint/,
+		);
 		expect(() =>
 			db
 				.prepare(
@@ -761,18 +777,18 @@ describe("02-01 adversarial constraint rejection", () => {
 				)
 				.run(H64, H64, NOW),
 		).toThrow(/FOREIGN KEY/);
-		expect(
-			rows(db, "SELECT count(*) AS n FROM approvals")[0],
-		).toEqual({ n: 0 });
+		expect(rows(db, "SELECT count(*) AS n FROM approvals")[0]).toEqual({
+			n: 0,
+		});
 	});
 
 	it("rejects deleting a referenced context", () => {
 		const db = migrated();
 		insertContext(db);
 		insertOperation(db);
-		expect(() => db.exec("DELETE FROM contexts WHERE context_id='ctx-1'")).toThrow(
-			/FOREIGN KEY/,
-		);
+		expect(() =>
+			db.exec("DELETE FROM contexts WHERE context_id='ctx-1'"),
+		).toThrow(/FOREIGN KEY/);
 	});
 
 	it("rejects duplicate nonce, operation, event and agent run identifiers", () => {
@@ -811,9 +827,7 @@ describe("02-01 adversarial constraint rejection", () => {
 		expect(() => insert(1)).not.toThrow();
 		expect(() => insert(1)).toThrow(/UNIQUE|PRIMARY KEY/);
 		expect(() =>
-			db
-				.prepare("UPDATE writer_lease SET fence=0 WHERE singleton=1")
-				.run(),
+			db.prepare("UPDATE writer_lease SET fence=0 WHERE singleton=1").run(),
 		).toThrow(/CHECK constraint/);
 	});
 

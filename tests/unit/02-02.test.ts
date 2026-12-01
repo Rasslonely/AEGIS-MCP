@@ -495,7 +495,12 @@ describe("writer_lease fencing primitives", () => {
 		expect(taken.fence).toBe(2);
 		expect(
 			thrownCode(() =>
-				assertActiveLease(f.dbA, f.lease.ownerId, f.lease.fence, f.clock.nowUtc()),
+				assertActiveLease(
+					f.dbA,
+					f.lease.ownerId,
+					f.lease.fence,
+					f.clock.nowUtc(),
+				),
 			),
 		).toBe("LEASE_INVALID");
 	});
@@ -595,7 +600,10 @@ describe("loadContext SSOT validation", () => {
 		["a non-boolean tainted flag", { ...baseContext(), tainted: "no" }],
 		["an extra authority-bearing field", { ...baseContext(), isAdmin: true }],
 		["a missing field", { ...baseContext(), policyVersion: undefined }],
-		["an over-long principalId", { ...baseContext(), principalId: "p".repeat(257) }],
+		[
+			"an over-long principalId",
+			{ ...baseContext(), principalId: "p".repeat(257) },
+		],
 		[
 			"a CLEAN trustState on a tainted context",
 			{ ...baseContext(), tainted: true, trustState: "CLEAN" },
@@ -646,15 +654,16 @@ describe("loadContext SSOT validation", () => {
 		["a non-string capability", { ...baseContext(), grantedCapabilities: [1] }],
 	];
 
-	it.each(
-		syntacticallyValidButInvalid,
-	)("rejects stored state_json that is valid JSON but violates the SSOT: %s", async (_name, state) => {
-		const f = await createSeededFixture();
-		f.dbA
-			.prepare("UPDATE contexts SET state_json = ? WHERE context_id = ?")
-			.run(JSON.stringify(state), "ctx-0001");
-		await expectCode(f.repoB.loadContext("ctx-0001"), "CONTEXT_INVALID");
-	});
+	it.each(syntacticallyValidButInvalid)(
+		"rejects stored state_json that is valid JSON but violates the SSOT: %s",
+		async (_name, state) => {
+			const f = await createSeededFixture();
+			f.dbA
+				.prepare("UPDATE contexts SET state_json = ? WHERE context_id = ?")
+				.run(JSON.stringify(state), "ctx-0001");
+			await expectCode(f.repoB.loadContext("ctx-0001"), "CONTEXT_INVALID");
+		},
+	);
 
 	it("rejects state_json that disagrees with the indexed row columns", async () => {
 		const f = await createSeededFixture();
@@ -713,7 +722,10 @@ describe("saveContext compare-and-swap", () => {
 		const before = snapshot(f.dbA);
 		await expectCode(
 			f.repoA.saveContext(
-				baseContext({ contextVersion: 1, grantedCapabilities: ["tools:admin"] }),
+				baseContext({
+					contextVersion: 1,
+					grantedCapabilities: ["tools:admin"],
+				}),
 				0,
 			),
 			"CONTEXT_CONFLICT",
@@ -725,8 +737,16 @@ describe("saveContext compare-and-swap", () => {
 		const f = await createSeededFixture();
 		const loadedByA = await f.repoA.loadContext("ctx-0001");
 		const loadedByB = await f.repoB.loadContext("ctx-0001");
-		const winner = { ...loadedByA, contextVersion: 1, grantedCapabilities: ["a"] };
-		const loser = { ...loadedByB, contextVersion: 1, grantedCapabilities: ["b"] };
+		const winner = {
+			...loadedByA,
+			contextVersion: 1,
+			grantedCapabilities: ["a"],
+		};
+		const loser = {
+			...loadedByB,
+			contextVersion: 1,
+			grantedCapabilities: ["b"],
+		};
 		await f.repoA.saveContext(winner, 0);
 		await expectCode(f.repoB.saveContext(loser, 0), "CONTEXT_CONFLICT");
 		await expect(f.repoB.loadContext("ctx-0001")).resolves.toEqual(winner);
@@ -750,8 +770,18 @@ describe("saveContext compare-and-swap", () => {
 			privateDataSeen: true,
 		} as const;
 		const attempts: [string, AgentExecutionContext, number, string][] = [
-			["version skip", baseContext({ ...tainted, contextVersion: 5 }), 1, "INVALID_INPUT"],
-			["no version bump", baseContext({ ...tainted, contextVersion: 1 }), 1, "INVALID_INPUT"],
+			[
+				"version skip",
+				baseContext({ ...tainted, contextVersion: 5 }),
+				1,
+				"INVALID_INPUT",
+			],
+			[
+				"no version bump",
+				baseContext({ ...tainted, contextVersion: 1 }),
+				1,
+				"INVALID_INPUT",
+			],
 			[
 				"taint reset",
 				baseContext({ contextVersion: 2, privateDataSeen: true }),
@@ -887,7 +917,12 @@ describe("consumeApproval", () => {
 	it("rejects malformed arguments instead of treating them as a miss", async () => {
 		const f = await createSeededFixture();
 		await expectCode(
-			f.repoA.consumeApproval("nonce-1", "ctx-0001", "not-a-digest", f.clock.nowUtc()),
+			f.repoA.consumeApproval(
+				"nonce-1",
+				"ctx-0001",
+				"not-a-digest",
+				f.clock.nowUtc(),
+			),
 			"INVALID_INPUT",
 		);
 		await expectCode(
@@ -977,32 +1012,36 @@ describe("commitIntent atomic transaction", () => {
 		await repo.commitIntent(approvedIntentFor(f, claims));
 		expect(seen).toEqual(INTENT_BOUNDARIES);
 		expect(inTransaction).toEqual(INTENT_BOUNDARIES.map(() => true));
-		for (const observed of seenFromOtherConnection) expect(observed).toBe(before);
+		for (const observed of seenFromOtherConnection)
+			expect(observed).toBe(before);
 		expect(f.dbA.isTransaction).toBe(false);
 		expect(snapshot(f.dbB)).not.toBe(before);
 	});
 
-	it.each(
-		INTENT_BOUNDARIES,
-	)("rolls back every write when a failure follows %s", async (boundary) => {
-		const f = await createSeededFixture();
-		const claims = claimsFor();
-		seedApproval(f.dbA, claims);
-		const before = snapshot(f.dbA);
-		const seen: WriteBoundary[] = [];
-		const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, seen));
-		const error = await rejection(repo.commitIntent(approvedIntentFor(f, claims)));
-		expect(error).toBeInstanceOf(InjectedFault);
-		expect(seen).toEqual(
-			INTENT_BOUNDARIES.slice(0, INTENT_BOUNDARIES.indexOf(boundary) + 1),
-		);
-		expect(f.dbA.isTransaction).toBe(false);
-		expect(snapshot(f.dbA)).toBe(before);
-		expect(snapshot(f.dbB)).toBe(before);
+	it.each(INTENT_BOUNDARIES)(
+		"rolls back every write when a failure follows %s",
+		async (boundary) => {
+			const f = await createSeededFixture();
+			const claims = claimsFor();
+			seedApproval(f.dbA, claims);
+			const before = snapshot(f.dbA);
+			const seen: WriteBoundary[] = [];
+			const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, seen));
+			const error = await rejection(
+				repo.commitIntent(approvedIntentFor(f, claims)),
+			);
+			expect(error).toBeInstanceOf(InjectedFault);
+			expect(seen).toEqual(
+				INTENT_BOUNDARIES.slice(0, INTENT_BOUNDARIES.indexOf(boundary) + 1),
+			);
+			expect(f.dbA.isTransaction).toBe(false);
+			expect(snapshot(f.dbA)).toBe(before);
+			expect(snapshot(f.dbB)).toBe(before);
 
-		await f.repoA.commitIntent(approvedIntentFor(f, claims));
-		expect(countRows(f.dbA, "operations")).toBe(1);
-	});
+			await f.repoA.commitIntent(approvedIntentFor(f, claims));
+			expect(countRows(f.dbA, "operations")).toBe(1);
+		},
+	);
 
 	it("rolls back everything when SQLite itself rejects the final insert", async () => {
 		const f = await createSeededFixture();
@@ -1037,11 +1076,19 @@ describe("commitIntent atomic transaction", () => {
 			["version skip", { nextContext: baseContext({ contextVersion: 4 }) }],
 			[
 				"other context",
-				{ nextContext: baseContext({ contextId: "ctx-0002", contextVersion: 1 }) },
+				{
+					nextContext: baseContext({
+						contextId: "ctx-0002",
+						contextVersion: 1,
+					}),
+				},
 			],
 		];
 		for (const [, over] of invalid) {
-			await expectCode(f.repoA.commitIntent(intentFor(f, over)), "INVALID_INPUT");
+			await expectCode(
+				f.repoA.commitIntent(intentFor(f, over)),
+				"INVALID_INPUT",
+			);
 		}
 		await expectCode(
 			f.repoA.commitIntent(
@@ -1176,19 +1223,20 @@ describe("commitIntent atomic transaction", () => {
 			],
 		];
 
-		it.each(
-			mismatches,
-		)("rejects claims whose %s does not bind to the invocation", async (_field, override) => {
-			const f = await createSeededFixture();
-			const claims = claimsFor(override);
-			seedApproval(f.dbA, claims);
-			const before = snapshot(f.dbA);
-			await expectCode(
-				f.repoA.commitIntent(approvedIntentFor(f, claims)),
-				"APPROVAL_REJECTED",
-			);
-			expect(snapshot(f.dbA)).toBe(before);
-		});
+		it.each(mismatches)(
+			"rejects claims whose %s does not bind to the invocation",
+			async (_field, override) => {
+				const f = await createSeededFixture();
+				const claims = claimsFor(override);
+				seedApproval(f.dbA, claims);
+				const before = snapshot(f.dbA);
+				await expectCode(
+					f.repoA.commitIntent(approvedIntentFor(f, claims)),
+					"APPROVAL_REJECTED",
+				);
+				expect(snapshot(f.dbA)).toBe(before);
+			},
+		);
 
 		it("rejects claims that fail the SSOT approval validator", async () => {
 			const f = await createSeededFixture();
@@ -1199,7 +1247,10 @@ describe("commitIntent atomic transaction", () => {
 				f.repoA.commitIntent(approvedIntentFor(f, tooLong)),
 				"APPROVAL_REJECTED",
 			);
-			const extra = { ...claimsFor(), role: "admin" } as unknown as ApprovalClaims;
+			const extra = {
+				...claimsFor(),
+				role: "admin",
+			} as unknown as ApprovalClaims;
 			await expectCode(
 				f.repoA.commitIntent(approvedIntentFor(f, extra)),
 				"APPROVAL_REJECTED",
@@ -1228,22 +1279,23 @@ describe("commitIntent atomic transaction", () => {
 			["used_at_utc (replay)", { usedAtUtc: iso(T0 - 5000) }],
 		];
 
-		it.each(
-			persistedDivergence,
-		)("rejects when the persisted approval row diverges in %s", async (_column, over) => {
-			const f = await createSeededFixture();
-			await f.repoA.createContext(
-				baseContext({ contextId: "ctx-0002", agentRunId: "run-0002" }),
-			);
-			const claims = claimsFor();
-			seedApproval(f.dbA, claims, over);
-			const before = snapshot(f.dbA);
-			await expectCode(
-				f.repoA.commitIntent(approvedIntentFor(f, claims)),
-				"APPROVAL_REJECTED",
-			);
-			expect(snapshot(f.dbA)).toBe(before);
-		});
+		it.each(persistedDivergence)(
+			"rejects when the persisted approval row diverges in %s",
+			async (_column, over) => {
+				const f = await createSeededFixture();
+				await f.repoA.createContext(
+					baseContext({ contextId: "ctx-0002", agentRunId: "run-0002" }),
+				);
+				const claims = claimsFor();
+				seedApproval(f.dbA, claims, over);
+				const before = snapshot(f.dbA);
+				await expectCode(
+					f.repoA.commitIntent(approvedIntentFor(f, claims)),
+					"APPROVAL_REJECTED",
+				);
+				expect(snapshot(f.dbA)).toBe(before);
+			},
+		);
 
 		it("rejects a replayed nonce on a later intent without partial writes", async () => {
 			const f = await createSeededFixture();
@@ -1335,7 +1387,10 @@ describe("commitIntent atomic transaction", () => {
 			];
 			const before = snapshot(f.dbA);
 			for (const [, audit] of staleAudits) {
-				await expectCode(f.repoA.commitIntent(intentFor(f, { audit })), "AUDIT_CONFLICT");
+				await expectCode(
+					f.repoA.commitIntent(intentFor(f, { audit })),
+					"AUDIT_CONFLICT",
+				);
 				expect(snapshot(f.dbA)).toBe(before);
 			}
 		});
@@ -1394,7 +1449,10 @@ describe("commitIntent atomic transaction", () => {
 			],
 			[
 				"digest of the wrong length",
-				(head) => ({ ...prepared(head, eventFor(head.seq + 1)), publicDigest: "ab" }),
+				(head) => ({
+					...prepared(head, eventFor(head.seq + 1)),
+					publicDigest: "ab",
+				}),
 			],
 			[
 				"private HMAC with upper-case hex",
@@ -1405,33 +1463,40 @@ describe("commitIntent atomic transaction", () => {
 			],
 			[
 				"event bound to another context",
-				(head) => prepared(head, eventFor(head.seq + 1, { contextId: "ctx-0002" })),
+				(head) =>
+					prepared(head, eventFor(head.seq + 1, { contextId: "ctx-0002" })),
 			],
 			[
 				"event bound to another operation",
-				(head) => prepared(head, eventFor(head.seq + 1, { operationId: "op-9" })),
+				(head) =>
+					prepared(head, eventFor(head.seq + 1, { operationId: "op-9" })),
 			],
 			[
 				"event bound to another server",
-				(head) => prepared(head, eventFor(head.seq + 1, { serverId: "server-z" })),
+				(head) =>
+					prepared(head, eventFor(head.seq + 1, { serverId: "server-z" })),
 			],
 			[
 				"event without an arguments digest",
-				(head) => prepared(head, eventFor(head.seq + 1, { payloadSha256: null })),
+				(head) =>
+					prepared(head, eventFor(head.seq + 1, { payloadSha256: null })),
 			],
 		];
 
-		it.each(
-			malformed,
-		)("rejects a malformed prepared audit: %s", async (_name, build) => {
-			const f = await createSeededFixture();
-			const before = snapshot(f.dbA);
-			await expectCode(
-				f.repoA.commitIntent(intentFor(f, { audit: build(currentHead(f.dbA)) })),
-				"INVALID_INPUT",
-			);
-			expect(snapshot(f.dbA)).toBe(before);
-		});
+		it.each(malformed)(
+			"rejects a malformed prepared audit: %s",
+			async (_name, build) => {
+				const f = await createSeededFixture();
+				const before = snapshot(f.dbA);
+				await expectCode(
+					f.repoA.commitIntent(
+						intentFor(f, { audit: build(currentHead(f.dbA)) }),
+					),
+					"INVALID_INPUT",
+				);
+				expect(snapshot(f.dbA)).toBe(before);
+			},
+		);
 
 		it("requires the event digest to equal the approval's canonical arguments digest", async () => {
 			const f = await createSeededFixture();
@@ -1567,28 +1632,27 @@ async function createIntentFixture(): Promise<Fixture> {
 }
 
 describe("completeOperation atomic transaction", () => {
-	it.each([
-		"COMPLETED",
-		"FAILED",
-		"OUTCOME_UNKNOWN",
-	] as const)("moves an INTENT operation to %s with its event and head in one transaction", async (status) => {
-		const f = await createIntentFixture();
-		f.clock.advance(1500);
-		const input = completionFor(f, { status });
-		await f.repoB.completeOperation(input);
-		const operation = f.dbA.prepare("SELECT * FROM operations").get();
-		expect(operation?.status).toBe(status);
-		expect(operation?.completed_at_utc).toBe(input.completedAtUtc);
-		expect(currentHead(f.dbA)).toEqual({
-			seq: 2,
-			publicDigest: input.audit.publicDigest,
-			privateHmac: input.audit.privateHmac,
-		});
-		const event = f.dbA
-			.prepare("SELECT * FROM security_events WHERE seq = 2")
-			.get();
-		expect(JSON.parse(String(event?.event_json))).toEqual(input.audit.event);
-	});
+	it.each(["COMPLETED", "FAILED", "OUTCOME_UNKNOWN"] as const)(
+		"moves an INTENT operation to %s with its event and head in one transaction",
+		async (status) => {
+			const f = await createIntentFixture();
+			f.clock.advance(1500);
+			const input = completionFor(f, { status });
+			await f.repoB.completeOperation(input);
+			const operation = f.dbA.prepare("SELECT * FROM operations").get();
+			expect(operation?.status).toBe(status);
+			expect(operation?.completed_at_utc).toBe(input.completedAtUtc);
+			expect(currentHead(f.dbA)).toEqual({
+				seq: 2,
+				publicDigest: input.audit.publicDigest,
+				privateHmac: input.audit.privateHmac,
+			});
+			const event = f.dbA
+				.prepare("SELECT * FROM security_events WHERE seq = 2")
+				.get();
+			expect(JSON.parse(String(event?.event_json))).toEqual(input.audit.event);
+		},
+	);
 
 	it("runs its writes in one transaction invisible to other connections until COMMIT", async () => {
 		const f = await createIntentFixture();
@@ -1605,26 +1669,30 @@ describe("completeOperation atomic transaction", () => {
 		expect(snapshot(f.dbB)).not.toBe(before);
 	});
 
-	it.each(
-		COMPLETION_BOUNDARIES,
-	)("rolls back the operation, event and head when a failure follows %s", async (boundary) => {
-		const f = await createIntentFixture();
-		const before = snapshot(f.dbA);
-		const seen: WriteBoundary[] = [];
-		const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, seen));
-		const error = await rejection(repo.completeOperation(completionFor(f)));
-		expect(error).toBeInstanceOf(InjectedFault);
-		expect(seen).toEqual(
-			COMPLETION_BOUNDARIES.slice(0, COMPLETION_BOUNDARIES.indexOf(boundary) + 1),
-		);
-		expect(f.dbA.isTransaction).toBe(false);
-		expect(snapshot(f.dbA)).toBe(before);
-		expect(snapshot(f.dbB)).toBe(before);
-		await f.repoA.completeOperation(completionFor(f));
-		expect(f.dbA.prepare("SELECT status FROM operations").get()?.status).toBe(
-			"COMPLETED",
-		);
-	});
+	it.each(COMPLETION_BOUNDARIES)(
+		"rolls back the operation, event and head when a failure follows %s",
+		async (boundary) => {
+			const f = await createIntentFixture();
+			const before = snapshot(f.dbA);
+			const seen: WriteBoundary[] = [];
+			const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, seen));
+			const error = await rejection(repo.completeOperation(completionFor(f)));
+			expect(error).toBeInstanceOf(InjectedFault);
+			expect(seen).toEqual(
+				COMPLETION_BOUNDARIES.slice(
+					0,
+					COMPLETION_BOUNDARIES.indexOf(boundary) + 1,
+				),
+			);
+			expect(f.dbA.isTransaction).toBe(false);
+			expect(snapshot(f.dbA)).toBe(before);
+			expect(snapshot(f.dbB)).toBe(before);
+			await f.repoA.completeOperation(completionFor(f));
+			expect(f.dbA.prepare("SELECT status FROM operations").get()?.status).toBe(
+				"COMPLETED",
+			);
+		},
+	);
 
 	it("rolls back when SQLite rejects the event insert", async () => {
 		const f = await createIntentFixture();
@@ -1650,7 +1718,10 @@ describe("completeOperation atomic transaction", () => {
 
 		f.dbA.exec("UPDATE operations SET status = 'DENIED'");
 		const denied = snapshot(f.dbA);
-		await expectCode(f.repoA.completeOperation(completionFor(f)), "OPERATION_STATE");
+		await expectCode(
+			f.repoA.completeOperation(completionFor(f)),
+			"OPERATION_STATE",
+		);
 		expect(snapshot(f.dbA)).toBe(denied);
 	});
 
@@ -1658,7 +1729,9 @@ describe("completeOperation atomic transaction", () => {
 		const f = await createIntentFixture();
 		const before = snapshot(f.dbA);
 		await expectCode(
-			f.repoA.completeOperation(completionFor(f, { operationId: "op-missing" })),
+			f.repoA.completeOperation(
+				completionFor(f, { operationId: "op-missing" }),
+			),
 			"OPERATION_STATE",
 		);
 		for (const status of ["INTENT", "DENIED", "DONE"]) {
@@ -1679,13 +1752,16 @@ describe("completeOperation atomic transaction", () => {
 		const input = completionFor(f);
 		const before = snapshot(f.dbA);
 		await expectCode(
-			makeRepo(f.dbA, f.clock, { ...f.lease, fence: 4 }).completeOperation(input),
+			makeRepo(f.dbA, f.clock, { ...f.lease, fence: 4 }).completeOperation(
+				input,
+			),
 			"LEASE_INVALID",
 		);
 		await expectCode(
-			makeRepo(f.dbA, f.clock, { ...f.lease, ownerId: "owner-b" }).completeOperation(
-				input,
-			),
+			makeRepo(f.dbA, f.clock, {
+				...f.lease,
+				ownerId: "owner-b",
+			}).completeOperation(input),
 			"LEASE_INVALID",
 		);
 		f.clock.advance(DEFAULT_LEASE_TTL_MS);
@@ -1805,7 +1881,10 @@ describe("appendEvent", () => {
 		const audit = prepared(currentHead(f.dbA), event);
 		const before = snapshot(f.dbA);
 		await expectCode(
-			f.repoA.appendEvent(eventFor(1, { operationId: null, reason: "other" }), audit),
+			f.repoA.appendEvent(
+				eventFor(1, { operationId: null, reason: "other" }),
+				audit,
+			),
 			"INVALID_INPUT",
 		);
 		await expectCode(
@@ -1813,25 +1892,28 @@ describe("appendEvent", () => {
 			"AUDIT_CONFLICT",
 		);
 		await expectCode(
-			makeRepo(f.dbA, f.clock, { ...f.lease, fence: 9 }).appendEvent(event, audit),
+			makeRepo(f.dbA, f.clock, { ...f.lease, fence: 9 }).appendEvent(
+				event,
+				audit,
+			),
 			"LEASE_INVALID",
 		);
 		expect(snapshot(f.dbA)).toBe(before);
 	});
 
-	it.each([
-		"AUDIT_HEAD_ADVANCE",
-		"EVENT_INSERT",
-	] as const)("rolls back the head and event when a failure follows %s", async (boundary) => {
-		const f = await createSeededFixture();
-		const event = eventFor(1, { operationId: null });
-		const audit = prepared(currentHead(f.dbA), event);
-		const before = snapshot(f.dbA);
-		const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, []));
-		const error = await rejection(repo.appendEvent(event, audit));
-		expect(error).toBeInstanceOf(InjectedFault);
-		expect(snapshot(f.dbA)).toBe(before);
-	});
+	it.each(["AUDIT_HEAD_ADVANCE", "EVENT_INSERT"] as const)(
+		"rolls back the head and event when a failure follows %s",
+		async (boundary) => {
+			const f = await createSeededFixture();
+			const event = eventFor(1, { operationId: null });
+			const audit = prepared(currentHead(f.dbA), event);
+			const before = snapshot(f.dbA);
+			const repo = makeRepo(f.dbA, f.clock, f.lease, faultAt(boundary, []));
+			const error = await rejection(repo.appendEvent(event, audit));
+			expect(error).toBeInstanceOf(InjectedFault);
+			expect(snapshot(f.dbA)).toBe(before);
+		},
+	);
 });
 
 /* ------------------------------------------------------------------ */
@@ -1851,7 +1933,9 @@ describe("store.ts source invariants", () => {
 	});
 
 	it("imports only node:sqlite and the core contract modules", () => {
-		const specifiers = [...source.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
+		const specifiers = [...source.matchAll(/from\s+"([^"]+)"/g)].map(
+			(m) => m[1],
+		);
 		for (const specifier of specifiers) {
 			expect([
 				"node:sqlite",
@@ -1859,7 +1943,9 @@ describe("store.ts source invariants", () => {
 				"../../core/src/artifacts.js",
 			]).toContain(specifier);
 		}
-		expect(source).not.toMatch(/node:crypto|crypto\.subtle|createHash|createHmac/);
+		expect(source).not.toMatch(
+			/node:crypto|crypto\.subtle|createHash|createHmac/,
+		);
 	});
 
 	it("uses prepared statements and constant SQL only", () => {
@@ -1869,6 +1955,8 @@ describe("store.ts source invariants", () => {
 	});
 
 	it("contains no placeholders or suppression directives", () => {
-		expect(source).not.toMatch(/TODO|FIXME|@ts-ignore|@ts-expect-error|\.skip\(|\.only\(/);
+		expect(source).not.toMatch(
+			/TODO|FIXME|@ts-ignore|@ts-expect-error|\.skip\(|\.only\(/,
+		);
 	});
 });

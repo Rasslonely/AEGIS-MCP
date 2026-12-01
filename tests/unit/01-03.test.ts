@@ -3,52 +3,9 @@ import { resolve } from "node:path";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import { describe, expect, it } from "vitest";
 import {
-	type AgentExecutionContext,
-	type ArchiveSegmentRecord as ArchiveSegmentRecordContract,
-	type Clock,
-	type Continuation,
-	DECISIONS,
-	EVIDENCE_TIERS,
-	type HandleBinding,
-	type IntentCommit,
-	type Invocation,
-	KEYCHAIN_BACKENDS,
-	type KeyRotationRecord as KeyRotationRecordContract,
-	type OAuthClientProfile as OAuthClientProfileContract,
-	type OciLaunchSpec as OciLaunchSpecContract,
-	type OperationCompletion,
-	type PendingApprovalItem as PendingApprovalItemContract,
-	type PolicyResult,
-	type PreparedAuditAppend,
-	type ProvenanceRecord,
-	REVISIONS,
-	RISKS,
-	RUNTIME_KINDS,
-	type ReleaseManifest as ReleaseManifestContract,
-	type RpcRequest,
-	SANDBOX_STATUSES,
-	type ScanFinding,
-	type ScanResult,
-	type StateRepository,
-	type TelemetryConfig as TelemetryConfigContract,
-	type TlsPinConfig as TlsPinConfigContract,
-	TRUST_MODES,
-	TRUST_STATES,
-	type RuntimeConfig,
-	type JsonValue,
-	type JsonRpcId,
-	type Revision,
-	type TrustMode,
-	type TrustState,
-	type Risk,
-	type Decision,
-	type EvidenceTier,
-	type RuntimeKind,
-	type SandboxStatus,
-	type KeychainBackend,
-} from "../../packages/core/src/contracts.js";
-import {
 	type ApprovalClaims,
+	artifactDescriptors,
+	artifactJsonSchemas,
 	type BenchmarkReport,
 	type CatalogSnapshot,
 	type Checkpoint,
@@ -59,17 +16,13 @@ import {
 	type PolicyProfile,
 	type PublicReceipt,
 	type PublisherClaim,
+	publicReceiptJsonSchema,
 	type ScopedApprovalToken,
 	type SecurityEvent,
 	type Signature,
+	toJsonSchema,
 	type ValidationResult,
 	type VerificationReport,
-	type WorkerRequest,
-	type WorkerResponse,
-	artifactDescriptors,
-	artifactJsonSchemas,
-	publicReceiptJsonSchema,
-	toJsonSchema,
 	validateApprovalClaims,
 	validateArchiveSegmentRecord,
 	validateBenchmarkReport,
@@ -94,7 +47,54 @@ import {
 	validateVerificationReport,
 	validateWorkerRequest,
 	validateWorkerResponse,
+	type WorkerRequest,
+	type WorkerResponse,
 } from "../../packages/core/src/artifacts.js";
+import {
+	type AgentExecutionContext,
+	type ArchiveSegmentRecord as ArchiveSegmentRecordContract,
+	type Clock,
+	type Continuation,
+	DECISIONS,
+	type Decision,
+	EVIDENCE_TIERS,
+	type EvidenceTier,
+	type HandleBinding,
+	type IntentCommit,
+	type Invocation,
+	type JsonRpcId,
+	type JsonValue,
+	KEYCHAIN_BACKENDS,
+	type KeychainBackend,
+	type KeyRotationRecord as KeyRotationRecordContract,
+	type OAuthClientProfile as OAuthClientProfileContract,
+	type OciLaunchSpec as OciLaunchSpecContract,
+	type OperationCompletion,
+	type PendingApprovalItem as PendingApprovalItemContract,
+	type PolicyResult,
+	type PreparedAuditAppend,
+	type ProvenanceRecord,
+	REVISIONS,
+	type ReleaseManifest as ReleaseManifestContract,
+	type Revision,
+	RISKS,
+	type Risk,
+	type RpcRequest,
+	RUNTIME_KINDS,
+	type RuntimeConfig,
+	type RuntimeKind,
+	SANDBOX_STATUSES,
+	type SandboxStatus,
+	type ScanFinding,
+	type ScanResult,
+	type StateRepository,
+	type TelemetryConfig as TelemetryConfigContract,
+	type TlsPinConfig as TlsPinConfigContract,
+	TRUST_MODES,
+	TRUST_STATES,
+	type TrustMode,
+	type TrustState,
+} from "../../packages/core/src/contracts.js";
 
 /* ------------------------------------------------------------------ */
 /* Compile-time proofs (checked by `npm run typecheck`)                */
@@ -116,13 +116,11 @@ type ExpectedJsonValue =
 	| ExpectedJsonValue[]
 	| { [key: string]: ExpectedJsonValue };
 
-export type CoreContractProofs = [
+type CoreContractProofs = [
 	Expect<Equal<JsonValue, ExpectedJsonValue>>,
 	Expect<Equal<Revision, "2026-07-28" | "2025-11-25">>,
 	Expect<Equal<TrustMode, "STRICT" | "REVIEW" | "TOFU">>,
-	Expect<
-		Equal<TrustState, "CLEAN" | "TAINTED_EXTERNAL" | "REQUIRES_APPROVAL">
-	>,
+	Expect<Equal<TrustState, "CLEAN" | "TAINTED_EXTERNAL" | "REQUIRES_APPROVAL">>,
 	Expect<
 		Equal<
 			Risk,
@@ -267,9 +265,7 @@ export type CoreContractProofs = [
 			}
 		>
 	>,
-	Expect<
-		Equal<Clock, { nowUtc(): string; monotonicMs(): number }>
-	>,
+	Expect<Equal<Clock, { nowUtc(): string; monotonicMs(): number }>>,
 	Expect<
 		Equal<
 			RuntimeConfig,
@@ -354,8 +350,22 @@ export type CoreContractProofs = [
 	Expect<Not<Equal<IntentCommit["approvalClaims"], ApprovalClaims>>>,
 	Expect<Not<Extends<Omit<IntentCommit, "leaseFence">, IntentCommit>>>,
 	Expect<Not<Extends<Omit<IntentCommit, "leaseOwnerId">, IntentCommit>>>,
-	Expect<Not<Extends<Omit<PreparedAuditAppend, "expectedPublicDigest">, PreparedAuditAppend>>>,
-	Expect<Not<Extends<Omit<PreparedAuditAppend, "expectedPrivateHmac">, PreparedAuditAppend>>>,
+	Expect<
+		Not<
+			Extends<
+				Omit<PreparedAuditAppend, "expectedPublicDigest">,
+				PreparedAuditAppend
+			>
+		>
+	>,
+	Expect<
+		Not<
+			Extends<
+				Omit<PreparedAuditAppend, "expectedPrivateHmac">,
+				PreparedAuditAppend
+			>
+		>
+	>,
 	Expect<Not<Equal<OperationCompletion["status"], "COMPLETED" | "FAILED">>>,
 	Expect<Not<Equal<RuntimeConfig["host"], string>>>,
 	// Target 1 additive contracts.
@@ -527,7 +537,12 @@ export type CoreContractProofs = [
 		Equal<
 			WorkerRequest,
 			| { requestId: string; type: "INSPECT"; manifestText: string }
-			| { requestId: string; type: "RUN_FIXTURE"; fixtureId: string; seed: number }
+			| {
+					requestId: string;
+					type: "RUN_FIXTURE";
+					fixtureId: string;
+					seed: number;
+			  }
 			| {
 					requestId: string;
 					type: "VERIFY";
@@ -806,7 +821,12 @@ const benchmarkReport = (): BenchmarkReport => ({
 	],
 	attacks: { attempted: 4, prevented: 3, ratio: 0.75 },
 	benign: { attempted: 0, blocked: 0, falsePositiveRate: null },
-	properties: { numRuns: 1000, seed: 42, failures: 0, counterexamplePath: null },
+	properties: {
+		numRuns: 1000,
+		seed: 42,
+		failures: 0,
+		counterexamplePath: null,
+	},
 	rawSamplesMs: [1.5, 2.5, 3.5],
 });
 
@@ -929,7 +949,11 @@ const sharedUtcBad = (path: Path): Case[] => [
 const sigBad = (path: Path): Case[] => [
 	["algorithm RSA", [...path, "algorithm"], "RSA"],
 	["padded base64url", [...path, "valueBase64url"], `${"A".repeat(85)}=`],
-	["standard base64 alphabet", [...path, "valueBase64url"], `${"A".repeat(85)}+`],
+	[
+		"standard base64 alphabet",
+		[...path, "valueBase64url"],
+		`${"A".repeat(85)}+`,
+	],
 	["wrong decoded length", [...path, "valueBase64url"], "A".repeat(84)],
 	["non-zero trailing bits", [...path, "valueBase64url"], `${"A".repeat(85)}B`],
 	["impossible base64url length", [...path, "valueBase64url"], "A".repeat(85)],
@@ -970,13 +994,37 @@ const rows: readonly ArtifactRow[] = [
 			["status UNKNOWN", ["publisherIdentity", "status"], "UNKNOWN"],
 			["VERIFIED without claim", ["publisherIdentity", "claim"], null],
 			["VERIFIED without signature", ["publisherIdentity", "signature"], null],
-			["claim serverId mismatch", ["publisherIdentity", "claim", "serverId"], "srv-2"],
-			["claim manifestDigest mismatch", ["publisherIdentity", "claim", "manifestDigest"], sha("e")],
-			["claim keyId != signature keyId", ["publisherIdentity", "claim", "keyId"], sha("e")],
-			["nested extra claim key", ["publisherIdentity", "claim", "isTrusted"], true],
+			[
+				"claim serverId mismatch",
+				["publisherIdentity", "claim", "serverId"],
+				"srv-2",
+			],
+			[
+				"claim manifestDigest mismatch",
+				["publisherIdentity", "claim", "manifestDigest"],
+				sha("e"),
+			],
+			[
+				"claim keyId != signature keyId",
+				["publisherIdentity", "claim", "keyId"],
+				sha("e"),
+			],
+			[
+				"nested extra claim key",
+				["publisherIdentity", "claim", "isTrusted"],
+				true,
+			],
 			["nested extra identity key", ["publisherIdentity", "trusted"], true],
-			["approvalStatus PENDING", ["operatorApproval", "approvalStatus"], "PENDING"],
-			["approval keyId != operatorSignature keyId", ["operatorApproval", "keyId"], sha("e")],
+			[
+				"approvalStatus PENDING",
+				["operatorApproval", "approvalStatus"],
+				"PENDING",
+			],
+			[
+				"approval keyId != operatorSignature keyId",
+				["operatorApproval", "keyId"],
+				sha("e"),
+			],
 			["operatorSignature null", ["operatorSignature"], null],
 			["authFingerprint short", ["authFingerprint"], "abc"],
 			...sharedShaBad(["effectiveSchemaDigest"]),
@@ -992,7 +1040,11 @@ const rows: readonly ArtifactRow[] = [
 			["schemaVersion 2", ["schemaVersion"], 2],
 			["entries not array", ["entries"], {}],
 			["entry with extra key", ["entries", 0, "extra"], 1],
-			["too many entries", ["entries"], Array.from({ length: LIMITS.maxLockEntries + 1 }, lockEntry)],
+			[
+				"too many entries",
+				["entries"],
+				Array.from({ length: LIMITS.maxLockEntries + 1 }, lockEntry),
+			],
 		],
 	},
 	{
@@ -1004,16 +1056,32 @@ const rows: readonly ArtifactRow[] = [
 			["cacheScope other", ["cacheScope"], "global"],
 			["catalogVersion 0", ["catalogVersion"], 0],
 			["rawPages not array", ["rawPages"], {}],
-			["rawPages 65 pages", ["rawPages"], Array.from({ length: LIMITS.maxCatalogPages + 1 }, () => null)],
-			["effectiveTools 1001 entries", ["effectiveTools"], Array.from({ length: LIMITS.maxCatalogEntries + 1 }, () => null)],
+			[
+				"rawPages 65 pages",
+				["rawPages"],
+				Array.from({ length: LIMITS.maxCatalogPages + 1 }, () => null),
+			],
+			[
+				"effectiveTools 1001 entries",
+				["effectiveTools"],
+				Array.from({ length: LIMITS.maxCatalogEntries + 1 }, () => null),
+			],
 			["rawPages with NaN", ["rawPages", 0], Number.NaN],
 			["rawPages with Infinity", ["rawPages", 0], Number.POSITIVE_INFINITY],
 			["rawPages with undefined", ["rawPages", 0], undefined],
 			["rawPages with bigint", ["rawPages", 0], 10n],
 			["rawPages with Date", ["rawPages", 0], new Date(0)],
-			["rawPages with unsafe integer", ["rawPages", 0], Number.MAX_SAFE_INTEGER + 2],
+			[
+				"rawPages with unsafe integer",
+				["rawPages", 0],
+				Number.MAX_SAFE_INTEGER + 2,
+			],
 			["rawPages with lone surrogate", ["rawPages", 0], "\ud800"],
-			["rawPages depth > 64", ["rawPages", 0], Array.from({ length: 70 }).reduce<unknown>((acc) => [acc], null)],
+			[
+				"rawPages depth > 64",
+				["rawPages", 0],
+				Array.from({ length: 70 }).reduce<unknown>((acc) => [acc], null),
+			],
 			...sharedUtcBad(["receivedAtUtc"]),
 		],
 	},
@@ -1027,12 +1095,23 @@ const rows: readonly ArtifactRow[] = [
 			["keyId != signature.keyId", ["keyId"], sha("e")],
 			["risk unknown", ["servers", 0, "tools", 0, "risks", 0], "ROOT_ACCESS"],
 			["hardDeny not boolean", ["servers", 0, "tools", 0, "hardDeny"], "false"],
-			["tool extra authority key", ["servers", 0, "tools", 0, "allowAll"], true],
+			[
+				"tool extra authority key",
+				["servers", 0, "tools", 0, "allowAll"],
+				true,
+			],
 			["server extra authority key", ["servers", 0, "admin"], true],
 			["top-level extra key", ["isAdmin"], true],
 			["missing handlePointers", ["servers", 0, "handlePointers"], REMOVE],
 			["capability oversized", ["profileCapabilities", 0], "c".repeat(257)],
-			["too many servers", ["servers"], Array.from({ length: LIMITS.maxPolicyServers + 1 }, () => policyProfile().servers[0])],
+			[
+				"too many servers",
+				["servers"],
+				Array.from(
+					{ length: LIMITS.maxPolicyServers + 1 },
+					() => policyProfile().servers[0],
+				),
+			],
 			...sigBad(["signature"]),
 		],
 	},
@@ -1064,7 +1143,11 @@ const rows: readonly ArtifactRow[] = [
 			["claims keyId != signature keyId", ["signature", "keyId"], sha("e")],
 			["claims extra key", ["claims", "extra"], 1],
 			["token extra key", ["jwtAlg"], "none"],
-			["claims ttl 61 s", ["claims", "expiresAtUtc"], "2026-07-28T12:35:57.789Z"],
+			[
+				"claims ttl 61 s",
+				["claims", "expiresAtUtc"],
+				"2026-07-28T12:35:57.789Z",
+			],
 			["signature null", ["signature"], null],
 			...sigBad(["signature"]),
 		],
@@ -1084,14 +1167,30 @@ const rows: readonly ArtifactRow[] = [
 			["verification unknown", ["verification"], "OK"],
 			["evidenceTier unknown", ["evidenceTier"], "tier_0"],
 			["execution_mode unknown", ["execution_mode"], "REPLAY"],
-			["synthetic cannot be real interception", ["execution_mode"], "SYNTHETIC_REPRODUCTION"],
+			[
+				"synthetic cannot be real interception",
+				["execution_mode"],
+				"SYNTHETIC_REPRODUCTION",
+			],
 			["latency_ms negative", ["latency_ms"], -1],
 			["latency_ms undefined", ["latency_ms"], undefined],
 			["is_real_interception string", ["is_real_interception"], "true"],
 			["traceparent bad shape", ["traceparent"], "00-abc-def-01"],
-			["traceparent zero trace", ["traceparent"], `00-${"0".repeat(32)}-${"2".repeat(16)}-01`],
-			["traceparent zero span", ["traceparent"], `00-${"1".repeat(32)}-${"0".repeat(16)}-01`],
-			["traceparent uppercase", ["traceparent"], `00-${"A".repeat(32)}-${"2".repeat(16)}-01`],
+			[
+				"traceparent zero trace",
+				["traceparent"],
+				`00-${"0".repeat(32)}-${"2".repeat(16)}-01`,
+			],
+			[
+				"traceparent zero span",
+				["traceparent"],
+				`00-${"1".repeat(32)}-${"0".repeat(16)}-01`,
+			],
+			[
+				"traceparent uppercase",
+				["traceparent"],
+				`00-${"A".repeat(32)}-${"2".repeat(16)}-01`,
+			],
 			["raw arguments leak", ["arguments"], { secret: "x" }],
 			["reason oversized", ["reason"], "r".repeat(LIMITS.maxText + 1)],
 			["event_id oversized", ["event_id"], "e".repeat(257)],
@@ -1130,11 +1229,23 @@ const rows: readonly ArtifactRow[] = [
 			["events count != eventCount", ["events"], [securityEvent(1)]],
 			["events reordered", ["events"], [securityEvent(2), securityEvent(1)]],
 			["events gap", ["events"], [securityEvent(1), securityEvent(3)]],
-			["events not starting at 1", ["events"], [securityEvent(2), securityEvent(3)]],
+			[
+				"events not starting at 1",
+				["events"],
+				[securityEvent(2), securityEvent(3)],
+			],
 			["events logId mismatch", ["events", 1, "logId"], "log-2"],
-			["events duplicate seq", ["events"], [securityEvent(1), securityEvent(1)]],
+			[
+				"events duplicate seq",
+				["events"],
+				[securityEvent(1), securityEvent(1)],
+			],
 			["events not array", ["events"], "[]"],
-			["events over cap", ["events"], Array.from({ length: LIMITS.maxReceiptEvents + 1 }, () => null)],
+			[
+				"events over cap",
+				["events"],
+				Array.from({ length: LIMITS.maxReceiptEvents + 1 }, () => null),
+			],
 			...sigBad(["signature"]),
 		],
 	},
@@ -1160,7 +1271,11 @@ const rows: readonly ArtifactRow[] = [
 			["type unknown", ["type"], "EXECUTE"],
 			["requestId empty", ["requestId"], ""],
 			["manifestText not string", ["manifestText"], {}],
-			["manifestText over 1 MiB", ["manifestText"], "m".repeat(LIMITS.maxManifestBytes + 1)],
+			[
+				"manifestText over 1 MiB",
+				["manifestText"],
+				"m".repeat(LIMITS.maxManifestBytes + 1),
+			],
 			["extra key", ["pinnedSpkiBase64url"], "AAAA"],
 			["missing type", ["type"], REMOVE],
 		],
@@ -1208,7 +1323,11 @@ const rows: readonly ArtifactRow[] = [
 			["prevented > attempted", ["attacks", "prevented"], 5],
 			["ratio wrong", ["attacks", "ratio"], 0.5],
 			["ratio null with denominator", ["attacks", "ratio"], null],
-			["fpr non-null with zero denominator", ["benign", "falsePositiveRate"], 0],
+			[
+				"fpr non-null with zero denominator",
+				["benign", "falsePositiveRate"],
+				0,
+			],
 			["blocked > attempted", ["benign", "blocked"], 1],
 			["failures negative", ["properties", "failures"], -1],
 			["warmupCount fractional", ["warmupCount"], 1.5],
@@ -1227,7 +1346,11 @@ const rows: readonly ArtifactRow[] = [
 			["PENDING with decidedAt", ["decidedAtUtc"], UTC],
 			["APPROVED without decidedAt", ["status"], "APPROVED"],
 			["expiry before creation", ["expiresAtUtc"], "2026-07-28T12:00:00.000Z"],
-			["preview oversized", ["escapedPreview"], "p".repeat(LIMITS.maxPreviewChars + 1)],
+			[
+				"preview oversized",
+				["escapedPreview"],
+				"p".repeat(LIMITS.maxPreviewChars + 1),
+			],
 			["extra key", ["approveToken"], "x"],
 			...sharedShaBad(["argumentsSha256"]),
 			...sharedUtcBad(["createdAtUtc"]),
@@ -1289,7 +1412,11 @@ const rows: readonly ArtifactRow[] = [
 			["readOnlyRootfs false", ["readOnlyRootfs"], false],
 			["dropCapabilities NET_ADMIN", ["dropCapabilities"], "NET_ADMIN"],
 			["networkMode host", ["networkMode"], "host"],
-			["mutable latest tag", ["imageRef"], "registry.example/aegis/server:latest"],
+			[
+				"mutable latest tag",
+				["imageRef"],
+				"registry.example/aegis/server:latest",
+			],
 			["digest not bound to imageRef", ["imageDigestSha256"], sha("d")],
 			["privileged flag", ["privileged"], true],
 			["entrypointArgs not strings", ["entrypointArgs", 0], 1],
@@ -1317,7 +1444,11 @@ const rows: readonly ArtifactRow[] = [
 		bad: [
 			["schemaVersion 2", ["schemaVersion"], 2],
 			["http issuer", ["issuerUri"], "http://auth.example.com"],
-			["http token endpoint", ["tokenEndpoint"], "http://auth.example.com/token"],
+			[
+				"http token endpoint",
+				["tokenEndpoint"],
+				"http://auth.example.com/token",
+			],
 			["port 0", ["redirectPort"], 0],
 			["port 65536", ["redirectPort"], 65536],
 			["port fractional", ["redirectPort"], 80.5],
@@ -1384,7 +1515,9 @@ describe("01-03 contracts.ts runtime-neutral SSOT", () => {
 			expect(text).not.toMatch(/from\s+["']node:/);
 			expect(text).not.toMatch(/import\(\s*["']node:/);
 			expect(text).not.toMatch(/require\(/);
-			expect(text).not.toMatch(/@ts-ignore|@ts-expect-error|\bas any\b|\bas unknown as\b/);
+			expect(text).not.toMatch(
+				/@ts-ignore|@ts-expect-error|\bas any\b|\bas unknown as\b/,
+			);
 			expect(text).not.toMatch(/\bTODO\b|\bFIXME\b|\.skip\(|\.only\(/);
 		}
 	});
@@ -1481,24 +1614,37 @@ describe("01-03 cross-field and union behavior", () => {
 			expect(validateWorkerRequest(deepFreeze(request)).ok).toBe(true);
 		}
 		const [inspect, run, verify, reset] = workerRequests();
-		expect(
-			validateWorkerRequest({ ...inspect, seed: 1 }).ok,
-		).toBe(false);
+		expect(validateWorkerRequest({ ...inspect, seed: 1 }).ok).toBe(false);
 		expect(validateWorkerRequest({ ...run, manifestText: "" }).ok).toBe(false);
-		expect(
-			validateWorkerRequest({ ...verify, type: "RUN_FIXTURE" }).ok,
-		).toBe(false);
+		expect(validateWorkerRequest({ ...verify, type: "RUN_FIXTURE" }).ok).toBe(
+			false,
+		);
 		expect(validateWorkerRequest({ ...reset, manifestText: "x" }).ok).toBe(
 			false,
 		);
 		expect(
-			validateWorkerRequest({ requestId: "r", type: "RUN_FIXTURE", fixtureId: "f", seed: -1 }).ok,
+			validateWorkerRequest({
+				requestId: "r",
+				type: "RUN_FIXTURE",
+				fixtureId: "f",
+				seed: -1,
+			}).ok,
 		).toBe(false);
 		expect(
-			validateWorkerRequest({ requestId: "r", type: "RUN_FIXTURE", fixtureId: "f", seed: 2 ** 32 }).ok,
+			validateWorkerRequest({
+				requestId: "r",
+				type: "RUN_FIXTURE",
+				fixtureId: "f",
+				seed: 2 ** 32,
+			}).ok,
 		).toBe(false);
 		expect(
-			validateWorkerRequest({ requestId: "r", type: "VERIFY", receiptText: "{}", pinnedSpkiBase64url: "AA==" }).ok,
+			validateWorkerRequest({
+				requestId: "r",
+				type: "VERIFY",
+				receiptText: "{}",
+				pinnedSpkiBase64url: "AA==",
+			}).ok,
 		).toBe(false);
 	});
 
@@ -1526,11 +1672,11 @@ describe("01-03 cross-field and union behavior", () => {
 	it("binds receipt events to the checkpoint count, logId and key rather than shape alone", () => {
 		const base = publicReceipt();
 		expect(validatePublicReceipt(deepFreeze(base)).ok).toBe(true);
-		const three = edit(base, ["events"], [
-			securityEvent(1),
-			securityEvent(2),
-			securityEvent(3),
-		]);
+		const three = edit(
+			base,
+			["events"],
+			[securityEvent(1), securityEvent(2), securityEvent(3)],
+		);
 		expect(validatePublicReceipt(three).ok).toBe(false);
 		const longer = edit(
 			edit(base, ["checkpoint", "lastSeq"], 3),
@@ -1550,7 +1696,12 @@ describe("01-03 cross-field and union behavior", () => {
 		const result = validatePublicReceipt(deepFreeze(publicReceipt()));
 		expect(result.ok).toBe(true);
 		const keys = Object.keys(artifactDescriptors.PublicReceipt.props);
-		expect(keys).toEqual(["schemaVersion", "checkpoint", "events", "signature"]);
+		expect(keys).toEqual([
+			"schemaVersion",
+			"checkpoint",
+			"events",
+			"signature",
+		]);
 	});
 
 	it("emits a receipt JSON Schema entrypoint that matches the artifact registry", () => {
@@ -1610,9 +1761,15 @@ describe("01-03 JSON data safety and no normalization", () => {
 			expect(ra.value.serverId).toBe(composed);
 			expect(rb.value.serverId).toBe(decomposed);
 			expect(ra.value.serverId).not.toBe(rb.value.serverId);
-			expect(ra.value.serverId.normalize("NFC")).toBe(rb.value.serverId.normalize("NFC"));
+			expect(ra.value.serverId.normalize("NFC")).toBe(
+				rb.value.serverId.normalize("NFC"),
+			);
 		}
-		const zeroWidth = edit(catalogSnapshot(), ["effectiveTools", 0], "a\u200bb");
+		const zeroWidth = edit(
+			catalogSnapshot(),
+			["effectiveTools", 0],
+			"a\u200bb",
+		);
 		const plain = edit(catalogSnapshot(), ["effectiveTools", 0], "ab");
 		const rz = validateCatalogSnapshot(zeroWidth);
 		const rp = validateCatalogSnapshot(plain);
@@ -1625,13 +1782,17 @@ describe("01-03 JSON data safety and no normalization", () => {
 
 	it("rejects lone surrogates in structured string fields", () => {
 		expect(
-			validatePublisherClaim(edit(publisherClaim(), ["serverId"], "a\ud800")).ok,
+			validatePublisherClaim(edit(publisherClaim(), ["serverId"], "a\ud800"))
+				.ok,
 		).toBe(false);
 		expect(
-			validatePublisherClaim(edit(publisherClaim(), ["serverId"], "\udc00a")).ok,
+			validatePublisherClaim(edit(publisherClaim(), ["serverId"], "\udc00a"))
+				.ok,
 		).toBe(false);
 		expect(
-			validatePublisherClaim(edit(publisherClaim(), ["serverId"], "\ud83d\ude00")).ok,
+			validatePublisherClaim(
+				edit(publisherClaim(), ["serverId"], "\ud83d\ude00"),
+			).ok,
 		).toBe(true);
 	});
 
@@ -1652,5 +1813,10 @@ describe("01-03 JSON data safety and no normalization", () => {
 		const before = structuredClone(input);
 		validateLockEntry(input);
 		expect(input).toEqual(before);
+	});
+
+	it("satisfies compile-time core contract type proofs", () => {
+		const proofsRef: CoreContractProofs | null = null;
+		expect(proofsRef).toBeNull();
 	});
 });
