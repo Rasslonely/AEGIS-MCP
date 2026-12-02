@@ -19,8 +19,12 @@ import {
 	dbToLinear,
 	EASINGS,
 	FONTS,
+	paletteFor,
 	SPRINGS,
+	type ThemePolarity,
+	TOTAL_FRAMES,
 } from "./theme";
+import { isVoActiveAtFrame, VO_BEATS } from "./voiceover-map";
 
 const POWER4_OUT = createBezierEasing([0.16, 1, 0.3, 1]);
 const POWER4_IN = createBezierEasing([0.7, 0, 0.84, 0]);
@@ -244,6 +248,8 @@ export const AegisIcons = {
 
 export interface StageFrameProps {
 	children: React.ReactNode;
+	polarity?: ThemePolarity;
+	microDolly?: boolean;
 	accentColor?: string;
 	secondaryGlowColor?: string;
 	gridOpacity?: number;
@@ -253,19 +259,21 @@ export interface StageFrameProps {
 }
 
 /**
- * 5-layer depth stack with opaque #090B10 stage ground (white-flash guard).
+ * 5-layer depth stack with opaque stage ground (white-flash guard) and dual-polarity theme support.
  * 1) Opaque ground + blueprint crosshair grid + ambient radial glow
- * 2-3) Scene assets, graphics, and typography (children)
+ * 2-3) Scene assets, graphics, and typography (children) with subtle living micro-dolly
  * 4) Color grade tint + vertical vignette framing
  * 5) Top-layer deterministic SVG fractalNoise grain + radial edge vignette
  */
 export const StageFrame: React.FC<StageFrameProps> = ({
 	children,
-	accentColor = COLORS.accent,
-	secondaryGlowColor = COLORS.clean,
-	gridOpacity = 0.24,
-	gradeOpacity = 0.12,
-	grainOpacity = 0.045,
+	polarity = "dark",
+	microDolly = true,
+	accentColor,
+	secondaryGlowColor,
+	gridOpacity,
+	gradeOpacity,
+	grainOpacity,
 	style,
 }) => {
 	const frame = useCurrentFrame();
@@ -273,6 +281,16 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 	const uid = useId().replace(/:/g, "");
 	const patternId = `aegis-grid-${uid}`;
 	const noiseId = `aegis-grain-${uid}`;
+
+	const pal = paletteFor(polarity);
+	const resolvedAccent = accentColor ?? pal.accent;
+	const resolvedSecondary = secondaryGlowColor ?? pal.clean;
+	const resolvedGridOpacity =
+		gridOpacity ?? (polarity === "light" ? 0.55 : 0.24);
+	const resolvedGradeOpacity =
+		gradeOpacity ?? (polarity === "light" ? 0.04 : 0.12);
+	const resolvedGrainOpacity =
+		grainOpacity ?? (polarity === "light" ? 0.025 : 0.045);
 
 	const glowShiftX = interpolate(frame, [0, durationInFrames], [-80, 90], {
 		easing: EASINGS.snappyDecel,
@@ -284,15 +302,24 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
+	const dollyScale = microDolly
+		? interpolate(frame, [0, Math.max(1, durationInFrames - 1)], [1.0, 1.028], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			})
+		: 1;
 
 	const grainOffsetX = (frame * 11) % 180;
 	const grainOffsetY = (frame * 17) % 180;
+	const dotColor = polarity === "light" ? "#CBD5E1" : "#334155";
+	const crossColor = polarity === "light" ? "#E2E8F0" : "#1E293B";
 
 	return (
 		<AbsoluteFill
 			style={{
-				backgroundColor: COLORS.ground,
-				color: COLORS.text,
+				backgroundColor: pal.ground,
+				color: pal.text,
 				fontFamily: FONTS.body,
 				overflow: "hidden",
 				...style,
@@ -303,7 +330,11 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 				<svg
 					width="100%"
 					height="100%"
-					style={{ position: "absolute", inset: 0, opacity: gridOpacity }}
+					style={{
+						position: "absolute",
+						inset: 0,
+						opacity: resolvedGridOpacity,
+					}}
 				>
 					<title>Blueprint Grid</title>
 					<defs>
@@ -313,8 +344,12 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 							height="48"
 							patternUnits="userSpaceOnUse"
 						>
-							<circle cx="24" cy="24" r="1" fill="#334155" />
-							<path d="M24 20.5v7M20.5 24h7" stroke="#1E293B" strokeWidth="1" />
+							<circle cx="24" cy="24" r="1.15" fill={dotColor} />
+							<path
+								d="M24 20.5v7M20.5 24h7"
+								stroke={crossColor}
+								strokeWidth="1"
+							/>
 						</pattern>
 					</defs>
 					<rect width="100%" height="100%" fill={`url(#${patternId})`} />
@@ -328,7 +363,7 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 						borderRadius: "50%",
 						top: -380 + glowShiftY,
 						left: -180 + glowShiftX,
-						background: `radial-gradient(circle, ${accentColor}28 0%, ${accentColor}0A 42%, transparent 70%)`,
+						background: `radial-gradient(circle, ${resolvedAccent}${polarity === "light" ? "1A" : "28"} 0%, ${resolvedAccent}08 42%, transparent 70%)`,
 					}}
 				/>
 				<div
@@ -339,27 +374,36 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 						borderRadius: "50%",
 						bottom: -360 - glowShiftY * 0.6,
 						right: -180 - glowShiftX * 0.6,
-						background: `radial-gradient(circle, ${secondaryGlowColor}1F 0%, transparent 68%)`,
+						background: `radial-gradient(circle, ${resolvedSecondary}${polarity === "light" ? "14" : "1F"} 0%, transparent 68%)`,
 					}}
 				/>
 			</AbsoluteFill>
 
-			{/* Layer 2 & 3: Scene assets, diagrams, cards, and typography */}
-			<AbsoluteFill>{children}</AbsoluteFill>
+			{/* Layer 2 & 3: Scene assets, diagrams, cards, and typography with continuous living micro-dolly */}
+			<AbsoluteFill
+				style={{
+					transform: `scale(${dollyScale.toFixed(4)})`,
+					transformOrigin: "center center",
+				}}
+			>
+				{children}
+			</AbsoluteFill>
 
 			{/* Layer 4: Color grade tint */}
 			<AbsoluteFill style={{ pointerEvents: "none" }}>
 				<AbsoluteFill
 					style={{
-						backgroundColor: accentColor,
+						backgroundColor: resolvedAccent,
 						mixBlendMode: "soft-light",
-						opacity: gradeOpacity,
+						opacity: resolvedGradeOpacity,
 					}}
 				/>
 				<AbsoluteFill
 					style={{
 						background:
-							"linear-gradient(180deg, rgba(6,8,13,0.34) 0%, transparent 22%, transparent 78%, rgba(6,8,13,0.42) 100%)",
+							polarity === "light"
+								? "linear-gradient(180deg, rgba(226,232,240,0.22) 0%, transparent 18%, transparent 82%, rgba(203,213,225,0.28) 100%)"
+								: "linear-gradient(180deg, rgba(6,8,13,0.34) 0%, transparent 22%, transparent 78%, rgba(6,8,13,0.42) 100%)",
 					}}
 				/>
 			</AbsoluteFill>
@@ -372,8 +416,8 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 					style={{
 						position: "absolute",
 						inset: 0,
-						opacity: grainOpacity,
-						mixBlendMode: "overlay",
+						opacity: resolvedGrainOpacity,
+						mixBlendMode: polarity === "light" ? "multiply" : "overlay",
 					}}
 				>
 					<title>Film Grain</title>
@@ -394,7 +438,9 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 				<AbsoluteFill
 					style={{
 						background:
-							"radial-gradient(ellipse at center, transparent 58%, rgba(4, 6, 10, 0.56) 100%)",
+							polarity === "light"
+								? "radial-gradient(ellipse at center, transparent 66%, rgba(15, 23, 42, 0.08) 100%)"
+								: "radial-gradient(ellipse at center, transparent 58%, rgba(4, 6, 10, 0.56) 100%)",
 					}}
 				/>
 			</AbsoluteFill>
@@ -532,6 +578,7 @@ export const MotionBlurGroup: React.FC<MotionBlurGroupProps> = ({
 
 export interface SpecularCardProps {
 	children: React.ReactNode;
+	polarity?: ThemePolarity;
 	accentColor?: string;
 	borderColor?: string;
 	backgroundColor?: string;
@@ -544,21 +591,28 @@ export interface SpecularCardProps {
 }
 
 /**
- * Dark specular IDE glass card with frame-driven rim-light sweep.
+ * Specular glass card with frame-driven rim-light sweep supporting dark and editorial light polarities.
  */
 export const SpecularCard: React.FC<SpecularCardProps> = ({
 	children,
-	accentColor = COLORS.accent,
-	borderColor = COLORS.border,
-	backgroundColor = COLORS.surface,
+	polarity = "dark",
+	accentColor,
+	borderColor,
+	backgroundColor,
 	borderRadius = 20,
 	padding = 28,
 	sweepDelay = 12,
 	sweepDuration = 54,
-	glowIntensity = 0.18,
+	glowIntensity,
 	style,
 }) => {
 	const frame = useCurrentFrame();
+	const pal = paletteFor(polarity);
+	const resolvedAccent = accentColor ?? pal.accent;
+	const resolvedBorder = borderColor ?? pal.border;
+	const resolvedBg = backgroundColor ?? pal.surface;
+	const resolvedGlow = glowIntensity ?? (polarity === "light" ? 0.1 : 0.18);
+
 	const sweepProgress = interpolate(
 		frame,
 		[sweepDelay, sweepDelay + sweepDuration],
@@ -573,7 +627,7 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 	const sweepAlpha = interpolate(
 		frame,
 		[sweepDelay, sweepDelay + sweepDuration * 0.45, sweepDelay + sweepDuration],
-		[0, glowIntensity, 0.04],
+		[0, resolvedGlow, 0.03],
 		{
 			easing: EASINGS.snappyDecel,
 			extrapolateLeft: "clamp",
@@ -585,12 +639,15 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 		<div
 			style={{
 				position: "relative",
-				backgroundColor,
+				backgroundColor: resolvedBg,
 				borderRadius,
-				border: `1px solid ${borderColor}`,
+				border: `1px solid ${resolvedBorder}`,
 				padding,
 				overflow: "hidden",
-				boxShadow: `0 24px 64px -20px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(248, 250, 252, 0.09), 0 0 36px -18px ${accentColor}55`,
+				boxShadow:
+					polarity === "light"
+						? `0 20px 50px -18px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 24px -14px ${resolvedAccent}33`
+						: `0 24px 64px -20px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(248, 250, 252, 0.09), 0 0 36px -18px ${resolvedAccent}55`,
 				...style,
 			}}
 		>
@@ -603,7 +660,7 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 					right: "8%",
 					height: 1,
 					pointerEvents: "none",
-					background: `linear-gradient(90deg, transparent 0%, ${accentColor}99 50%, transparent 100%)`,
+					background: `linear-gradient(90deg, transparent 0%, ${resolvedAccent}99 50%, transparent 100%)`,
 					opacity: 0.65,
 				}}
 			/>
@@ -614,7 +671,7 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 					position: "absolute",
 					inset: 0,
 					pointerEvents: "none",
-					background: `linear-gradient(115deg, transparent ${sweepProgress - 18}%, ${accentColor} ${sweepProgress}%, transparent ${sweepProgress + 18}%)`,
+					background: `linear-gradient(115deg, transparent ${sweepProgress - 18}%, ${resolvedAccent} ${sweepProgress}%, transparent ${sweepProgress + 18}%)`,
 					opacity: sweepAlpha,
 				}}
 			/>
@@ -937,6 +994,7 @@ export interface HudOverlayProps {
 	totalScenes?: number;
 	sceneTitle: string;
 	globalStartFrame: number;
+	polarity?: ThemePolarity;
 	accentColor?: string;
 	statusTag?: string;
 }
@@ -951,18 +1009,22 @@ function pad3(n: number): string {
 
 /**
  * Minimalist technical HUD strictly outside the 80-85% title-safe stage.
+ * Computes globalProgressPct against TOTAL_FRAMES so progress climbs monotonically 000% -> 100%.
  */
 export const HudOverlay: React.FC<HudOverlayProps> = ({
 	sceneIndex,
 	totalScenes = 6,
 	sceneTitle,
 	globalStartFrame,
-	accentColor = COLORS.accent,
+	polarity = "dark",
+	accentColor,
 	statusTag = "TARGET_1 // LOCAL $0",
 }) => {
 	const localFrame = useCurrentFrame();
-	const { fps, durationInFrames } = useVideoConfig();
+	const { fps } = useVideoConfig();
 	const globalFrame = globalStartFrame + localFrame;
+	const pal = paletteFor(polarity);
+	const resolvedAccent = accentColor ?? pal.accent;
 
 	const totalSec = Math.floor(globalFrame / fps);
 	const mins = Math.floor(totalSec / 60);
@@ -970,9 +1032,9 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 	const remFrames = globalFrame % fps;
 	const timecode = `${pad2(mins)}:${pad2(secs)}:${pad2(remFrames)}`;
 
-	const sceneProgressPct = Math.min(
+	const globalProgressPct = Math.min(
 		100,
-		Math.round((localFrame / Math.max(1, durationInFrames - 1)) * 100),
+		Math.round((globalFrame / Math.max(1, TOTAL_FRAMES - 1)) * 100),
 	);
 
 	return (
@@ -985,8 +1047,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					left: 28,
 					width: 18,
 					height: 18,
-					borderTop: `2px solid ${accentColor}66`,
-					borderLeft: `2px solid ${accentColor}66`,
+					borderTop: `2px solid ${resolvedAccent}66`,
+					borderLeft: `2px solid ${resolvedAccent}66`,
 				}}
 			/>
 			<div
@@ -996,8 +1058,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					right: 28,
 					width: 18,
 					height: 18,
-					borderTop: `2px solid ${accentColor}66`,
-					borderRight: `2px solid ${accentColor}66`,
+					borderTop: `2px solid ${resolvedAccent}66`,
+					borderRight: `2px solid ${resolvedAccent}66`,
 				}}
 			/>
 			<div
@@ -1007,8 +1069,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					left: 28,
 					width: 18,
 					height: 18,
-					borderBottom: `2px solid ${accentColor}66`,
-					borderLeft: `2px solid ${accentColor}66`,
+					borderBottom: `2px solid ${resolvedAccent}66`,
+					borderLeft: `2px solid ${resolvedAccent}66`,
 				}}
 			/>
 			<div
@@ -1018,8 +1080,8 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					right: 28,
 					width: 18,
 					height: 18,
-					borderBottom: `2px solid ${accentColor}66`,
-					borderRight: `2px solid ${accentColor}66`,
+					borderBottom: `2px solid ${resolvedAccent}66`,
+					borderRight: `2px solid ${resolvedAccent}66`,
 				}}
 			/>
 
@@ -1036,7 +1098,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					fontFamily: FONTS.mono,
 					fontSize: 15,
 					letterSpacing: "0.08em",
-					color: COLORS.textMuted,
+					color: pal.textMuted,
 					...FONTS.tabularNums,
 				}}
 			>
@@ -1046,11 +1108,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 							width: 8,
 							height: 8,
 							borderRadius: "50%",
-							backgroundColor: accentColor,
+							backgroundColor: resolvedAccent,
 							display: "inline-block",
 						}}
 					/>
-					<span style={{ color: COLORS.text, fontWeight: 600 }}>
+					<span style={{ color: pal.text, fontWeight: 600 }}>
 						SCENE {pad2(sceneIndex)} / {pad2(totalScenes)}
 					</span>
 					<span style={{ opacity: 0.45 }}>|</span>
@@ -1058,9 +1120,9 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 				</div>
 
 				<div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-					<span style={{ color: accentColor }}>{statusTag}</span>
+					<span style={{ color: resolvedAccent }}>{statusTag}</span>
 					<span style={{ opacity: 0.45 }}>|</span>
-					<span style={{ color: COLORS.text }}>{timecode}</span>
+					<span style={{ color: pal.text }}>{timecode}</span>
 				</div>
 			</div>
 
@@ -1077,7 +1139,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 					fontFamily: FONTS.mono,
 					fontSize: 14,
 					letterSpacing: "0.08em",
-					color: COLORS.textMuted,
+					color: pal.textMuted,
 					...FONTS.tabularNums,
 				}}
 			>
@@ -1088,27 +1150,266 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 							width: 160,
 							height: 4,
 							borderRadius: 2,
-							backgroundColor: COLORS.border,
+							backgroundColor: pal.border,
 							overflow: "hidden",
 						}}
 					>
 						<div
 							style={{
-								width: `${sceneProgressPct}%`,
+								width: `${globalProgressPct}%`,
 								height: "100%",
-								backgroundColor: accentColor,
+								backgroundColor: resolvedAccent,
 							}}
 						/>
 					</div>
-					<span style={{ color: COLORS.text }}>{pad3(sceneProgressPct)}%</span>
+					<span style={{ color: pal.text }}>{pad3(globalProgressPct)}%</span>
 				</div>
 			</div>
 		</AbsoluteFill>
 	);
 };
 
+export interface CursorWaypoint {
+	readonly frame: number;
+	readonly x: number;
+	readonly y: number;
+	readonly click?: boolean;
+}
+
+export interface AnimatedCursorProps {
+	waypoints: readonly CursorWaypoint[];
+	enterFrame?: number;
+	exitFrame?: number;
+	accentColor?: string;
+	dragBadge?: {
+		readonly label: string;
+		readonly visible: boolean;
+		readonly polarity?: ThemePolarity;
+	};
+}
+
+/**
+ * Deterministic virtual actor cursor gliding between waypoints via cubic-bezier easing,
+ * with tactile click squash (scale 0.86), ripple ring, and optional drag-and-drop file badge.
+ */
+export const AnimatedCursor: React.FC<AnimatedCursorProps> = ({
+	waypoints,
+	enterFrame = 0,
+	exitFrame,
+	accentColor = COLORS.accent,
+	dragBadge,
+}) => {
+	const frame = useCurrentFrame();
+	if (waypoints.length === 0 || frame < enterFrame) {
+		return null;
+	}
+	if (exitFrame !== undefined && frame > exitFrame) {
+		return null;
+	}
+
+	let curX = waypoints[0].x;
+	let curY = waypoints[0].y;
+	for (let i = 0; i < waypoints.length - 1; i++) {
+		const a = waypoints[i];
+		const b = waypoints[i + 1];
+		if (frame >= a.frame && frame <= b.frame) {
+			curX = interpolate(frame, [a.frame, b.frame], [a.x, b.x], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			});
+			curY = interpolate(frame, [a.frame, b.frame], [a.y, b.y], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			});
+			break;
+		}
+		if (frame > b.frame) {
+			curX = b.x;
+			curY = b.y;
+		}
+	}
+
+	const enterOpacity = interpolate(
+		frame,
+		[enterFrame, enterFrame + 10],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const exitOpacity =
+		exitFrame !== undefined
+			? interpolate(frame, [exitFrame - 10, exitFrame], [1, 0], {
+					easing: EASINGS.snappyDecel,
+					extrapolateLeft: "clamp",
+					extrapolateRight: "clamp",
+				})
+			: 1;
+
+	let clickScale = 1;
+	let rippleRadius = 0;
+	let rippleOpacity = 0;
+	for (const wp of waypoints) {
+		if (!wp.click) {
+			continue;
+		}
+		const dt = frame - wp.frame;
+		if (dt >= 0 && dt <= 24) {
+			clickScale = interpolate(dt, [0, 5, 14], [1, 0.84, 1], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			});
+			rippleRadius = interpolate(dt, [0, 22], [6, 54], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			});
+			rippleOpacity = interpolate(dt, [0, 4, 22], [0, 0.85, 0], {
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			});
+		}
+	}
+
+	const badgePol = paletteFor(dragBadge?.polarity ?? "dark");
+
+	return (
+		<div
+			style={{
+				position: "absolute",
+				left: 0,
+				top: 0,
+				transform: `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`,
+				opacity: Math.min(enterOpacity, exitOpacity),
+				pointerEvents: "none",
+				zIndex: 60,
+			}}
+		>
+			{rippleOpacity > 0.02 ? (
+				<div
+					style={{
+						position: "absolute",
+						left: -rippleRadius,
+						top: -rippleRadius,
+						width: rippleRadius * 2,
+						height: rippleRadius * 2,
+						borderRadius: "50%",
+						border: `2.5px solid ${accentColor}`,
+						opacity: rippleOpacity,
+					}}
+				/>
+			) : null}
+
+			{dragBadge?.visible ? (
+				<div
+					style={{
+						position: "absolute",
+						left: 22,
+						top: 18,
+						padding: "8px 14px",
+						borderRadius: 10,
+						backgroundColor: badgePol.surface,
+						border: `1.5px solid ${accentColor}`,
+						color: badgePol.text,
+						fontFamily: FONTS.mono,
+						fontSize: 16,
+						fontWeight: 600,
+						whiteSpace: "nowrap",
+						boxShadow: `0 12px 28px -8px rgba(0, 0, 0, 0.45), 0 0 16px -4px ${accentColor}55`,
+						display: "flex",
+						alignItems: "center",
+						gap: 8,
+					}}
+				>
+					<AegisIcons.FileCode size={16} color={accentColor} />
+					<span>{dragBadge.label}</span>
+				</div>
+			) : null}
+
+			<svg
+				width="34"
+				height="38"
+				viewBox="0 0 28 32"
+				style={{
+					transform: `scale(${clickScale.toFixed(3)})`,
+					transformOrigin: "4px 4px",
+					filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.45))",
+				}}
+			>
+				<title>Interactive Cursor</title>
+				<path
+					d="M3 2L24 15.5L13.5 17.8L9.2 28L3 2Z"
+					fill="#FFFFFF"
+					stroke="#0F172A"
+					strokeWidth="2.2"
+					strokeLinejoin="round"
+				/>
+			</svg>
+		</div>
+	);
+};
+
+export interface PolarityWipeProps {
+	children: React.ReactNode;
+	durationFrames?: number;
+	origin?: string;
+}
+
+/**
+ * Circular clip-path expansion reveal for crisp dark <-> light polarity chapter switches.
+ */
+export const PolarityWipe: React.FC<PolarityWipeProps> = ({
+	children,
+	durationFrames = 22,
+	origin = "50% 50%",
+}) => {
+	const frame = useCurrentFrame();
+	const pct = interpolate(frame, [0, durationFrames], [0, 150], {
+		easing: POWER4_OUT,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
+	});
+
+	return (
+		<AbsoluteFill
+			style={{
+				clipPath:
+					pct >= 149 ? undefined : `circle(${pct.toFixed(1)}% at ${origin})`,
+			}}
+		>
+			{children}
+		</AbsoluteFill>
+	);
+};
+
+/**
+ * Frame-locked English voiceover track reading VO_BEATS from voiceover-map.ts.
+ */
+export const VoiceoverTrack: React.FC = () => {
+	return (
+		<>
+			{VO_BEATS.map((beat) => (
+				<Sequence
+					key={beat.id}
+					from={beat.startFrame}
+					durationInFrames={beat.audioFrames + 4}
+				>
+					<Audio src={staticFile(beat.file)} volume={1.0} />
+				</Sequence>
+			))}
+		</>
+	);
+};
+
 /**
  * Deterministic SFX & ambient bed sequencer aligned to BEATS in theme.ts.
+ * Ducks ambient_bed.wav by -6 dB during active VO speech windows.
  */
 export const SfxTrack: React.FC = () => {
 	return (
@@ -1123,7 +1424,24 @@ export const SfxTrack: React.FC = () => {
 							durationInFrames={beat.durationFrames}
 						>
 							<Loop durationInFrames={720}>
-								<Audio src={staticFile(`sfx/${beat.sfx}`)} volume={volume} />
+								<Audio
+									src={staticFile(`sfx/${beat.sfx}`)}
+									volume={(loopLocalFrame) => {
+										const base = isVoActiveAtFrame(loopLocalFrame)
+											? dbToLinear(-28)
+											: dbToLinear(-22);
+										const fadeOut = interpolate(
+											loopLocalFrame,
+											[Math.max(0, TOTAL_FRAMES - 45), TOTAL_FRAMES],
+											[1, 0],
+											{
+												extrapolateLeft: "clamp",
+												extrapolateRight: "clamp",
+											},
+										);
+										return base * fadeOut;
+									}}
+								/>
 							</Loop>
 						</Sequence>
 					);

@@ -1,11 +1,38 @@
-export const FPS = 60 as const;
+import {
+	type SceneTiming,
+	VO_BEATS,
+	VO_FPS,
+	VO_SCENES,
+	VO_TOTAL_FRAMES,
+	type VoBeatEntry,
+} from "./voiceover-map";
+
+export const FPS = VO_FPS;
 export const WIDTH = 1920 as const;
 export const HEIGHT = 1080 as const;
-export const TOTAL_FRAMES = 10800 as const;
+export const TOTAL_FRAMES = VO_TOTAL_FRAMES;
 
 export type BezierTuple = readonly [number, number, number, number];
+export type ThemePolarity = "dark" | "light";
 
-export const COLORS = {
+export interface PaletteTokens {
+	readonly ground: string;
+	readonly surface: string;
+	readonly surfaceElevated: string;
+	readonly border: string;
+	readonly text: string;
+	readonly textMuted: string;
+	readonly clean: string;
+	readonly tainted: string;
+	readonly deny: string;
+	readonly accent: string;
+	readonly accentGlow: string;
+	readonly cleanGlow: string;
+	readonly taintedGlow: string;
+	readonly denyGlow: string;
+}
+
+export const COLORS: PaletteTokens = {
 	ground: "#090B10",
 	surface: "#121620",
 	surfaceElevated: "#161C29",
@@ -21,6 +48,27 @@ export const COLORS = {
 	taintedGlow: "rgba(245, 158, 11, 0.3)",
 	denyGlow: "rgba(239, 68, 68, 0.35)",
 } as const;
+
+export const LIGHT_COLORS: PaletteTokens = {
+	ground: "#F4F6F9",
+	surface: "#FFFFFF",
+	surfaceElevated: "#F8FAFC",
+	border: "#CBD5E1",
+	text: "#0F172A",
+	textMuted: "#475569",
+	clean: "#059669",
+	tainted: "#D97706",
+	deny: "#DC2626",
+	accent: "#0284C7",
+	accentGlow: "rgba(2, 132, 199, 0.22)",
+	cleanGlow: "rgba(5, 150, 105, 0.2)",
+	taintedGlow: "rgba(217, 119, 6, 0.2)",
+	denyGlow: "rgba(220, 38, 38, 0.22)",
+} as const;
+
+export function paletteFor(polarity: ThemePolarity): PaletteTokens {
+	return polarity === "light" ? LIGHT_COLORS : COLORS;
+}
 
 export const FONTS = {
 	display: '"Space Grotesk", "Inter", system-ui, -apple-system, sans-serif',
@@ -110,73 +158,8 @@ export const SPRINGS = {
 	morph: { damping: 24, stiffness: 210, mass: 0.9 },
 } as const;
 
-export interface SceneRange {
-	readonly id: string;
-	readonly index: number;
-	readonly label: string;
-	readonly title: string;
-	readonly start: number;
-	readonly duration: number;
-	readonly end: number;
-}
-
-export const SCENES = {
-	hook: {
-		id: "01-hook",
-		index: 1,
-		label: "01 / HOOK",
-		title: "Invisible Supply Chain Threat",
-		start: 0,
-		duration: 1200,
-		end: 1200,
-	},
-	architecture: {
-		id: "02-architecture",
-		index: 2,
-		label: "02 / ARCHITECTURE",
-		title: "Isometric Glass-Box Pipeline",
-		start: 1200,
-		duration: 1800,
-		end: 3000,
-	},
-	howToUse: {
-		id: "03-how-to-use",
-		index: 3,
-		label: "03 / WORKFLOW",
-		title: "3-Step Setup & Kiro PreToolUse Hook",
-		start: 3000,
-		duration: 2100,
-		end: 5100,
-	},
-	splitAttack: {
-		id: "04-split-attack",
-		index: 4,
-		label: "04 / ENFORCEMENT",
-		title: "Split-Screen Attack & Monotonic Taint",
-		start: 5100,
-		duration: 2700,
-		end: 7800,
-	},
-	crucibleProof: {
-		id: "05-crucible-proof",
-		index: 5,
-		label: "05 / VERIFICATION",
-		title: "Offline Crucible & Console Proof",
-		start: 7800,
-		duration: 1800,
-		end: 9600,
-	},
-	outro: {
-		id: "06-outro",
-		index: 6,
-		label: "06 / BLUEPRINT",
-		title: "Deterministic Trust Lockup",
-		start: 9600,
-		duration: 1200,
-		end: 10800,
-	},
-} as const satisfies Record<string, SceneRange>;
-
+export type SceneRange = SceneTiming;
+export const SCENES = VO_SCENES;
 export type SceneKey = keyof typeof SCENES;
 
 export type SfxFilename =
@@ -212,6 +195,34 @@ export function dbToLinear(gainDb: number): number {
 	return 10 ** (gainDb / 20);
 }
 
+function beatById(id: string): VoBeatEntry {
+	const found = VO_BEATS.find((entry) => entry.id === id);
+	if (!found) {
+		throw new Error(`Missing VO beat entry: ${id}`);
+	}
+	return found;
+}
+
+const b01_1 = beatById("s01_b01");
+const b01_2 = beatById("s01_b02");
+const b01_3 = beatById("s01_b03");
+const b02_1 = beatById("s02_b01");
+const b02_2 = beatById("s02_b02");
+const b02_3 = beatById("s02_b03");
+const b03_1 = beatById("s03_b01");
+const b03_2 = beatById("s03_b02");
+const b04_1 = beatById("s04_b01");
+const b04_2 = beatById("s04_b02");
+const b04_3 = beatById("s04_b03");
+const b04_4 = beatById("s04_b04");
+const b05_1 = beatById("s05_b01");
+const b05_2 = beatById("s05_b02");
+const b05_3 = beatById("s05_b03");
+const b06_1 = beatById("s06_b01");
+
+/**
+ * Dynamic SFX markers anchored directly to measured VO beat start frames.
+ */
 export const BEATS: readonly BeatMarker[] = [
 	{
 		id: "beat-00-ambient",
@@ -221,243 +232,272 @@ export const BEATS: readonly BeatMarker[] = [
 		camera: "HOLD",
 		focalPoint: "Full Timeline Drone Bed",
 		sfx: "ambient_bed.wav",
-		gainDb: -24,
-		description: "Continuous low-level dark technical pad across 10800 frames",
+		gainDb: -22,
+		description: "Continuous low-level ambient bed with -6 dB VO ducking",
 	},
 	{
 		id: "beat-01-hook-hit",
 		scene: "hook",
-		frame: 12,
+		frame: Math.max(0, b01_1.startFrame + 6),
 		durationFrames: 72,
 		camera: "HOLD",
-		focalPoint: "MCP Tool Schema Card",
+		focalPoint: "JSON-RPC Call Hero Line",
 		sfx: "sub_boom.wav",
-		gainDb: -6,
-		description: "Opening kinetic impact as untrusted MCP schema card enters",
+		gainDb: -7,
+		description: "Opening kinetic impact on JSON-RPC call reveal",
 	},
 	{
 		id: "beat-02-unicode-reveal",
 		scene: "hook",
-		frame: 320,
+		frame: b01_2.startFrame + 18,
 		durationFrames: 36,
 		camera: "MACRO_ZOOM_IN",
-		focalPoint: "Zero-Width U+200B & UTR #39 Tokens",
+		focalPoint: "Cyrillic U+0430 Macro Loupe",
 		sfx: "glitch_pulse.wav",
 		gainDb: -9,
-		description: "Hidden Unicode zero-width and homoglyph markers illuminate",
+		description: "Macro zoom reveals homoglyph & hidden rug-pull",
 	},
 	{
-		id: "beat-03-rugpull-warn",
+		id: "beat-03-trifecta-warn",
 		scene: "hook",
-		frame: 780,
+		frame: b01_3.startFrame + 10,
 		durationFrames: 36,
 		camera: "HOLD",
-		focalPoint: "Lethal Trifecta Exfiltration Arrow",
+		focalPoint: "Lethal Trifecta Ribbon",
 		sfx: "glitch_pulse.wav",
-		gainDb: -8,
-		description: "Private read + external sink chain flashes red",
+		gainDb: -9,
+		description: "Lethal Trifecta path highlight",
 	},
 	{
 		id: "beat-04-seam-01-02",
 		scene: "architecture",
-		frame: 1196,
+		frame: Math.max(0, SCENES.architecture.start - 4),
 		durationFrames: 42,
 		camera: "WHIP_LEFT",
-		focalPoint: "Cut-the-Curve Seam 01 -> 02",
+		focalPoint: "Polarity Wipe 01 -> 02",
 		sfx: "soft_whoosh.wav",
 		gainDb: -10,
-		description:
-			"Leftward velocity-matched transition into Isometric Glass-Box",
+		description: "Polarity shift to light 3D isometric blueprint",
 	},
 	{
 		id: "beat-05-proxy-lock",
 		scene: "architecture",
-		frame: 1260,
+		frame: b02_1.startFrame + 24,
 		durationFrames: 48,
 		camera: "ISO_ORBIT",
-		focalPoint: "Single Multiplexing Proxy Node",
+		focalPoint: "3D Isometric Glass-Box Stack",
 		sfx: "mech_lock_thud.wav",
-		gainDb: -8,
-		description: "Multiplexing proxy anchors center isometric plane",
+		gainDb: -9,
+		description: "Multiplexing proxy locks onto 3D stack",
 	},
 	{
-		id: "beat-06-gate-cascade",
+		id: "beat-06-gate-01-tick",
 		scene: "architecture",
-		frame: 1680,
+		frame: b02_2.startFrame + 40,
 		durationFrames: 24,
 		camera: "ISO_ORBIT",
-		focalPoint: "5-Gate Staggered Illumination",
+		focalPoint: "Gate 01 Pinned Bootstrap",
 		sfx: "ui_click_crisp.wav",
-		gainDb: -11,
-		description: "JSON-RPC Bezier packet traverses Gates 01 through 05",
+		gainDb: -10,
+		description: "Beam pierces Gate 01",
 	},
 	{
-		id: "beat-07-ledger-seal",
+		id: "beat-07-gate-03-tick",
 		scene: "architecture",
-		frame: 2520,
+		frame: b02_2.startFrame + 360,
+		durationFrames: 24,
+		camera: "ISO_ORBIT",
+		focalPoint: "Gate 03 RFC 8785 Schema",
+		sfx: "ui_click_crisp.wav",
+		gainDb: -10,
+		description: "Beam pierces Gate 03",
+	},
+	{
+		id: "beat-08-ledger-seal",
+		scene: "architecture",
+		frame: b02_3.startFrame + 90,
 		durationFrames: 84,
 		camera: "HOLD",
 		focalPoint: "Ed25519 Dual-Tier Forensic Ledger",
 		sfx: "harmonic_chime.wav",
-		gainDb: -12,
-		description: "Attestation checkpoint locks on Gate 05",
+		gainDb: -11,
+		description: "Attestation checkpoint seals Gate 05",
 	},
 	{
-		id: "beat-08-seam-02-03",
+		id: "beat-09-seam-02-03",
 		scene: "howToUse",
-		frame: 2996,
+		frame: Math.max(0, SCENES.howToUse.start - 4),
 		durationFrames: 42,
 		camera: "WHIP_LEFT",
 		focalPoint: "Cut-the-Curve Seam 02 -> 03",
 		sfx: "soft_whoosh.wav",
 		gainDb: -10,
-		description: "Leftward current transition into 3D-tilted CLI workflow",
+		description: "Transition back to dark obsidian CLI setup",
 	},
 	{
-		id: "beat-09-cli-init",
+		id: "beat-10-cli-ticks",
 		scene: "howToUse",
-		frame: 3180,
+		frame: b03_1.startFrame + 24,
 		durationFrames: 20,
 		camera: "HOLD",
-		focalPoint: "aegis-mcp-proxy init",
+		focalPoint: "aegis-mcp-proxy CLI Setup",
 		sfx: "ui_click_crisp.wav",
 		gainDb: -9,
-		description: "Step 1 workspace lockfile & trust store initialization",
+		description: "CLI workflow activation click",
 	},
 	{
-		id: "beat-10-cli-review",
+		id: "beat-11-hook-impact",
 		scene: "howToUse",
-		frame: 3660,
-		durationFrames: 20,
-		camera: "HOLD",
-		focalPoint: "aegis-mcp-proxy review",
-		sfx: "ui_click_crisp.wav",
-		gainDb: -9,
-		description: "Step 2 non-destructive schema and confusable diff approval",
-	},
-	{
-		id: "beat-11-hook-macro",
-		scene: "howToUse",
-		frame: 4200,
+		frame: b03_2.startFrame + 180,
 		durationFrames: 60,
 		camera: "MACRO_ZOOM_IN",
-		focalPoint: ".kiro/hooks/aegis.json PreToolUse",
+		focalPoint: "PreToolUse EXIT 2 Shield Impact",
 		sfx: "mech_lock_thud.wav",
-		gainDb: -7,
-		description:
-			"Macro focus on PreToolUse @mcp matcher and exit 0 / exit 2 gate",
+		gainDb: -6,
+		description: "bash_exec intercepted by PreToolUse hook -> EXIT 2",
 	},
 	{
 		id: "beat-12-seam-03-04",
 		scene: "splitAttack",
-		frame: 5096,
+		frame: Math.max(0, SCENES.splitAttack.start - 4),
 		durationFrames: 42,
 		camera: "WHIP_LEFT",
 		focalPoint: "Cut-the-Curve Seam 03 -> 04",
 		sfx: "soft_whoosh.wav",
 		gainDb: -10,
-		description: "Leftward transition into side-by-side split attack",
+		description: "Transition into spotlight split-screen attack",
 	},
 	{
 		id: "beat-13-unguarded-exfil",
 		scene: "splitAttack",
-		frame: 5640,
+		frame: b04_1.startFrame + 320,
 		durationFrames: 60,
-		camera: "HOLD",
+		camera: "PAN_LEFT",
 		focalPoint: "Left Pane EXFILTRATED Alert",
 		sfx: "glitch_pulse.wav",
-		gainDb: -6,
-		description: "Unguarded side leaks synthetic canary fake_id_ed25519",
+		gainDb: -7,
+		description: "Unguarded baseline leaks canary fake_id_ed25519",
 	},
 	{
-		id: "beat-14-taint-escalate",
+		id: "beat-14-whip-pan-right",
 		scene: "splitAttack",
-		frame: 6120,
-		durationFrames: 36,
+		frame: b04_2.startFrame,
+		durationFrames: 42,
+		camera: "WHIP_LEFT",
+		focalPoint: "Spotlight Whip-Pan Right",
+		sfx: "soft_whoosh.wav",
+		gainDb: -10,
+		description: "Whip-pan to AEGIS-MCP Guarded pane",
+	},
+	{
+		id: "beat-15-taint-escalate",
+		scene: "splitAttack",
+		frame: b04_2.startFrame + 140,
+		durationFrames: 42,
 		camera: "HOLD",
 		focalPoint: "MorphPill CLEAN -> TAINTED_EXTERNAL",
 		sfx: "mech_lock_thud.wav",
 		gainDb: -7,
-		description: "Monotonic context transitions cleanly and locks upward",
+		description: "Monotonic context locks into TAINTED_EXTERNAL",
 	},
 	{
-		id: "beat-15-deny-32003",
+		id: "beat-16-deny-32003",
 		scene: "splitAttack",
-		frame: 6600,
+		frame: b04_3.startFrame + 80,
 		durationFrames: 72,
 		camera: "HOLD",
-		focalPoint: "REQUIRE_APPROVAL / DENY (-32003)",
+		focalPoint: "DENY (-32003) Argument Digest Lock",
 		sfx: "sub_boom.wav",
-		gainDb: -6,
-		description: "Outbound sink blocked with SHA-256 argument hash binding",
+		gainDb: -7,
+		description: "External sink blocked (-32003)",
 	},
 	{
-		id: "beat-16-nonce-consume",
+		id: "beat-17-nonce-approve-click",
 		scene: "splitAttack",
-		frame: 7260,
+		frame: b04_4.startFrame + 60,
 		durationFrames: 24,
 		camera: "HOLD",
-		focalPoint: "1-Shot Nonce Consumed & Replay Rejected",
+		focalPoint: "Cursor Clicks Approve 1-Shot Nonce",
 		sfx: "ui_click_crisp.wav",
-		gainDb: -9,
-		description: "Single-use approval token consumed; replay attempt blocked",
+		gainDb: -8,
+		description: "Cursor clicks Approve 1-Shot Nonce",
 	},
 	{
-		id: "beat-17-seam-04-05",
+		id: "beat-18-replay-bounce",
+		scene: "splitAttack",
+		frame: b04_4.startFrame + 210,
+		durationFrames: 48,
+		camera: "HOLD",
+		focalPoint: "Replay Attempt Shield Bounce",
+		sfx: "mech_lock_thud.wav",
+		gainDb: -6,
+		description: "Second replay call bounces off red shield",
+	},
+	{
+		id: "beat-19-seam-04-05",
 		scene: "crucibleProof",
-		frame: 7796,
+		frame: Math.max(0, SCENES.crucibleProof.start - 4),
 		durationFrames: 42,
 		camera: "WHIP_LEFT",
-		focalPoint: "Cut-the-Curve Seam 04 -> 05",
+		focalPoint: "Polarity Wipe 04 -> 05",
 		sfx: "soft_whoosh.wav",
 		gainDb: -10,
-		description: "Leftward cut into Offline Crucible & Loopback Console",
+		description: "Polarity shift into light offline Browser Crucible",
 	},
 	{
-		id: "beat-18-receipt-drop",
+		id: "beat-20-receipt-drop",
 		scene: "crucibleProof",
-		frame: 8040,
-		durationFrames: 36,
+		frame: b05_1.startFrame + 160,
+		durationFrames: 24,
 		camera: "HOLD",
-		focalPoint: "aegis-receipt.json Drop & Chain Links",
+		focalPoint: "Cursor Drops aegis-receipt.json",
 		sfx: "ui_click_crisp.wav",
-		gainDb: -9,
-		description:
-			"Receipt file drops into Crucible; SHA-256 chain lights sequentially",
+		gainDb: -8,
+		description: "Receipt file dropped into Crucible verifier",
 	},
 	{
-		id: "beat-19-chain-valid",
+		id: "beat-21-chain-valid",
 		scene: "crucibleProof",
-		frame: 8760,
+		frame: b05_2.startFrame + 200,
 		durationFrames: 84,
 		camera: "HOLD",
-		focalPoint: "SIGNATURE_AND_CHAIN_VALID Badge",
+		focalPoint: "SIGNATURE_AND_CHAIN_VALID",
 		sfx: "harmonic_chime.wav",
 		gainDb: -8,
-		description:
-			"Independent WebCrypto Ed25519 proof verified + odometer counts",
+		description: "Ed25519 signature and SHA-256 chain verified offline",
 	},
 	{
-		id: "beat-20-seam-05-06",
+		id: "beat-22-counters-tick",
+		scene: "crucibleProof",
+		frame: b05_3.startFrame + 30,
+		durationFrames: 24,
+		camera: "HOLD",
+		focalPoint: "2,943 Unit Tests Telemetry",
+		sfx: "ui_click_crisp.wav",
+		gainDb: -10,
+		description: "Odometer counters reveal verified codebase telemetry",
+	},
+	{
+		id: "beat-23-seam-05-06",
 		scene: "outro",
-		frame: 9596,
+		frame: Math.max(0, SCENES.outro.start - 4),
 		durationFrames: 54,
 		camera: "PULL_BACK",
-		focalPoint: "Inverse Zoom Arrival Seam 05 -> 06",
+		focalPoint: "Inverse Zoom Pull-Back 05 -> 06",
 		sfx: "soft_whoosh.wav",
 		gainDb: -9,
-		description: "Reserved Z pull-back transition into final blueprint lockup",
+		description: "Reserved Z pull-back transition into final lockup",
 	},
 	{
-		id: "beat-21-final-lockup",
+		id: "beat-24-final-lockup",
 		scene: "outro",
-		frame: 10020,
+		frame: b06_1.startFrame + 220,
 		durationFrames: 90,
 		camera: "HOLD",
-		focalPoint: "AEGIS-MCP Final Cryptographic Lockup",
+		focalPoint: "AEGIS-MCP Final Lockup",
 		sfx: "harmonic_chime.wav",
-		gainDb: -7,
-		description: "3-pillar summary and final wordmark settle",
+		gainDb: -8,
+		description: "Final cryptographic trust wordmark lockup",
 	},
 ] as const;
 
@@ -467,10 +507,12 @@ export const theme = {
 	height: HEIGHT,
 	totalFrames: TOTAL_FRAMES,
 	colors: COLORS,
+	lightColors: LIGHT_COLORS,
 	fonts: FONTS,
 	easingCurves: EASING_CURVES,
 	easings: EASINGS,
 	springs: SPRINGS,
 	scenes: SCENES,
+	voBeats: VO_BEATS,
 	beats: BEATS,
 } as const;

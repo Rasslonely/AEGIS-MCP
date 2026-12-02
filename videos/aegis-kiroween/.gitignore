@@ -1,3 +1,7 @@
 node_modules/
 out/
 .remotion/
+scripts/vo_raw/
+scripts/vo_bundle.tar.gz
+scripts/voice_prompt_clean.wav
+scripts/test_full_s01_b02.*

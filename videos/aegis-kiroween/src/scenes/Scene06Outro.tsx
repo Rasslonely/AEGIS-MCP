@@ -15,6 +15,7 @@ import {
 	StaggerText,
 } from "../MotionKit";
 import { COLORS, EASINGS, FONTS, SCENES, SPRINGS } from "../theme";
+import { getSceneBeats } from "../voiceover-map";
 
 interface PillarSpec {
 	readonly id: string;
@@ -23,39 +24,39 @@ interface PillarSpec {
 	readonly detail: string;
 	readonly tag: string;
 	readonly accent: string;
-	readonly enterFrame: number;
+	readonly staggerIndex: number;
 }
 
 const PILLARS: readonly PillarSpec[] = [
 	{
 		id: "local-zero",
 		num: "01",
-		title: "$0 Local Workstation",
+		title: "$0 Local Production",
 		detail:
 			"Loopback proxy, SQLite WAL ledger, OS keychain sealing, and zero cloud SaaS dependencies.",
 		tag: "TARGET 1 // ZERO CLOUD",
 		accent: COLORS.clean,
-		enterFrame: 60,
+		staggerIndex: 0,
 	},
 	{
 		id: "dual-era",
 		num: "02",
-		title: "Dual-Era MCP (2026-07-28 & 2025-11-25)",
+		title: "Dual-Era MCP (2026/2025)",
 		detail:
-			"Streamable HTTP + legacy session parity with depth-bounded RFC 8785 JCS and UTR #39 gates.",
+			"2026-07-28 Streamable HTTP + 2025-11-25 session parity with depth-bounded JCS and UTR #39 gates.",
 		tag: "PROTOCOL PARITY",
 		accent: COLORS.accent,
-		enterFrame: 150,
+		staggerIndex: 1,
 	},
 	{
 		id: "ed25519-proof",
 		num: "03",
-		title: "Ed25519 Offline Cryptographic Proof",
+		title: "Ed25519 Offline Proof",
 		detail:
 			"Tamper-evident SHA-256 hash chain verified offline in WebCrypto Browser Crucible.",
 		tag: "OFFLINE AUDITABLE",
 		accent: COLORS.tainted,
-		enterFrame: 240,
+		staggerIndex: 2,
 	},
 ] as const;
 
@@ -63,35 +64,48 @@ export const Scene06Outro: React.FC = () => {
 	const frame = useCurrentFrame();
 	const { fps } = useVideoConfig();
 
-	// Reserved Inverse Zoom Pull-Back arrival (scale 1.25 -> 1, blur 10 -> 0, opacity 0.15 -> 1)
-	const arrivalScale = interpolate(frame, [0, 34], [1.25, 1], {
+	const beats = getSceneBeats("outro");
+	const [b1] = beats;
+
+	const pillarBaseFrame = b1.localStartFrame + 36;
+	const lockupFrame = b1.localStartFrame + 220;
+	const shieldStrokeStart = lockupFrame + 16;
+	const shieldStrokeEnd = lockupFrame + 140;
+
+	// Reserved inverse-Z arrival (scale 1.24 -> 1.0 in first 22f)
+	const arrivalScale = interpolate(frame, [0, 22], [1.24, 1], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const arrivalBlur = interpolate(frame, [0, 26], [10, 0], {
+	const arrivalBlur = interpolate(frame, [0, 18], [8, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const arrivalOpacity = interpolate(frame, [0, 22], [0.15, 1], {
+	const arrivalOpacity = interpolate(frame, [0, 16], [0.2, 1], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// Beat 21 (local f420 / global f10020): Final AEGIS-MCP shield SVG emblem + wordmark lockup
+	// Final AEGIS-MCP shield SVG + wordmark lockup
 	const lockupSpring = spring({
-		frame: Math.max(0, frame - 420),
+		frame: Math.max(0, frame - lockupFrame),
 		fps,
 		config: SPRINGS.heavy,
 	});
-	const lockupOpacity = interpolate(frame, [420, 444], [0, 1], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-	const lockupY = interpolate(lockupSpring, [0, 1], [42, 0], {
+	const lockupOpacity = interpolate(
+		frame,
+		[lockupFrame, lockupFrame + 20],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const lockupY = interpolate(lockupSpring, [0, 1], [40, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
@@ -101,6 +115,48 @@ export const Scene06Outro: React.FC = () => {
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
+
+	// Shield inner stroke & checkmark completion finishing cleanly by ~frame 450
+	const shieldOutlineProgress = interpolate(
+		frame,
+		[shieldStrokeStart, shieldStrokeEnd],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const checkStrokeProgress = interpolate(
+		frame,
+		[shieldStrokeStart + 44, lockupFrame + 210],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const metricsBadgeOpacity = interpolate(
+		frame,
+		[lockupFrame + 70, lockupFrame + 110],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const sealBarProgress = interpolate(
+		frame,
+		[lockupFrame + 110, lockupFrame + 230],
+		[0, 100],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
 
 	return (
 		<StageFrame accentColor={COLORS.accent} secondaryGlowColor={COLORS.clean}>
@@ -116,7 +172,7 @@ export const Scene06Outro: React.FC = () => {
 			>
 				<AbsoluteFill
 					style={{
-						padding: "86px 112px",
+						padding: "82px 104px",
 						display: "flex",
 						flexDirection: "column",
 						justifyContent: "space-between",
@@ -129,7 +185,7 @@ export const Scene06Outro: React.FC = () => {
 								display: "flex",
 								alignItems: "center",
 								gap: 12,
-								opacity: interpolate(frame, [10, 28], [0, 1], {
+								opacity: interpolate(frame, [6, 22], [0, 1], {
 									easing: EASINGS.snappyDecel,
 									extrapolateLeft: "clamp",
 									extrapolateRight: "clamp",
@@ -152,7 +208,7 @@ export const Scene06Outro: React.FC = () => {
 
 						<StaggerText
 							text="Deterministic Trust for the MCP Supply Chain"
-							startFrame={14}
+							startFrame={10}
 							weight="heavy"
 							style={{
 								fontFamily: FONTS.display,
@@ -165,7 +221,7 @@ export const Scene06Outro: React.FC = () => {
 						/>
 					</div>
 
-					{/* 3 High-Contrast Staggered Pillar Cards */}
+					{/* Rapid 12-Frame Staggered 3-Pillar Cards */}
 					<div
 						style={{
 							display: "grid",
@@ -174,14 +230,15 @@ export const Scene06Outro: React.FC = () => {
 						}}
 					>
 						{PILLARS.map((pillar) => {
+							const enterFrame = pillarBaseFrame + pillar.staggerIndex * 12;
 							const cardSpring = spring({
-								frame: Math.max(0, frame - pillar.enterFrame),
+								frame: Math.max(0, frame - enterFrame),
 								fps,
 								config: SPRINGS.crisp,
 							});
 							const cardOpacity = interpolate(
 								frame,
-								[pillar.enterFrame, pillar.enterFrame + 18],
+								[enterFrame, enterFrame + 16],
 								[0, 1],
 								{
 									easing: EASINGS.snappyDecel,
@@ -208,7 +265,8 @@ export const Scene06Outro: React.FC = () => {
 										accentColor={pillar.accent}
 										borderColor={`${pillar.accent}77`}
 										padding={26}
-										sweepDelay={pillar.enterFrame + 6}
+										sweepDelay={enterFrame + 10}
+										sweepDuration={56}
 										style={{
 											flex: 1,
 											display: "flex",
@@ -227,7 +285,7 @@ export const Scene06Outro: React.FC = () => {
 											<span
 												style={{
 													fontFamily: FONTS.mono,
-													fontSize: 20,
+													fontSize: 19,
 													fontWeight: 700,
 													color: pillar.accent,
 												}}
@@ -237,7 +295,7 @@ export const Scene06Outro: React.FC = () => {
 											<span
 												style={{
 													fontFamily: FONTS.mono,
-													fontSize: 22,
+													fontSize: 21,
 													fontWeight: 700,
 													color: COLORS.textMuted,
 													...FONTS.tabularNums,
@@ -275,7 +333,7 @@ export const Scene06Outro: React.FC = () => {
 						})}
 					</div>
 
-					{/* Beat 21 (f420+): Final AEGIS-MCP Shield SVG Emblem + Wordmark Lockup */}
+					{/* Bottom AEGIS-MCP Shield SVG Lockup + Verified Summary */}
 					<div
 						style={{
 							opacity: lockupOpacity,
@@ -287,8 +345,8 @@ export const Scene06Outro: React.FC = () => {
 							borderColor={`${COLORS.accent}88`}
 							backgroundColor={COLORS.surfaceElevated}
 							padding="28px 36px"
-							sweepDelay={432}
-							sweepDuration={72}
+							sweepDelay={lockupFrame + 120}
+							sweepDuration={110}
 						>
 							<div
 								style={{
@@ -299,7 +357,7 @@ export const Scene06Outro: React.FC = () => {
 								}}
 							>
 								<div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-									{/* Custom Hero AEGIS-MCP Shield SVG Emblem */}
+									{/* Hero AEGIS-MCP Shield SVG Emblem */}
 									<svg width="92" height="92" viewBox="0 0 96 96" fill="none">
 										<title>AEGIS-MCP Shield Emblem</title>
 										<path
@@ -308,13 +366,16 @@ export const Scene06Outro: React.FC = () => {
 											stroke={COLORS.accent}
 											strokeWidth="3.5"
 											strokeLinejoin="round"
+											pathLength={1000}
+											strokeDasharray="1000"
+											strokeDashoffset={1000 * (1 - shieldOutlineProgress)}
 										/>
 										<path
 											d="M48 18L23 28.5V48c0 16 10.6 29.4 25 33.4 14.4-4 25-17.4 25-33.4V28.5L48 18z"
 											stroke={COLORS.clean}
 											strokeWidth="2"
 											strokeLinejoin="round"
-											opacity="0.75"
+											opacity="0.78"
 										/>
 										<path
 											d="M35 49l9 9 18-19"
@@ -322,6 +383,9 @@ export const Scene06Outro: React.FC = () => {
 											strokeWidth="4.5"
 											strokeLinecap="round"
 											strokeLinejoin="round"
+											pathLength={1000}
+											strokeDasharray="1000"
+											strokeDashoffset={1000 * (1 - checkStrokeProgress)}
 										/>
 									</svg>
 
@@ -353,6 +417,7 @@ export const Scene06Outro: React.FC = () => {
 
 								<div
 									style={{
+										opacity: metricsBadgeOpacity,
 										display: "flex",
 										flexDirection: "column",
 										alignItems: "flex-end",
@@ -363,18 +428,36 @@ export const Scene06Outro: React.FC = () => {
 								>
 									<div
 										style={{
-											padding: "8px 16px",
+											padding: "8px 18px",
 											borderRadius: 999,
 											backgroundColor: `${COLORS.clean}20`,
-											border: `1px solid ${COLORS.clean}`,
+											border: `1.5px solid ${COLORS.clean}`,
 											color: COLORS.clean,
 											fontWeight: 700,
+											...FONTS.tabularNums,
 										}}
 									>
-										2,942 TESTS • 48/48 SLICES • $0 CLOUD
+										2,943 TESTS • 48/48 SLICES • $0 CLOUD
 									</div>
 									<div style={{ color: COLORS.textMuted }}>
 										Kiro CLI PreToolUse Hook Ready
+									</div>
+									<div
+										style={{
+											width: 240,
+											height: 4,
+											borderRadius: 999,
+											backgroundColor: COLORS.ground,
+											overflow: "hidden",
+										}}
+									>
+										<div
+											style={{
+												width: `${sealBarProgress.toFixed(1)}%`,
+												height: "100%",
+												backgroundColor: COLORS.clean,
+											}}
+										/>
 									</div>
 								</div>
 							</div>
@@ -387,9 +470,9 @@ export const Scene06Outro: React.FC = () => {
 				sceneIndex={SCENES.outro.index}
 				sceneTitle={SCENES.outro.title}
 				globalStartFrame={SCENES.outro.start}
-				accentColor={frame >= 420 ? COLORS.clean : COLORS.accent}
+				accentColor={frame >= lockupFrame ? COLORS.clean : COLORS.accent}
 				statusTag={
-					frame >= 420 ? "LOCKUP // AEGIS_MCP" : "BLUEPRINT // SUMMARY"
+					frame >= lockupFrame ? "LOCKUP // AEGIS_MCP" : "BLUEPRINT // SUMMARY"
 				}
 			/>
 		</StageFrame>

@@ -1,6 +1,6 @@
 import type React from "react";
 import { AbsoluteFill, Sequence } from "remotion";
-import { SfxTrack } from "./MotionKit";
+import { SfxTrack, VoiceoverTrack } from "./MotionKit";
 import { Scene01Hook } from "./scenes/Scene01Hook";
 import { Scene02Architecture } from "./scenes/Scene02Architecture";
 import { Scene03HowToUse } from "./scenes/Scene03HowToUse";
@@ -12,6 +12,7 @@ import { COLORS, SCENES } from "./theme";
 export const AegisDemoVideo: React.FC = () => {
 	return (
 		<AbsoluteFill style={{ backgroundColor: COLORS.ground }}>
+			<VoiceoverTrack />
 			<SfxTrack />
 
 			<Sequence

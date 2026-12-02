@@ -59,4 +59,5 @@
 - `17-01`: COMPLETED (`20c6ad5`) — Deterministic `06-03.test.ts` base64url fix, semantic `<section>` a11y fix in `apps/crucible/index.html`, and Biome clean (`117/117` files `0` errors)
 - `17-02`: COMPLETED (`b90f7fc`) — Kiroween `BEAT_SHEET.md`, isolated Remotion scaffold (`videos/aegis-kiroween`), `theme.ts`, and 7 deterministic 48kHz 16-bit WAV SFX assets
 - `17-03`: COMPLETED (`99f778b`) — Reusable `MotionKit.tsx` primitives and `Scene01Hook`, `Scene02Architecture`, `Scene03HowToUse` (`typecheck` & `biome` PASS)
-- `17-04`: COMPLETED — `Scene04SplitAttack`, `Scene05CrucibleProof`, `Scene06Outro`, `AegisDemoVideo`, `Root`, `index`, and 6-frame `remotion still` visual QA (`typecheck`, `biome`, `build:all` PASS)
+- `17-04`: COMPLETED (`491aad4`) — `Scene04SplitAttack`, `Scene05CrucibleProof`, `Scene06Outro`, `AegisDemoVideo`, `Root`, `index`, and 6-frame `remotion still` visual QA (`typecheck`, `biome`, `build:all` PASS)
+- `17-V2`: COMPLETED — V2 Audio-First English Chatterbox overhaul (`8,726` frames / `2:25.43`, 16 Colab T4 voice-cloned `.m4a` beats `-14 LUFS` + 24 SFX + ducked ambient bed, dark/light polarity shifts, 8-frame visual QA + `ffprobe` + 2 MP4 spot frames PASS, Colab session terminated)
