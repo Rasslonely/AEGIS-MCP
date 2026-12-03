@@ -6,12 +6,12 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from "remotion";
+import { AegisMark } from "../AegisLogo";
 import {
 	AegisIcons,
+	ChapterChrome,
 	CutTheCurve,
-	HudOverlay,
 	PolarityWipe,
-	SpecularCard,
 	StageFrame,
 	StaggerText,
 } from "../MotionKit";
@@ -117,20 +117,19 @@ export const Scene02Architecture: React.FC = () => {
 	const b3Start = b3.localStartFrame;
 	const b3End = b3.localEndFrame;
 
-	// Gate activation schedule mapped dynamically across Beat 2
 	const b2Span = Math.max(100, b2End - b2Start);
 	const gateStep = Math.floor((b2Span - 90) / SLAB_GATES.length);
 	const gateActivateFrames = SLAB_GATES.map(
 		(_, idx) => b2Start + 36 + idx * gateStep,
 	);
 
-	// Subtle continuous 3D isometric orbit so slabs stay alive
-	const isoTiltX = interpolate(frame, [b1Start, b3End], [49.5, 46.5], {
+	// Lively 12-degree 3D isometric orbit across the architecture reveal
+	const isoTiltX = interpolate(frame, [b1Start, b3End], [54, 44], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const isoRotZ = interpolate(frame, [b1Start, b3End], [-30, -26], {
+	const isoRotZ = interpolate(frame, [b1Start, b3End], [-35, -23], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
@@ -138,13 +137,13 @@ export const Scene02Architecture: React.FC = () => {
 
 	// Beat 1: Proxy anchor badge drops into place above Slab 01
 	const proxySpring = spring({
-		frame: Math.max(0, frame - (b1Start + 92)),
+		frame: Math.max(0, frame - (b1Start + 78)),
 		fps,
 		config: SPRINGS.heavy,
 	});
 	const proxyOpacity = interpolate(
 		frame,
-		[b1Start + 90, b1Start + 112],
+		[b1Start + 76, b1Start + 100],
 		[0, 1],
 		{
 			easing: EASINGS.snappyDecel,
@@ -158,7 +157,7 @@ export const Scene02Architecture: React.FC = () => {
 		extrapolateRight: "clamp",
 	});
 
-	// Beat 2: Energy packet descends vertically straight through the center (0, 0, z) of all 5 slabs
+	// Beat 2: Energy packet descends vertically through center apertures (0, 0, z)
 	const packetActive = frame >= b2Start && frame <= b3End;
 	const packetZ = ((): number => {
 		if (frame < b2Start) {
@@ -204,7 +203,6 @@ export const Scene02Architecture: React.FC = () => {
 		return SLAB_GATES[SLAB_GATES.length - 1].zOffset;
 	})();
 
-	// Determine active gate index for Inspector panel
 	let activeGateIdx = 0;
 	for (let i = 0; i < gateActivateFrames.length; i++) {
 		if (frame >= gateActivateFrames[i]) {
@@ -214,7 +212,6 @@ export const Scene02Architecture: React.FC = () => {
 	const activeGate = SLAB_GATES[activeGateIdx];
 	const activeGateTrigger = gateActivateFrames[activeGateIdx];
 
-	// Gate Inspector card transition pulse on each gate switch
 	const inspectorShift = spring({
 		frame: Math.max(0, frame - activeGateTrigger),
 		fps,
@@ -229,7 +226,6 @@ export const Scene02Architecture: React.FC = () => {
 				})
 			: 0;
 
-	// Beat 3: ATTESTED & SEALED emerald banner
 	const isSealed = frame >= b3Start + 40;
 	const sealSpring = spring({
 		frame: Math.max(0, frame - (b3Start + 42)),
@@ -241,25 +237,28 @@ export const Scene02Architecture: React.FC = () => {
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const sealY = interpolate(sealSpring, [0, 1], [28, 0], {
+	const sealY = interpolate(sealSpring, [0, 1], [24, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// Living center beam pulse during Beat 2 & Beat 3
-	const beamGlowPulse = 0.65 + 0.35 * Math.sin(frame * 0.16);
+	const beamGlowPulse = 0.68 + 0.32 * Math.sin(frame * 0.16);
 	const tiltRad = (isoTiltX * Math.PI) / 180;
 	const projectCenterZ = (z: number): number => {
 		const y3d = -z * Math.sin(tiltRad);
 		const z3d = z * Math.cos(tiltRad);
 		return y3d * (1400 / (1400 - z3d));
 	};
-	const stackPivotX = 390;
-	const stackPivotY = 395;
-	const beamStartY = stackPivotY + projectCenterZ(285);
+
+	const stackPivotX = 435;
+	const stackPivotY = 405;
+	const beamStartY = 66;
 	const packetScreenY = stackPivotY + projectCenterZ(packetZ);
 	const beamEndY = stackPivotY + projectCenterZ(-220);
+
+	// Animated micro-particles streaming down center conduit
+	const streamOffset = (frame * 3.5) % 40;
 
 	return (
 		<AbsoluteFill style={{ backgroundColor: COLORS.ground }}>
@@ -272,32 +271,34 @@ export const Scene02Architecture: React.FC = () => {
 					<CutTheCurve disableEnter={true} exitTravel={230} exitDuration={18}>
 						<AbsoluteFill
 							style={{
-								padding: "78px 132px 76px",
+								padding: "74px 104px 56px",
 								display: "flex",
 								flexDirection: "column",
 							}}
 						>
-							{/* Top Header in crisp dark ink (#0F172A) */}
+							{/* Editorial Light Header */}
 							<div
 								style={{
 									display: "flex",
 									alignItems: "flex-end",
 									justifyContent: "space-between",
 									gap: 24,
+									paddingBottom: 18,
+									borderBottom: `1px solid ${LIGHT_COLORS.border}`,
 								}}
 							>
 								<div
 									style={{
 										display: "flex",
 										flexDirection: "column",
-										gap: 8,
+										gap: 6,
 									}}
 								>
 									<div
 										style={{
 											display: "flex",
 											alignItems: "center",
-											gap: 12,
+											gap: 10,
 											opacity: interpolate(frame, [8, 22], [0, 1], {
 												easing: EASINGS.snappyDecel,
 												extrapolateLeft: "clamp",
@@ -305,7 +306,7 @@ export const Scene02Architecture: React.FC = () => {
 											}),
 										}}
 									>
-										<AegisIcons.Shield
+										<AegisMark
 											size={22}
 											color={
 												isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.accent
@@ -314,7 +315,7 @@ export const Scene02Architecture: React.FC = () => {
 										<span
 											style={{
 												fontFamily: FONTS.mono,
-												fontSize: 19,
+												fontSize: 17,
 												letterSpacing: "0.1em",
 												color: LIGHT_COLORS.accent,
 												fontWeight: 700,
@@ -325,20 +326,19 @@ export const Scene02Architecture: React.FC = () => {
 									</div>
 
 									<StaggerText
-										text="3D Isometric Glass-Box 5-Layer Pipeline"
+										text="Glass-Box 5-Layer Inspection"
 										startFrame={10}
 										weight="heavy"
 										style={{
 											fontFamily: FONTS.display,
-											fontSize: 44,
+											fontSize: 46,
 											fontWeight: 700,
-											letterSpacing: "-0.02em",
+											letterSpacing: "-0.025em",
 											color: LIGHT_COLORS.text,
 										}}
 									/>
 								</div>
 
-								{/* Right Header Telemetry Pill */}
 								<div
 									style={{
 										opacity: interpolate(frame, [16, 30], [0, 1], {
@@ -346,14 +346,12 @@ export const Scene02Architecture: React.FC = () => {
 											extrapolateLeft: "clamp",
 											extrapolateRight: "clamp",
 										}),
-										padding: "10px 18px",
-										borderRadius: 12,
-										backgroundColor: LIGHT_COLORS.surface,
-										border: `1.5px solid ${isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.border}`,
 										fontFamily: FONTS.mono,
 										fontSize: 16,
 										fontWeight: 700,
-										color: isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.text,
+										color: isSealed
+											? LIGHT_COLORS.clean
+											: LIGHT_COLORS.textMuted,
 										display: "flex",
 										alignItems: "center",
 										gap: 10,
@@ -367,32 +365,32 @@ export const Scene02Architecture: React.FC = () => {
 								</div>
 							</div>
 
-							{/* Two-Zone Main Stage: Center-Left 3D Isometric Stack + Right Live Gate Inspector */}
+							{/* Two-Zone Main Stage */}
 							<div
 								style={{
 									position: "relative",
 									flex: 1,
-									marginTop: 14,
+									marginTop: 12,
 								}}
 							>
-								{/* CENTER-LEFT (x ~ 180..920): TRUE 3D ISOMETRIC STACK */}
+								{/* CENTER-LEFT: TRUE 3D ISOMETRIC STACK */}
 								<div
 									style={{
 										position: "absolute",
-										left: 30,
+										left: 0,
 										top: 0,
-										width: 780,
-										height: 760,
+										width: 860,
+										height: 790,
 										perspective: "1400px",
-										perspectiveOrigin: "50% 48%",
+										perspectiveOrigin: "51% 48%",
 									}}
 								>
-									{/* Proxy Ingress Anchor Badge settled directly above Slab 01 */}
+									{/* Proxy Ingress Anchor Badge connected via conduit stem */}
 									<div
 										style={{
 											position: "absolute",
-											left: "50%",
-											top: 14,
+											left: stackPivotX,
+											top: 10,
 											transform: `translate(-50%, ${proxyDropY.toFixed(2)}px)`,
 											opacity: proxyOpacity,
 											padding: "10px 20px",
@@ -401,7 +399,7 @@ export const Scene02Architecture: React.FC = () => {
 											border: `2px solid ${LIGHT_COLORS.accent}`,
 											boxShadow: "0 12px 28px -8px rgba(2, 132, 199, 0.28)",
 											fontFamily: FONTS.mono,
-											fontSize: 17,
+											fontSize: 16,
 											fontWeight: 700,
 											color: LIGHT_COLORS.text,
 											display: "flex",
@@ -411,25 +409,24 @@ export const Scene02Architecture: React.FC = () => {
 											zIndex: 70,
 										}}
 									>
-										<AegisIcons.CpuNode size={20} color={LIGHT_COLORS.accent} />
+										<AegisMark size={22} color={LIGHT_COLORS.accent} />
 										<span>Single Multiplexing Proxy</span>
 									</div>
 
-									{/* 3D Isometric Pivot at center of left zone */}
+									{/* 3D Isometric Pivot */}
 									<div
 										style={{
 											position: "absolute",
-											left: "50%",
-											top: "52%",
+											left: stackPivotX,
+											top: stackPivotY,
 											width: 0,
 											height: 0,
 											transformStyle: "preserve-3d",
 											transform: `rotateX(${isoTiltX.toFixed(2)}deg) rotateZ(${isoRotZ.toFixed(2)}deg)`,
 										}}
 									>
-										{/* 5 Frosted-Glass 3D Slabs stacked along Z (+220, +110, 0, -110, -220) */}
 										{SLAB_GATES.map((slab, idx) => {
-											const staggerDelay = b1Start + 16 + idx * 14;
+											const staggerDelay = b1Start + 14 + idx * 12;
 											const slabSpring = spring({
 												frame: Math.max(0, frame - staggerDelay),
 												fps,
@@ -445,23 +442,40 @@ export const Scene02Architecture: React.FC = () => {
 													extrapolateRight: "clamp",
 												},
 											);
-											const zEnter = interpolate(
-												slabSpring,
-												[0, 1],
-												[slab.zOffset + 120, slab.zOffset],
-												{
-													easing: EASINGS.snappyDecel,
-													extrapolateLeft: "clamp",
-													extrapolateRight: "clamp",
-												},
-											);
-
 											const actFrame = gateActivateFrames[idx];
 											const isLit = frame >= actFrame;
 											const isCurrent =
 												frame >= b2Start && activeGateIdx === idx && !isSealed;
 
-											// Expanding emerald ripple ring when packet hits center core
+											const activeLift = isCurrent
+												? interpolate(
+														spring({
+															frame: Math.max(0, frame - actFrame),
+															fps,
+															config: SPRINGS.crisp,
+														}),
+														[0, 1],
+														[0, 14],
+														{
+															easing: EASINGS.snappyDecel,
+															extrapolateLeft: "clamp",
+															extrapolateRight: "clamp",
+														},
+													)
+												: 0;
+
+											const zEnter =
+												interpolate(
+													slabSpring,
+													[0, 1],
+													[slab.zOffset + 120, slab.zOffset],
+													{
+														easing: EASINGS.snappyDecel,
+														extrapolateLeft: "clamp",
+														extrapolateRight: "clamp",
+													},
+												) + activeLift;
+
 											const rippleDt = frame - actFrame;
 											const rippleProgress =
 												rippleDt >= 0 && rippleDt <= 52
@@ -484,10 +498,10 @@ export const Scene02Architecture: React.FC = () => {
 												? LIGHT_COLORS.clean
 												: isLit
 													? LIGHT_COLORS.accent
-													: "#94A3B8";
+													: "#64748B";
 
-											const slabW = 310;
-											const slabH = 310;
+											const slabW = 320;
+											const slabH = 320;
 
 											return (
 												<div
@@ -503,33 +517,33 @@ export const Scene02Architecture: React.FC = () => {
 														opacity: slabOpacity,
 													}}
 												>
-													{/* Subtle bottom thickness rim via translateZ */}
+													{/* Slab thickness rim */}
 													<div
 														style={{
 															position: "absolute",
 															inset: 0,
 															borderRadius: 22,
-															transform: "translateZ(-10px)",
+															transform: "translateZ(-11px)",
 															backgroundColor: isLit
-																? `${slabColor}33`
-																: "rgba(148, 163, 184, 0.35)",
-															border: `1.5px solid ${isLit ? slabColor : "#CBD5E1"}`,
+																? `${slabColor}3A`
+																: "rgba(100, 116, 139, 0.28)",
+															border: `1.5px solid ${isLit ? slabColor : "#94A3B8"}`,
 															boxShadow:
-																"0 22px 40px -16px rgba(15, 23, 42, 0.16)",
+																"0 24px 42px -16px rgba(15, 23, 42, 0.2)",
 														}}
 													/>
 
-													{/* Frosted Glass Top Face */}
+													{/* Frosted Glass Face */}
 													<div
 														style={{
 															position: "absolute",
 															inset: 0,
 															borderRadius: 22,
 															backgroundColor: isCurrent
-																? "rgba(255, 255, 255, 0.72)"
-																: "rgba(255, 255, 255, 0.54)",
+																? "rgba(255, 255, 255, 0.88)"
+																: "rgba(255, 255, 255, 0.66)",
 															backdropFilter: "blur(6px)",
-															border: `2px solid ${isLit ? slabColor : "#CBD5E1"}`,
+															border: `2px solid ${isLit ? slabColor : "#94A3B8"}`,
 															boxShadow: isLit
 																? `inset 0 1px 0 rgba(255,255,255,0.95), 0 0 28px -8px ${slabColor}66`
 																: "inset 0 1px 0 rgba(255,255,255,0.9)",
@@ -538,16 +552,16 @@ export const Scene02Architecture: React.FC = () => {
 															justifyContent: "center",
 														}}
 													>
-														{/* Center Target Core Aperture (where cyan packet pierces!) */}
+														{/* Center Aperture with Etched Protocol Lattice Mark */}
 														<div
 															style={{
-																width: 66,
-																height: 66,
+																width: 72,
+																height: 72,
 																borderRadius: "50%",
 																backgroundColor: isLit
-																	? `${LIGHT_COLORS.clean}14`
-																	: "rgba(226, 232, 240, 0.35)",
-																border: `2.5px solid ${isLit ? LIGHT_COLORS.clean : "#94A3B8"}`,
+																	? `${LIGHT_COLORS.clean}16`
+																	: "rgba(226, 232, 240, 0.45)",
+																border: `2px solid ${isLit ? LIGHT_COLORS.clean : "#94A3B8"}`,
 																boxShadow: isLit
 																	? `0 0 22px ${LIGHT_COLORS.cleanGlow}`
 																	: undefined,
@@ -556,15 +570,9 @@ export const Scene02Architecture: React.FC = () => {
 																justifyContent: "center",
 															}}
 														>
-															<div
-																style={{
-																	width: 16,
-																	height: 16,
-																	borderRadius: "50%",
-																	backgroundColor: isLit
-																		? LIGHT_COLORS.clean
-																		: "#94A3B8",
-																}}
+															<AegisMark
+																size={38}
+																color={isLit ? LIGHT_COLORS.clean : "#94A3B8"}
 															/>
 														</div>
 
@@ -575,8 +583,8 @@ export const Scene02Architecture: React.FC = () => {
 																	position: "absolute",
 																	left: "50%",
 																	top: "50%",
-																	width: 66 + rippleProgress * 170,
-																	height: 66 + rippleProgress * 170,
+																	width: 72 + rippleProgress * 175,
+																	height: 72 + rippleProgress * 175,
 																	transform: "translate(-50%, -50%)",
 																	borderRadius: "50%",
 																	border: `3px solid ${LIGHT_COLORS.clean}`,
@@ -586,22 +594,24 @@ export const Scene02Architecture: React.FC = () => {
 															/>
 														) : null}
 
-														{/* Front-Corner Slab Label (cleanly away from center core) */}
+														{/* High-Contrast Front-Right Slab Label */}
 														<div
 															style={{
 																position: "absolute",
-																left: 16,
+																right: 16,
 																bottom: 14,
 																padding: "5px 11px",
 																borderRadius: 8,
-																backgroundColor: isLit
-																	? `${slabColor}18`
-																	: "rgba(241, 245, 249, 0.9)",
-																border: `1px solid ${isLit ? slabColor : "#CBD5E1"}`,
+																backgroundColor: isCurrent
+																	? "#0F172A"
+																	: "rgba(255, 255, 255, 0.94)",
+																border: `1.5px solid ${isLit ? slabColor : "#94A3B8"}`,
 																fontFamily: FONTS.mono,
-																fontSize: 14,
+																fontSize: 13,
 																fontWeight: 700,
-																color: LIGHT_COLORS.text,
+																color: isCurrent
+																	? "#F8FAFC"
+																	: LIGHT_COLORS.text,
 															}}
 														>
 															{slab.slabLabel}
@@ -612,11 +622,11 @@ export const Scene02Architecture: React.FC = () => {
 										})}
 									</div>
 
-									{/* Screen-Projected Center Energy Beam + Glowing Cyan Packet (tools/call) */}
+									{/* Screen-Projected Center Conduit + Animated Leader Line to Left-Positioned tools/call Badge (ZERO Overlap!) */}
 									<svg
-										width="780"
-										height="760"
-										viewBox="0 0 780 760"
+										width="860"
+										height="790"
+										viewBox="0 0 860 790"
 										style={{
 											position: "absolute",
 											inset: 0,
@@ -636,89 +646,117 @@ export const Scene02Architecture: React.FC = () => {
 											opacity={0.55}
 										/>
 										{packetActive ? (
-											<line
-												x1={stackPivotX}
-												y1={beamStartY}
-												x2={stackPivotX}
-												y2={packetScreenY}
-												stroke={isSealed ? LIGHT_COLORS.clean : "#0EA5E9"}
-												strokeWidth="5"
-												strokeLinecap="round"
-												opacity={beamGlowPulse}
-											/>
+											<>
+												<line
+													x1={stackPivotX}
+													y1={beamStartY}
+													x2={stackPivotX}
+													y2={packetScreenY}
+													stroke={isSealed ? LIGHT_COLORS.clean : "#0EA5E9"}
+													strokeWidth="5"
+													strokeLinecap="round"
+													opacity={beamGlowPulse}
+												/>
+												<line
+													x1={stackPivotX}
+													y1={beamStartY}
+													x2={stackPivotX}
+													y2={packetScreenY}
+													stroke="#E0F2FE"
+													strokeWidth="2.5"
+													strokeDasharray="10 30"
+													strokeDashoffset={-streamOffset}
+													strokeLinecap="round"
+												/>
+												{/* Clean horizontal leader line to left-margin tools/call pill */}
+												<line
+													x1={156}
+													y1={packetScreenY}
+													x2={stackPivotX - 18}
+													y2={packetScreenY}
+													stroke={isSealed ? LIGHT_COLORS.clean : "#0284C7"}
+													strokeWidth="2"
+													strokeDasharray="4 4"
+												/>
+											</>
 										) : null}
 									</svg>
 
 									{packetActive ? (
-										<div
-											style={{
-												position: "absolute",
-												left: stackPivotX,
-												top: packetScreenY,
-												pointerEvents: "none",
-												zIndex: 65,
-											}}
-										>
+										<>
 											<div
 												style={{
 													position: "absolute",
-													left: -15,
-													top: -15,
-													width: 30,
-													height: 30,
-													borderRadius: "50%",
-													backgroundColor: isSealed
-														? LIGHT_COLORS.clean
-														: "#0EA5E9",
-													border: "3px solid #FFFFFF",
-													boxShadow: isSealed
-														? `0 0 24px 6px ${LIGHT_COLORS.cleanGlow}`
-														: "0 0 26px 8px rgba(14, 165, 233, 0.65)",
+													left: stackPivotX,
+													top: packetScreenY,
+													pointerEvents: "none",
+													zIndex: 65,
 												}}
-											/>
+											>
+												<div
+													style={{
+														position: "absolute",
+														left: -14,
+														top: -14,
+														width: 28,
+														height: 28,
+														borderRadius: "50%",
+														backgroundColor: isSealed
+															? LIGHT_COLORS.clean
+															: "#0EA5E9",
+														border: "3px solid #FFFFFF",
+														boxShadow: isSealed
+															? `0 0 24px 6px ${LIGHT_COLORS.cleanGlow}`
+															: "0 0 26px 8px rgba(14, 165, 233, 0.65)",
+													}}
+												/>
+											</div>
+
+											{/* Cleanly offset LEFT-SIDE tools/call badge — zero collision with slab labels! */}
 											<div
 												style={{
 													position: "absolute",
-													left: 26,
-													top: -18,
-													padding: "6px 14px",
+													left: 16,
+													top: packetScreenY - 19,
+													padding: "7px 15px",
 													borderRadius: 999,
 													backgroundColor: "#0F172A",
 													border: `1.5px solid ${isSealed ? LIGHT_COLORS.clean : "#38BDF8"}`,
 													fontFamily: FONTS.mono,
-													fontSize: 16,
+													fontSize: 15,
 													fontWeight: 700,
 													color: "#F8FAFC",
 													whiteSpace: "nowrap",
 													boxShadow: "0 10px 24px -6px rgba(15, 23, 42, 0.35)",
+													zIndex: 66,
 												}}
 											>
 												tools/call
 											</div>
-										</div>
+										</>
 									) : null}
 								</div>
 
-								{/* RIGHT SIDE (x ~ 1040..1780): SYNCHRONIZED LIVE GATE INSPECTOR */}
+								{/* RIGHT SIDE: Editorial Live Gate Inspector (stripped of heavy SaaS widget card nesting) */}
 								<div
 									style={{
 										position: "absolute",
 										left: 880,
-										top: 26,
+										top: 20,
 										right: 0,
 										display: "flex",
 										flexDirection: "column",
-										gap: 18,
+										gap: 20,
 									}}
 								>
-									{/* Gate Progress Selector Strip */}
+									{/* Minimalist Gate Progress Strip */}
 									<div
 										style={{
 											display: "flex",
 											gap: 10,
 											opacity: interpolate(
 												frame,
-												[b1Start + 40, b1Start + 64],
+												[b1Start + 36, b1Start + 58],
 												[0, 1],
 												{
 													easing: EASINGS.snappyDecel,
@@ -743,15 +781,11 @@ export const Scene02Architecture: React.FC = () => {
 													key={g.index}
 													style={{
 														flex: 1,
-														padding: "12px 10px",
-														borderRadius: 12,
+														padding: "10px 8px",
+														borderBottom: `3px solid ${reached ? pillColor : LIGHT_COLORS.border}`,
 														backgroundColor: current
-															? "#FFFFFF"
-															: LIGHT_COLORS.surfaceElevated,
-														border: `1.5px solid ${reached ? pillColor : LIGHT_COLORS.border}`,
-														boxShadow: current
-															? `0 10px 24px -10px ${LIGHT_COLORS.accentGlow}`
-															: undefined,
+															? "rgba(255, 255, 255, 0.9)"
+															: "transparent",
 														display: "flex",
 														flexDirection: "column",
 														alignItems: "center",
@@ -762,13 +796,14 @@ export const Scene02Architecture: React.FC = () => {
 														style={{
 															fontFamily: FONTS.mono,
 															fontSize: 15,
-															fontWeight: 700,
+															fontWeight: 800,
 															color: reached
 																? pillColor
 																: LIGHT_COLORS.textMuted,
+															...FONTS.tabularNums,
 														}}
 													>
-														GATE {g.index}
+														{g.index}
 													</span>
 													<span
 														style={{
@@ -788,112 +823,135 @@ export const Scene02Architecture: React.FC = () => {
 										})}
 									</div>
 
-									{/* Active Gate Cryptographic Detail Card */}
+									{/* Editorial Gate Detail Panel */}
 									<div
 										style={{
 											transform: `translate3d(0, ${inspectorSlideY.toFixed(2)}px, 0)`,
+											padding: "28px 32px",
+											borderRadius: 18,
+											backgroundColor: "rgba(255, 255, 255, 0.88)",
+											borderLeft: `4px solid ${isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.accent}`,
+											boxShadow: "0 20px 48px -20px rgba(15, 23, 42, 0.16)",
 										}}
 									>
-										<SpecularCard
-											polarity="light"
-											accentColor={
-												isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.accent
-											}
-											borderColor={
-												isSealed
-													? `${LIGHT_COLORS.clean}99`
-													: `${LIGHT_COLORS.accent}88`
-											}
-											padding="28px 32px"
-											sweepDelay={b1Start + 24}
-											sweepDuration={56}
+										<div
+											style={{
+												display: "flex",
+												alignItems: "center",
+												justifyContent: "space-between",
+												paddingBottom: 16,
+												marginBottom: 18,
+												borderBottom: `1px solid ${LIGHT_COLORS.border}`,
+											}}
 										>
-											<div
-												style={{
-													display: "flex",
-													alignItems: "center",
-													justifyContent: "space-between",
-													paddingBottom: 18,
-													marginBottom: 20,
-													borderBottom: `1px solid ${LIGHT_COLORS.border}`,
-												}}
-											>
-												<div>
-													<div
-														style={{
-															fontFamily: FONTS.mono,
-															fontSize: 16,
-															fontWeight: 700,
-															color: isSealed
-																? LIGHT_COLORS.clean
-																: LIGHT_COLORS.accent,
-															letterSpacing: "0.08em",
-														}}
-													>
-														{frame < b2Start
-															? "PIPELINE INSPECTOR // STANDBY"
-															: `LIVE GATE INSPECTOR // ${activeGate.index} OF 05`}
-													</div>
-													<div
-														style={{
-															fontFamily: FONTS.display,
-															fontSize: 32,
-															fontWeight: 700,
-															color: LIGHT_COLORS.text,
-															marginTop: 4,
-														}}
-													>
-														{activeGate.title}
-													</div>
-												</div>
-
+											<div>
 												<div
 													style={{
-														padding: "8px 16px",
-														borderRadius: 10,
-														backgroundColor: isSealed
-															? `${LIGHT_COLORS.clean}16`
-															: `${LIGHT_COLORS.accent}14`,
-														border: `1.5px solid ${isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.accent}`,
 														fontFamily: FONTS.mono,
-														fontSize: 18,
+														fontSize: 15,
 														fontWeight: 700,
 														color: isSealed
 															? LIGHT_COLORS.clean
 															: LIGHT_COLORS.accent,
+														letterSpacing: "0.08em",
 													}}
 												>
-													{activeGate.specToken}
+													{frame < b2Start
+														? "PIPELINE INSPECTOR // STANDBY"
+														: `LIVE GATE // ${activeGate.index} OF 05`}
+												</div>
+												<div
+													style={{
+														fontFamily: FONTS.display,
+														fontSize: 34,
+														fontWeight: 700,
+														color: LIGHT_COLORS.text,
+														marginTop: 4,
+													}}
+												>
+													{activeGate.title}
 												</div>
 											</div>
 
 											<div
 												style={{
-													fontFamily: FONTS.body,
-													fontSize: 21,
-													color: LIGHT_COLORS.textMuted,
-													marginBottom: 20,
-													lineHeight: 1.45,
+													padding: "8px 14px",
+													borderRadius: 8,
+													backgroundColor: isSealed
+														? `${LIGHT_COLORS.clean}14`
+														: `${LIGHT_COLORS.accent}14`,
+													fontFamily: FONTS.mono,
+													fontSize: 16,
+													fontWeight: 700,
+													color: isSealed
+														? LIGHT_COLORS.clean
+														: LIGHT_COLORS.accent,
 												}}
 											>
-												{activeGate.summary}
+												{activeGate.specToken}
 											</div>
+										</div>
 
-											<div
-												style={{
-													display: "flex",
-													flexDirection: "column",
-													gap: 12,
-												}}
-											>
-												{activeGate.detailRows.map((row) => (
+										<div
+											style={{
+												fontFamily: FONTS.body,
+												fontSize: 21,
+												color: LIGHT_COLORS.textMuted,
+												marginBottom: 20,
+												lineHeight: 1.45,
+											}}
+										>
+											{activeGate.summary}
+										</div>
+
+										<div
+											style={{
+												display: "flex",
+												flexDirection: "column",
+												gap: 0,
+											}}
+										>
+											{activeGate.detailRows.map((row, rowIdx) => {
+												const rowDelay =
+													activeGateTrigger + 4 + rowIdx * 5;
+												const rowOpacity =
+													frame >= b2Start
+														? interpolate(
+																frame,
+																[rowDelay, rowDelay + 12],
+																[0, 1],
+																{
+																	easing: EASINGS.snappyDecel,
+																	extrapolateLeft: "clamp",
+																	extrapolateRight: "clamp",
+																},
+															)
+														: 1;
+												const rowX =
+													frame >= b2Start
+														? interpolate(
+																frame,
+																[rowDelay, rowDelay + 12],
+																[16, 0],
+																{
+																	easing: EASINGS.snappyDecel,
+																	extrapolateLeft: "clamp",
+																	extrapolateRight: "clamp",
+																},
+															)
+														: 0;
+
+												return (
 													<div
 														key={row.key}
 														style={{
-															padding: "14px 18px",
-															borderRadius: 12,
-															backgroundColor: LIGHT_COLORS.ground,
-															border: `1px solid ${LIGHT_COLORS.border}`,
+															opacity: rowOpacity,
+															transform: `translate3d(${rowX.toFixed(2)}px, 0, 0)`,
+															padding: "14px 4px",
+															borderTop:
+																rowIdx === 0
+																	? "none"
+																	: `1px solid ${LIGHT_COLORS.border}`,
 															display: "flex",
 															alignItems: "center",
 															justifyContent: "space-between",
@@ -903,7 +961,7 @@ export const Scene02Architecture: React.FC = () => {
 														<span
 															style={{
 																fontFamily: FONTS.mono,
-																fontSize: 16,
+																fontSize: 15,
 																fontWeight: 700,
 																color: LIGHT_COLORS.textMuted,
 																letterSpacing: "0.06em",
@@ -922,9 +980,9 @@ export const Scene02Architecture: React.FC = () => {
 															{row.value}
 														</span>
 													</div>
-												))}
-											</div>
-										</SpecularCard>
+												);
+											})}
+										</div>
 									</div>
 
 									{/* Beat 3: ATTESTED & SEALED Emerald Banner */}
@@ -932,9 +990,9 @@ export const Scene02Architecture: React.FC = () => {
 										style={{
 											opacity: sealOpacity,
 											transform: `translate3d(0, ${sealY.toFixed(2)}px, 0)`,
-											padding: "20px 26px",
-											borderRadius: 16,
-											backgroundColor: `${LIGHT_COLORS.clean}14`,
+											padding: "18px 26px",
+											borderRadius: 14,
+											backgroundColor: `${LIGHT_COLORS.clean}16`,
 											border: `2px solid ${LIGHT_COLORS.clean}`,
 											boxShadow: `0 16px 36px -14px ${LIGHT_COLORS.cleanGlow}`,
 											display: "flex",
@@ -949,12 +1007,12 @@ export const Scene02Architecture: React.FC = () => {
 												gap: 14,
 											}}
 										>
-											<AegisIcons.Lock size={26} color={LIGHT_COLORS.clean} />
+											<AegisMark size={30} color={LIGHT_COLORS.clean} />
 											<div>
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 21,
+														fontSize: 20,
 														fontWeight: 800,
 														color: LIGHT_COLORS.clean,
 														letterSpacing: "0.06em",
@@ -965,7 +1023,7 @@ export const Scene02Architecture: React.FC = () => {
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 16,
+														fontSize: 15,
 														color: LIGHT_COLORS.text,
 														marginTop: 2,
 													}}
@@ -998,17 +1056,12 @@ export const Scene02Architecture: React.FC = () => {
 						</AbsoluteFill>
 					</CutTheCurve>
 
-					<HudOverlay
+					<ChapterChrome
 						sceneIndex={SCENES.architecture.index}
 						sceneTitle={SCENES.architecture.title}
 						globalStartFrame={SCENES.architecture.start}
 						polarity="light"
 						accentColor={isSealed ? LIGHT_COLORS.clean : LIGHT_COLORS.accent}
-						statusTag={
-							isSealed
-								? "ATTESTED // ED25519_LEDGER"
-								: `GATE_${activeGate.index} // GLASS_BOX`
-						}
 					/>
 				</StageFrame>
 			</PolarityWipe>

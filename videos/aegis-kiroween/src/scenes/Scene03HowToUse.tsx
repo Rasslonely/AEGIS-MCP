@@ -7,13 +7,15 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from "remotion";
+import { AegisMark } from "../AegisLogo";
 import {
 	AegisIcons,
 	AnimatedCursor,
+	BreathingFloat,
 	CameraRig,
+	ChapterChrome,
 	CutTheCurve,
-	focusAttenuation,
-	HudOverlay,
+	GlitchBurst,
 	SpecularCard,
 	StageFrame,
 	StaggerText,
@@ -36,29 +38,29 @@ const CLI_STEPS: readonly CliStep[] = [
 		num: "01",
 		label: "Init Keys",
 		cmd: "aegis-mcp-proxy init",
-		outputLine: "[OK] Ed25519 trust store created",
+		outputLine: "[OK] Ed25519 trust store created at ~/.aegis-mcp/keys",
 		startOffset: 16,
-		endTypeOffset: 88,
-		outputOffset: 98,
+		endTypeOffset: 84,
+		outputOffset: 94,
 	},
 	{
 		num: "02",
 		label: "Review Policy",
 		cmd: "aegis-mcp-proxy review",
 		outputLine:
-			"[OK] Signed policy: ~/.aegis-mcp/profiles/kiroween-signed.json",
-		startOffset: 146,
-		endTypeOffset: 222,
-		outputOffset: 232,
+			"[OK] Signed profile verified: ~/.aegis-mcp/profiles/kiroween-signed.json",
+		startOffset: 138,
+		endTypeOffset: 210,
+		outputOffset: 220,
 	},
 	{
 		num: "03",
 		label: "Launch Proxy",
 		cmd: "aegis-mcp-proxy proxy --profile ~/.aegis-mcp/profiles/kiroween-signed.json",
-		outputLine: "[READY] Loopback $0 runtime",
-		startOffset: 282,
-		endTypeOffset: 406,
-		outputOffset: 416,
+		outputLine: "[READY] Loopback 127.0.0.1:4318 · $0 cloud cost",
+		startOffset: 266,
+		endTypeOffset: 386,
+		outputOffset: 396,
 	},
 ] as const;
 
@@ -81,6 +83,13 @@ function sliceCommand(
 	return text.slice(0, count);
 }
 
+// Exact screen coordinates in 1920x1080 so button target & cursor click align 100%
+const TRIGGER_CARD_LEFT = 120;
+const TRIGGER_CARD_TOP = 356;
+const TRIGGER_CARD_WIDTH = 420;
+const BTN_TARGET_X = TRIGGER_CARD_LEFT + TRIGGER_CARD_WIDTH / 2;
+const BTN_TARGET_Y = TRIGGER_CARD_TOP + 138;
+
 export const Scene03HowToUse: React.FC = () => {
 	const frame = useCurrentFrame();
 	const { fps } = useVideoConfig();
@@ -89,72 +98,68 @@ export const Scene03HowToUse: React.FC = () => {
 	const b1Start = b1.localStartFrame;
 	const b2Start = b2.localStartFrame;
 
-	// Beat 1: Compact Terminal Card entrance
+	// Beat 1: Terminal entrance + clean whip-slide OUT at b2Start (NO messy blurred text underneath Beat 2!)
 	const termSpring = spring({
-		frame: Math.max(0, frame - (b1Start + 10)),
+		frame: Math.max(0, frame - (b1Start + 8)),
 		fps,
 		config: SPRINGS.heavy,
 	});
-	const termOpacity = interpolate(frame, [b1Start + 8, b1Start + 24], [0, 1], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-	const termY = interpolate(termSpring, [0, 1], [48, 0], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-
-	// Beat 2: Terminal softly attenuates while .kiro/hooks/aegis.json slides forward
-	const focusShift = interpolate(frame, [b2Start, b2Start + 42], [0, 1], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-	const bgAtten = focusAttenuation(false, focusShift);
-
-	const hookSpring = spring({
-		frame: Math.max(0, frame - (b2Start + 4)),
-		fps,
-		config: SPRINGS.crisp,
-	});
-	const hookOpacity = interpolate(frame, [b2Start + 2, b2Start + 28], [0, 1], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-	const hookSlideX = interpolate(hookSpring, [0, 1], [96, 0], {
+	const termEnterOpacity = interpolate(
+		frame,
+		[b1Start + 6, b1Start + 22],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const termEnterY = interpolate(termSpring, [0, 1], [44, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	const triggerDockSpring = spring({
-		frame: Math.max(0, frame - (b2Start + 14)),
-		fps,
-		config: SPRINGS.crisp,
+	const whipOutT = interpolate(frame, [b2Start, b2Start + 20], [0, 1], {
+		easing: EASINGS.whipPan,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
 	});
-	const triggerDockX = interpolate(triggerDockSpring, [0, 1], [-56, 0], {
+	const termSlideOutX = interpolate(whipOutT, [0, 1], [0, -1960], {
+		easing: EASINGS.whipPan,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
+	});
+	const termOutOpacity = interpolate(whipOutT, [0, 0.75], [1, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// Live 4-second interception simulation timeline anchored to b2Start
+	// Beat 2: Clean PreToolUse stage slides in from right
+	const hookSlideInT = interpolate(frame, [b2Start + 4, b2Start + 24], [0, 1], {
+		easing: EASINGS.snappyDecel,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
+	});
+	const hookStageX = interpolate(hookSlideInT, [0, 1], [1920, 0], {
+		easing: EASINGS.snappyDecel,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
+	});
+
 	const clickFrame = b2Start + 96;
 	const pulseStart = b2Start + 104;
-	const pulseEnd = b2Start + 152;
-	const flashStart = b2Start + 146;
+	const pulseEnd = b2Start + 154;
+	const flashStart = b2Start + 148;
 	const impactFrame = b2Start + 180;
 
-	// Button tactile press on cursor click
 	const btnClickSquash =
 		frame >= clickFrame && frame <= clickFrame + 16
 			? interpolate(
 					frame,
 					[clickFrame, clickFrame + 5, clickFrame + 16],
-					[1, 0.94, 1],
+					[1, 0.92, 1],
 					{
 						easing: EASINGS.snappyDecel,
 						extrapolateLeft: "clamp",
@@ -163,20 +168,19 @@ export const Scene03HowToUse: React.FC = () => {
 				)
 			: 1;
 
-	// Red signal pulse shooting across SVG connector (x: 392 -> 576)
+	// Signal packet shoots x=540 -> x=730 into Protocol Lattice shield
 	const pulseActive = frame >= pulseStart && frame <= impactFrame;
 	const pulseT = interpolate(frame, [pulseStart, pulseEnd], [0, 1], {
 		easing: EASINGS.whipPan,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const pulseX = interpolate(pulseT, [0, 1], [392, 574], {
+	const pulseX = interpolate(pulseT, [0, 1], [540, 728], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// "trigger": "PreToolUse" flashes amber when signal hits hook
 	const amberFlash =
 		frame >= flashStart
 			? interpolate(
@@ -196,10 +200,10 @@ export const Scene03HowToUse: React.FC = () => {
 		[COLORS.clean, COLORS.tainted],
 	);
 
-	// Deterministic 8-frame micro camera shake (+/-4px) at shield impact (b2Start + 180)
+	// 8-frame micro shake on shield impact
 	const shakeEnvelope =
 		frame >= impactFrame && frame <= impactFrame + 8
-			? interpolate(frame, [impactFrame, impactFrame + 8], [4, 0], {
+			? interpolate(frame, [impactFrame, impactFrame + 8], [5, 0], {
 					easing: EASINGS.snappyDecel,
 					extrapolateLeft: "clamp",
 					extrapolateRight: "clamp",
@@ -214,7 +218,6 @@ export const Scene03HowToUse: React.FC = () => {
 			? shakeEnvelope * 0.75 * Math.sin((frame - impactFrame) * Math.PI * 1.1)
 			: 0;
 
-	// Shield impact shockwave ring
 	const shieldWaveProgress =
 		frame >= impactFrame && frame <= impactFrame + 44
 			? interpolate(frame, [impactFrame, impactFrame + 44], [0, 1], {
@@ -237,7 +240,6 @@ export const Scene03HowToUse: React.FC = () => {
 				)
 			: 0;
 
-	// Crimson EXIT 2 · BLOCKED badge springs into focus cleanly
 	const blockedSpring = spring({
 		frame: Math.max(0, frame - (impactFrame + 8)),
 		fps,
@@ -269,29 +271,27 @@ export const Scene03HowToUse: React.FC = () => {
 		>
 			<CutTheCurve enterTravel={230} exitTravel={230}>
 				<CameraRig x={shakeX} y={shakeY}>
-					<AbsoluteFill
+					{/* Top Editorial Title */}
+					<div
 						style={{
-							padding: "78px 136px 84px",
+							position: "absolute",
+							top: 72,
+							left: 120,
+							right: 120,
 							display: "flex",
-							flexDirection: "column",
 							justifyContent: "space-between",
+							alignItems: "flex-end",
+							paddingBottom: 16,
+							borderBottom: `1px solid ${COLORS.border}`,
+							zIndex: 20,
 						}}
 					>
-						{/* Top Header */}
-						<div
-							style={{
-								display: "flex",
-								flexDirection: "column",
-								gap: 8,
-								opacity: bgAtten.opacity,
-								filter: bgAtten.filter,
-							}}
-						>
+						<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
 							<div
 								style={{
 									display: "flex",
 									alignItems: "center",
-									gap: 12,
+									gap: 10,
 									opacity: interpolate(frame, [6, 20], [0, 1], {
 										easing: EASINGS.snappyDecel,
 										extrapolateLeft: "clamp",
@@ -299,17 +299,19 @@ export const Scene03HowToUse: React.FC = () => {
 									}),
 								}}
 							>
-								<AegisIcons.Terminal size={22} color={COLORS.accent} />
+								<AegisMark size={22} color={COLORS.accent} />
 								<span
 									style={{
 										fontFamily: FONTS.mono,
-										fontSize: 20,
+										fontSize: 17,
 										letterSpacing: "0.1em",
 										color: COLORS.accent,
 										fontWeight: 600,
 									}}
 								>
-									{"WORKSTATION WORKFLOW // 3 COMMANDS + KIRO HOOK"}
+									{frame >= b2Start
+										? "KIRO IDE INTEGRATION // PRE-DISPATCH HOOK"
+										: "LOCAL WORKSTATION SETUP // 3 COMMANDS"}
 								</span>
 							</div>
 
@@ -321,33 +323,42 @@ export const Scene03HowToUse: React.FC = () => {
 									fontFamily: FONTS.display,
 									fontSize: 44,
 									fontWeight: 700,
-									letterSpacing: "-0.02em",
+									letterSpacing: "-0.025em",
 									color: COLORS.text,
 								}}
 							/>
 						</div>
 
-						{/* Beat 1: Compact, Tight, Centered 25px 3-Command Terminal (Zero Bottom Void!) */}
 						<div
 							style={{
-								flex: 1,
+								fontFamily: FONTS.mono,
+								fontSize: 16,
+								fontWeight: 700,
+								color: frame >= impactFrame ? COLORS.deny : COLORS.clean,
+							}}
+						>
+							{frame >= impactFrame
+								? "HOOK VERDICT // EXIT 2 BLOCKED"
+								: "OFFLINE WORKSTATION // $0"}
+						</div>
+					</div>
+
+					{/* BEAT 1 STAGE: Full-Width CLI Setup (Slides cleanly OFF LEFT at b2Start) */}
+					{termOutOpacity > 0.01 ? (
+						<AbsoluteFill
+							style={{
+								padding: "210px 120px 80px",
 								display: "flex",
 								flexDirection: "column",
 								justifyContent: "center",
 								alignItems: "center",
-								gap: 20,
-								opacity: bgAtten.opacity,
-								filter: bgAtten.filter,
+								gap: 22,
+								opacity: termEnterOpacity * termOutOpacity,
+								transform: `translate3d(${termSlideOutX.toFixed(2)}px, ${termEnterY.toFixed(2)}px, 0)`,
 							}}
 						>
-							{/* Compact 3-Step Indicator Rail */}
-							<div
-								style={{
-									width: 1520,
-									display: "flex",
-									gap: 18,
-								}}
-							>
+							{/* 3-Step Indicator Rail */}
+							<div style={{ width: 1680, display: "flex", gap: 18 }}>
 								{CLI_STEPS.map((step, idx) => {
 									const startF = b1Start + step.startOffset;
 									const outF = b1Start + step.outputOffset;
@@ -376,12 +387,12 @@ export const Scene03HowToUse: React.FC = () => {
 											style={{
 												flex: 1,
 												opacity: pillOpacity,
-												padding: "14px 20px",
-												borderRadius: 14,
+												padding: "16px 22px",
+												borderRadius: 12,
 												backgroundColor: isReached
 													? COLORS.surfaceElevated
 													: COLORS.surface,
-												border: `1.5px solid ${isReached ? `${badgeColor}AA` : COLORS.border}`,
+												borderTop: `3px solid ${badgeColor}`,
 												display: "flex",
 												alignItems: "center",
 												justifyContent: "space-between",
@@ -391,22 +402,14 @@ export const Scene03HowToUse: React.FC = () => {
 												style={{
 													display: "flex",
 													alignItems: "center",
-													gap: 12,
+													gap: 14,
 												}}
 											>
 												<span
 													style={{
-														width: 36,
-														height: 36,
-														borderRadius: 9,
-														backgroundColor: `${badgeColor}22`,
-														border: `1px solid ${badgeColor}`,
-														display: "flex",
-														alignItems: "center",
-														justifyContent: "center",
 														fontFamily: FONTS.mono,
 														fontSize: 18,
-														fontWeight: 700,
+														fontWeight: 800,
 														color: isReached ? badgeColor : COLORS.textMuted,
 													}}
 												>
@@ -415,7 +418,7 @@ export const Scene03HowToUse: React.FC = () => {
 												<span
 													style={{
 														fontFamily: FONTS.display,
-														fontSize: 22,
+														fontSize: 23,
 														fontWeight: 700,
 														color: isReached ? COLORS.text : COLORS.textMuted,
 													}}
@@ -425,7 +428,7 @@ export const Scene03HowToUse: React.FC = () => {
 											</div>
 											{isCompleted ? (
 												<AegisIcons.CheckCircle
-													size={20}
+													size={22}
 													color={COLORS.clean}
 												/>
 											) : null}
@@ -434,231 +437,196 @@ export const Scene03HowToUse: React.FC = () => {
 								})}
 							</div>
 
-							{/* Tight Terminal Viewport sized strictly to 3 commands + outputs */}
-							<div
-								style={{
-									width: 1520,
-									opacity: termOpacity,
-									transform: `translate3d(0, ${termY.toFixed(2)}px, 0)`,
-								}}
-							>
-								<SpecularCard
-									accentColor={COLORS.accent}
-									borderColor={`${COLORS.accent}77`}
-									backgroundColor={COLORS.surface}
-									padding="26px 34px"
-									sweepDelay={b1Start + 18}
-									sweepDuration={60}
-								>
-									{/* Terminal Window Chrome */}
-									<div
-										style={{
-											display: "flex",
-											alignItems: "center",
-											justifyContent: "space-between",
-											paddingBottom: 16,
-											marginBottom: 20,
-											borderBottom: `1px solid ${COLORS.border}`,
-										}}
+							{/* Full-Stage Terminal */}
+							<BreathingFloat amplitude={3} speed={0.04} scalePulse={0.002}>
+								<div style={{ width: 1680 }}>
+									<SpecularCard
+										accentColor={COLORS.accent}
+										borderColor={`${COLORS.accent}77`}
+										backgroundColor={COLORS.surface}
+										padding="32px 40px"
+										sweepDelay={b1Start + 18}
+										sweepDuration={60}
 									>
 										<div
 											style={{
 												display: "flex",
 												alignItems: "center",
-												gap: 10,
+												justifyContent: "space-between",
+												paddingBottom: 16,
+												marginBottom: 24,
+												borderBottom: `1px solid ${COLORS.border}`,
 											}}
 										>
-											<span
+											<div
 												style={{
-													width: 12,
-													height: 12,
-													borderRadius: "50%",
-													backgroundColor: COLORS.deny,
-													opacity: 0.8,
-												}}
-											/>
-											<span
-												style={{
-													width: 12,
-													height: 12,
-													borderRadius: "50%",
-													backgroundColor: COLORS.tainted,
-													opacity: 0.8,
-												}}
-											/>
-											<span
-												style={{
-													width: 12,
-													height: 12,
-													borderRadius: "50%",
-													backgroundColor: COLORS.clean,
-													opacity: 0.8,
-												}}
-											/>
-											<span
-												style={{
-													marginLeft: 10,
-													fontFamily: FONTS.mono,
-													fontSize: 18,
-													color: COLORS.textMuted,
+													display: "flex",
+													alignItems: "center",
+													gap: 10,
 												}}
 											>
-												pwsh — ~/workspace/AEGIS-MCP
+												<span
+													style={{
+														width: 12,
+														height: 12,
+														borderRadius: "50%",
+														backgroundColor: COLORS.deny,
+													}}
+												/>
+												<span
+													style={{
+														width: 12,
+														height: 12,
+														borderRadius: "50%",
+														backgroundColor: COLORS.tainted,
+													}}
+												/>
+												<span
+													style={{
+														width: 12,
+														height: 12,
+														borderRadius: "50%",
+														backgroundColor: COLORS.clean,
+													}}
+												/>
+												<span
+													style={{
+														marginLeft: 12,
+														fontFamily: FONTS.mono,
+														fontSize: 18,
+														color: COLORS.textMuted,
+													}}
+												>
+													pwsh — ~/workspace/AEGIS-MCP
+												</span>
+											</div>
+
+											<span
+												style={{
+													fontFamily: FONTS.mono,
+													fontSize: 17,
+													color: COLORS.clean,
+													fontWeight: 700,
+												}}
+											>
+												{"LOCAL ED25519 WORKFLOW"}
 											</span>
 										</div>
 
-										<span
+										<div
 											style={{
+												display: "flex",
+												flexDirection: "column",
+												gap: 26,
 												fontFamily: FONTS.mono,
-												fontSize: 18,
-												color: COLORS.clean,
-												fontWeight: 700,
+												fontSize: 26,
+												lineHeight: 1.48,
 											}}
 										>
-											{"OFFLINE WORKSTATION // $0"}
-										</span>
-									</div>
+											{CLI_STEPS.map((step, idx) => {
+												const startF = b1Start + step.startOffset;
+												const endTypeF = b1Start + step.endTypeOffset;
+												const outF = b1Start + step.outputOffset;
+												const typed = sliceCommand(
+													frame,
+													step.cmd,
+													startF,
+													endTypeF,
+												);
+												const isActiveRow = frame >= startF;
+												const isTyping =
+													frame >= startF && frame <= endTypeF + 12;
+												const outOpacity = interpolate(
+													frame,
+													[outF, outF + 14],
+													[0, 1],
+													{
+														easing: EASINGS.snappyDecel,
+														extrapolateLeft: "clamp",
+														extrapolateRight: "clamp",
+													},
+												);
 
-									{/* 25px Large-Font Sequential Commands */}
-									<div
-										style={{
-											display: "flex",
-											flexDirection: "column",
-											gap: 20,
-											fontFamily: FONTS.mono,
-											fontSize: 25,
-											lineHeight: 1.45,
-										}}
-									>
-										{CLI_STEPS.map((step, idx) => {
-											const startF = b1Start + step.startOffset;
-											const endTypeF = b1Start + step.endTypeOffset;
-											const outF = b1Start + step.outputOffset;
-											const typed = sliceCommand(
-												frame,
-												step.cmd,
-												startF,
-												endTypeF,
-											);
-											const isActiveRow = frame >= startF;
-											const isTyping =
-												frame >= startF && frame <= endTypeF + 14;
-											const outOpacity = interpolate(
-												frame,
-												[outF, outF + 14],
-												[0, 1],
-												{
-													easing: EASINGS.snappyDecel,
-													extrapolateLeft: "clamp",
-													extrapolateRight: "clamp",
-												},
-											);
-											const outY = interpolate(
-												spring({
-													frame: Math.max(0, frame - outF),
-													fps,
-													config: SPRINGS.crisp,
-												}),
-												[0, 1],
-												[12, 0],
-												{
-													easing: EASINGS.snappyDecel,
-													extrapolateLeft: "clamp",
-													extrapolateRight: "clamp",
-												},
-											);
-
-											return (
-												<div
-													key={step.num}
-													style={{
-														display: "flex",
-														flexDirection: "column",
-														gap: 6,
-														opacity: isActiveRow ? 1 : 0.2,
-													}}
-												>
+												return (
 													<div
+														key={step.num}
 														style={{
 															display: "flex",
-															alignItems: "center",
-															gap: 12,
+															flexDirection: "column",
+															gap: 6,
+															opacity: isActiveRow ? 1 : 0.18,
 														}}
 													>
-														<span
+														<div
 															style={{
-																color: COLORS.accent,
-																fontWeight: 700,
+																display: "flex",
+																alignItems: "center",
+																gap: 14,
 															}}
 														>
-															$
-														</span>
-														<span
-															style={{
-																color: COLORS.text,
-																fontWeight: 600,
-															}}
-														>
-															{typed || " "}
-														</span>
-														{isTyping && cursorVisible ? (
 															<span
 																style={{
-																	display: "inline-block",
-																	width: 13,
-																	height: 26,
-																	backgroundColor: COLORS.accent,
+																	color: COLORS.accent,
+																	fontWeight: 700,
 																}}
-															/>
-														) : null}
-													</div>
+															>
+																$
+															</span>
+															<span
+																style={{ color: COLORS.text, fontWeight: 600 }}
+															>
+																{typed || " "}
+															</span>
+															{isTyping && cursorVisible ? (
+																<span
+																	style={{
+																		display: "inline-block",
+																		width: 13,
+																		height: 26,
+																		backgroundColor: COLORS.accent,
+																	}}
+																/>
+															) : null}
+														</div>
 
-													<div
-														style={{
-															paddingLeft: 28,
-															opacity: frame >= outF ? outOpacity : 0,
-															transform: `translateY(${outY.toFixed(2)}px)`,
-															color:
-																idx === 2 ? COLORS.clean : COLORS.textMuted,
-															fontSize: 22,
-															fontWeight: idx === 2 ? 700 : 500,
-														}}
-													>
-														{step.outputLine}
+														<div
+															style={{
+																paddingLeft: 30,
+																opacity: frame >= outF ? outOpacity : 0,
+																color:
+																	idx === 2 ? COLORS.clean : COLORS.textMuted,
+																fontSize: 22,
+																fontWeight: idx === 2 ? 700 : 500,
+															}}
+														>
+															{step.outputLine}
+														</div>
 													</div>
-												</div>
-											);
-										})}
-									</div>
-								</SpecularCard>
-							</div>
-						</div>
+												);
+											})}
+										</div>
+									</SpecularCard>
+								</div>
+							</BreathingFloat>
+						</AbsoluteFill>
+					) : null}
 
-						{/* Beat 2 Foreground Overlay: Live 4-Second PreToolUse Interception Simulation */}
-						{frame >= b2Start ? (
-							<AbsoluteFill
-								style={{
-									padding: "160px 140px 90px",
-									pointerEvents: "none",
-									zIndex: 25,
-								}}
-							>
-								<div
-									style={{
-										position: "relative",
-										width: 1640,
-										height: 760,
-									}}
-								>
-									{/* Left Trigger Dock: [ Trigger: bash_exec ] */}
+					{/* BEAT 2 STAGE: Clean PreToolUse Hook Interception (Zero Muddy Blurred Background!) */}
+					{frame >= b2Start ? (
+						<AbsoluteFill
+							style={{
+								transform: `translate3d(${hookStageX.toFixed(2)}px, 0, 0)`,
+							}}
+						>
+							<GlitchBurst triggerFrame={impactFrame} duration={12} intensity={6}>
+								<AbsoluteFill>
+									{/* Left Trigger Card anchored to exact screen coordinates */}
 									<div
 										style={{
 											position: "absolute",
-											left: 0,
-											top: 170,
-											width: 390,
-											opacity: hookOpacity,
-											transform: `translate3d(${triggerDockX.toFixed(2)}px, 0, 0)`,
+											left: TRIGGER_CARD_LEFT,
+											top: TRIGGER_CARD_TOP,
+											width: TRIGGER_CARD_WIDTH,
 										}}
 									>
 										<SpecularCard
@@ -672,7 +640,7 @@ export const Scene03HowToUse: React.FC = () => {
 											}
 											backgroundColor={COLORS.surfaceElevated}
 											padding={24}
-											sweepDelay={b2Start + 12}
+											sweepDelay={b2Start + 14}
 											sweepDuration={44}
 										>
 											<div
@@ -690,7 +658,7 @@ export const Scene03HowToUse: React.FC = () => {
 											<div
 												style={{
 													fontFamily: FONTS.display,
-													fontSize: 24,
+													fontSize: 26,
 													fontWeight: 700,
 													color: COLORS.text,
 													marginBottom: 18,
@@ -699,11 +667,13 @@ export const Scene03HowToUse: React.FC = () => {
 												Unmapped Tool Attempt
 											</div>
 
-											{/* Interactive Button Target: center in 1920x1080 = (335, 537) */}
 											<div
 												style={{
 													transform: `scale(${btnClickSquash.toFixed(3)})`,
-													padding: "16px 18px",
+													height: 58,
+													display: "flex",
+													alignItems: "center",
+													justifyContent: "center",
 													borderRadius: 12,
 													backgroundColor:
 														frame >= clickFrame
@@ -718,7 +688,6 @@ export const Scene03HowToUse: React.FC = () => {
 													fontSize: 20,
 													fontWeight: 700,
 													color: COLORS.text,
-													textAlign: "center",
 												}}
 											>
 												{"[ Trigger: bash_exec ]"}
@@ -726,7 +695,7 @@ export const Scene03HowToUse: React.FC = () => {
 
 											<div
 												style={{
-													marginTop: 14,
+													marginTop: 16,
 													fontFamily: FONTS.mono,
 													fontSize: 16,
 													color:
@@ -745,59 +714,57 @@ export const Scene03HowToUse: React.FC = () => {
 										</SpecularCard>
 									</div>
 
-									{/* SVG Connector + Red Signal Pulse + Shield Impact Node */}
+									{/* Conduit SVG + Shield Impact Shockwave (aligned at y=494) */}
 									<svg
-										width="1640"
-										height="760"
-										viewBox="0 0 1640 760"
+										width="1920"
+										height="1080"
+										viewBox="0 0 1920 1080"
 										style={{
 											position: "absolute",
 											inset: 0,
 											pointerEvents: "none",
-											overflow: "visible",
 										}}
 									>
 										<title>PreToolUse Interception Conduit</title>
 										<line
-											x1="392"
-											y1="376"
-											x2="588"
-											y2="376"
+											x1="540"
+											y1="494"
+											x2="754"
+											y2="494"
 											stroke={
 												frame >= impactFrame ? COLORS.deny : COLORS.border
 											}
-											strokeWidth="3.5"
+											strokeWidth="4"
 											strokeDasharray="8 6"
 										/>
 
 										{pulseActive ? (
 											<g>
 												<line
-													x1="392"
-													y1="376"
+													x1="540"
+													y1="494"
 													x2={pulseX}
-													y2="376"
+													y2="494"
 													stroke={COLORS.deny}
 													strokeWidth="5"
 													strokeLinecap="round"
 												/>
 												<circle
 													cx={pulseX}
-													cy="376"
-													r="12"
+													cy="494"
+													r="14"
 													fill={COLORS.deny}
 													opacity={0.35}
 												/>
-												<circle cx={pulseX} cy="376" r="6" fill="#FCA5A5" />
+												<circle cx={pulseX} cy="494" r="7" fill="#FCA5A5" />
 											</g>
 										) : null}
 
-										{/* Shield Impact Shockwave Ring */}
 										{shieldWaveOpacity > 0.01 ? (
 											<circle
-												cx="584"
-												cy="376"
-												r={16 + shieldWaveProgress * 64}
+												cx="732"
+												cy="494"
+												r={22 + shieldWaveProgress * 76}
 												fill="none"
 												stroke={COLORS.deny}
 												strokeWidth="3.5"
@@ -806,14 +773,14 @@ export const Scene03HowToUse: React.FC = () => {
 										) : null}
 									</svg>
 
-									{/* Entry Shield Emblem at Gate Boundary */}
+									{/* Custom AEGIS Protocol Lattice Shield Node */}
 									<div
 										style={{
 											position: "absolute",
-											left: 558,
-											top: 350,
-											width: 52,
-											height: 52,
+											left: 700,
+											top: 462,
+											width: 64,
+											height: 64,
 											borderRadius: "50%",
 											backgroundColor:
 												frame >= impactFrame
@@ -822,29 +789,27 @@ export const Scene03HowToUse: React.FC = () => {
 											border: `2px solid ${frame >= impactFrame ? COLORS.deny : COLORS.clean}`,
 											boxShadow:
 												frame >= impactFrame
-													? `0 0 28px ${COLORS.denyGlow}`
-													: `0 0 18px ${COLORS.cleanGlow}`,
+													? `0 0 32px ${COLORS.denyGlow}`
+													: `0 0 20px ${COLORS.cleanGlow}`,
 											display: "flex",
 											alignItems: "center",
 											justifyContent: "center",
 											zIndex: 30,
 										}}
 									>
-										<AegisIcons.Shield
-											size={26}
+										<AegisMark
+											size={36}
 											color={frame >= impactFrame ? COLORS.deny : COLORS.clean}
 										/>
 									</div>
 
-									{/* Right Foreground Card: .kiro/hooks/aegis.json */}
+									{/* Right Foreground Card: .kiro/hooks/aegis.json (NO ugly mid-flag line wrap!) */}
 									<div
 										style={{
 											position: "absolute",
-											left: 600,
-											top: 48,
-											right: 0,
-											opacity: hookOpacity,
-											transform: `translate3d(${hookSlideX.toFixed(2)}px, 0, 0)`,
+											left: 748,
+											top: 234,
+											right: 120,
 										}}
 									>
 										<SpecularCard
@@ -857,9 +822,9 @@ export const Scene03HowToUse: React.FC = () => {
 													: `${COLORS.clean}AA`
 											}
 											backgroundColor={COLORS.surfaceElevated}
-											borderRadius={22}
-											padding="28px 34px"
-											sweepDelay={b2Start + 8}
+											borderRadius={20}
+											padding="30px 36px"
+											sweepDelay={b2Start + 10}
 											sweepDuration={48}
 										>
 											<div
@@ -867,8 +832,8 @@ export const Scene03HowToUse: React.FC = () => {
 													display: "flex",
 													alignItems: "center",
 													justifyContent: "space-between",
-													paddingBottom: 16,
-													marginBottom: 18,
+													paddingBottom: 18,
+													marginBottom: 20,
 													borderBottom: `1px solid ${COLORS.border}`,
 												}}
 											>
@@ -895,7 +860,7 @@ export const Scene03HowToUse: React.FC = () => {
 														<div
 															style={{
 																fontFamily: FONTS.display,
-																fontSize: 30,
+																fontSize: 32,
 																fontWeight: 700,
 																color: COLORS.text,
 															}}
@@ -921,16 +886,16 @@ export const Scene03HowToUse: React.FC = () => {
 												</div>
 											</div>
 
-											{/* Exact Hook Spec (ZERO <reviewed-file> placeholder!) */}
+											{/* Clean Formatted Hook Spec (zero mid-path wrap!) */}
 											<div
 												style={{
-													padding: "20px 24px",
+													padding: "22px 26px",
 													borderRadius: 14,
 													backgroundColor: COLORS.ground,
 													border: `1px solid ${COLORS.border}`,
 													fontFamily: FONTS.mono,
-													fontSize: 21,
-													lineHeight: 1.58,
+													fontSize: 20,
+													lineHeight: 1.62,
 													color: COLORS.text,
 												}}
 											>
@@ -978,13 +943,12 @@ export const Scene03HowToUse: React.FC = () => {
 													<span style={{ color: COLORS.accent }}>
 														"command"
 													</span>
-													:{" "}
-													<span>
-														{
-															'"aegis-mcp-proxy hook-gate --profile ~/.aegis-mcp/profiles/kiroween-signed.json"'
-														}
-													</span>
-													,
+													: <span>{'"aegis-mcp-proxy hook-gate'}</span>
+												</div>
+												<div
+													style={{ paddingLeft: 64, color: COLORS.textMuted }}
+												>
+													{"--profile ~/.aegis-mcp/profiles/kiroween.json\","}
 												</div>
 												<div style={{ paddingLeft: 24 }}>
 													<span style={{ color: COLORS.accent }}>
@@ -995,14 +959,14 @@ export const Scene03HowToUse: React.FC = () => {
 												<div>{"}"}</div>
 											</div>
 
-											{/* Verdict Bar: Crimson EXIT 2 · BLOCKED Badge Springs Into Focus */}
+											{/* Verdict Bar */}
 											<div
 												style={{
 													display: "flex",
 													alignItems: "center",
 													justifyContent: "space-between",
 													gap: 18,
-													marginTop: 20,
+													marginTop: 22,
 												}}
 											>
 												<div
@@ -1077,39 +1041,33 @@ export const Scene03HowToUse: React.FC = () => {
 											</div>
 										</SpecularCard>
 									</div>
-								</div>
-							</AbsoluteFill>
-						) : null}
-					</AbsoluteFill>
+								</AbsoluteFill>
+							</GlitchBurst>
+						</AbsoluteFill>
+					) : null}
 				</CameraRig>
 
-				{/* Interactive Cursor Gliding to [ Trigger: bash_exec ] */}
+				{/* Cursor enters right before click, clicks EXACTLY on [ Trigger: bash_exec ], and disappears cleanly! */}
 				{frame >= b2Start ? (
 					<AnimatedCursor
-						enterFrame={b2Start + 34}
-						exitFrame={b2Start + 280}
+						enterFrame={b2Start + 32}
+						exitFrame={clickFrame + 22}
 						accentColor={COLORS.deny}
 						waypoints={[
-							{ frame: b2Start + 34, x: 470, y: 760 },
-							{ frame: clickFrame, x: 335, y: 537, click: true },
-							{ frame: b2Start + 160, x: 380, y: 580 },
+							{ frame: b2Start + 32, x: BTN_TARGET_X + 140, y: BTN_TARGET_Y + 190 },
+							{ frame: clickFrame - 10, x: BTN_TARGET_X, y: BTN_TARGET_Y },
+							{ frame: clickFrame, x: BTN_TARGET_X, y: BTN_TARGET_Y, click: true },
+							{ frame: clickFrame + 20, x: BTN_TARGET_X + 32, y: BTN_TARGET_Y + 24 },
 						]}
 					/>
 				) : null}
 			</CutTheCurve>
 
-			<HudOverlay
+			<ChapterChrome
 				sceneIndex={SCENES.howToUse.index}
 				sceneTitle={SCENES.howToUse.title}
 				globalStartFrame={SCENES.howToUse.start}
 				accentColor={frame >= impactFrame ? COLORS.deny : COLORS.accent}
-				statusTag={
-					frame >= impactFrame
-						? "BLOCKED // EXIT_2_PRETOOLUSE"
-						: frame >= b2Start
-							? "KIRO_HOOK // PRE_TOOL_USE"
-							: "SETUP // INIT_REVIEW_PROXY"
-				}
 			/>
 		</StageFrame>
 	);

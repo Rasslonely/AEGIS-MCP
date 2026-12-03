@@ -2,20 +2,29 @@
 	{
 		"id": "s01_b01",
 		"scene": "hook",
-		"ttsText": "Every M C P tool call looks innocent on the surface. Just one line of J S O N asking to read workspace docs.",
+		"exaggeration": 0.64,
+		"cfgWeight": 0.36,
+		"temperature": 0.78,
+		"ttsText": "Every MCP tool call looks innocent on the surface. Just one clean line of JSON, asking to read workspace docs.",
 		"caption": "Every MCP tool call looks innocent on the surface — just one line of JSON asking to read workspace docs.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s01_b02",
 		"scene": "hook",
-		"ttsText": "Zoom in closely, and one Latin letter is actually Cyrillic Unicode zero four three zero, hiding zero-width characters and a silent rug-pull targeting your S S H keys.",
+		"exaggeration": 0.72,
+		"cfgWeight": 0.34,
+		"temperature": 0.80,
+		"ttsText": "Zoom in closely, and one Latin letter is actually Cyrillic Unicode zero-four-three-zero, hiding zero-width characters and a silent rug-pull targeting your SSH keys.",
 		"caption": "Zoom in: one Latin letter is Cyrillic U+0430, hiding zero-width chars and a silent rug-pull targeting ~/.ssh/id_ed25519.",
 		"padAfterFrames": 16
 	},
 	{
 		"id": "s01_b03",
 		"scene": "hook",
+		"exaggeration": 0.68,
+		"cfgWeight": 0.35,
+		"temperature": 0.78,
 		"ttsText": "Private data, untrusted content, and an external sink. Tool annotations are only hints, so the host itself must enforce cryptographic trust.",
 		"caption": "Private data, untrusted content, and an external sink. Annotations are only hints — the host must enforce cryptographic trust.",
 		"padAfterFrames": 18
@@ -23,41 +32,59 @@
 	{
 		"id": "s02_b01",
 		"scene": "architecture",
-		"ttsText": "Aegis M C P sits directly inside your workstation as a single multiplexing proxy with zero cloud cost.",
+		"exaggeration": 0.60,
+		"cfgWeight": 0.38,
+		"temperature": 0.76,
+		"ttsText": "Aegis MCP runs right inside your local workstation as a single multiplexing proxy, with zero dollars in cloud cost.",
 		"caption": "AEGIS-MCP runs inside your local workstation as a single multiplexing proxy with $0 cloud cost.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s02_b02",
 		"scene": "architecture",
-		"ttsText": "Every request pierces five stacked glass-box gates: pinned process bootstrap without a shell, dual-era twenty twenty-six and twenty twenty-five protocol adapters, and R F C eighty-seven eighty-five canonical schema inspection.",
+		"exaggeration": 0.62,
+		"cfgWeight": 0.38,
+		"temperature": 0.76,
+		"ttsText": "Every request pierces five stacked glass-box gates: pinned process bootstrap without a shell, dual-era twenty twenty-six and twenty twenty-five adapters, and RFC eighty-seven eighty-five schema inspection.",
 		"caption": "Every call pierces 5 Glass-Box gates: pinned bootstrap (shell: false), dual-era 2026/2025 adapters, and RFC 8785 schema checks.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s02_b03",
 		"scene": "architecture",
-		"ttsText": "Next, a monotonic taint lattice governs execution, while an Ed twenty-five five nineteen dual-tier ledger records tamper-evident forensic proof.",
+		"exaggeration": 0.64,
+		"cfgWeight": 0.36,
+		"temperature": 0.78,
+		"ttsText": "Next, a monotonic taint lattice governs execution, while an Ed-25-5-19 dual-tier ledger seals tamper-evident forensic proof.",
 		"caption": "A monotonic taint lattice governs execution, while an Ed25519 dual-tier ledger seals tamper-evident proof.",
 		"padAfterFrames": 18
 	},
 	{
 		"id": "s03_b01",
 		"scene": "howToUse",
-		"ttsText": "Setup takes three commands: initialize local keys, review the non-destructive catalog diff, and launch the loopback proxy at zero dollars.",
+		"exaggeration": 0.62,
+		"cfgWeight": 0.38,
+		"temperature": 0.78,
+		"ttsText": "Setup takes just three local commands: initialize keys, review the non-destructive catalog diff, and launch the loopback proxy at zero cost.",
 		"caption": "Three local commands: init keys, review non-destructive catalog diff, and launch the loopback proxy at $0.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s03_b02",
 		"scene": "howToUse",
-		"ttsText": "Inside Kiro, our PreToolUse hook intercepts unmapped calls before dispatch. If your signed policy forbids the call, the hook exits two and blocks it immediately.",
+		"exaggeration": 0.70,
+		"cfgWeight": 0.35,
+		"temperature": 0.80,
+		"ttsText": "Inside Kiro, our PreToolUse hook intercepts unmapped calls before dispatch. If your signed policy forbids it, the hook exits two and blocks execution cold.",
 		"caption": "Kiro's PreToolUse hook intercepts unmapped calls pre-dispatch, exiting 2 to block unauthorized execution.",
 		"padAfterFrames": 18
 	},
 	{
 		"id": "s04_b01",
 		"scene": "splitAttack",
+		"exaggeration": 0.72,
+		"cfgWeight": 0.35,
+		"temperature": 0.80,
 		"ttsText": "Watch a synthetic paired reproduction side by side. On the unguarded baseline, a poisoned fixture reads the canary key and exfiltrates it immediately.",
 		"caption": "SYNTHETIC_PAIRED_REPRODUCTION: On the unguarded baseline, the fixture reads fake_id_ed25519 and exfiltrates it.",
 		"padAfterFrames": 14
@@ -65,41 +92,59 @@
 	{
 		"id": "s04_b02",
 		"scene": "splitAttack",
-		"ttsText": "On the Aegis guarded runtime, reading untrusted content locks the execution context permanently into tainted external.",
+		"exaggeration": 0.68,
+		"cfgWeight": 0.36,
+		"temperature": 0.78,
+		"ttsText": "On the Aegis-guarded runtime, reading untrusted content locks the execution context permanently into tainted external.",
 		"caption": "On the AEGIS-MCP runtime, untrusted input locks the context permanently into TAINTED_EXTERNAL.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s04_b03",
 		"scene": "splitAttack",
-		"ttsText": "When the agent reaches for an outbound sink, Aegis blocks with error minus thirty-two thousand three, bound to the exact S H A two fifty-six argument digest.",
+		"exaggeration": 0.72,
+		"cfgWeight": 0.35,
+		"temperature": 0.80,
+		"ttsText": "When the agent reaches for an outbound sink, Aegis denies it with error minus thirty-two thousand three, bound to the exact SHA-256 argument digest.",
 		"caption": "Reaching an external sink triggers DENY (-32003), bound to the canonical SHA-256 argument digest.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s04_b04",
 		"scene": "splitAttack",
-		"ttsText": "A human clicks approve once to consume the single-use nonce. Any replay attempt is rejected on arrival.",
+		"exaggeration": 0.66,
+		"cfgWeight": 0.36,
+		"temperature": 0.78,
+		"ttsText": "One human click consumes the single-use nonce. Any replay attempt is rejected on arrival.",
 		"caption": "One human approval consumes the 1-shot nonce; any replay attempt is rejected immediately.",
 		"padAfterFrames": 18
 	},
 	{
 		"id": "s05_b01",
 		"scene": "crucibleProof",
-		"ttsText": "Drag and drop the exported Aegis receipt into the offline Browser Crucible with zero network access.",
+		"exaggeration": 0.60,
+		"cfgWeight": 0.38,
+		"temperature": 0.76,
+		"ttsText": "Drag and drop the exported Aegis receipt into the offline Browser Crucible, with zero network access.",
 		"caption": "Drag aegis-receipt.json into the zero-network Browser Crucible.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s05_b02",
 		"scene": "crucibleProof",
-		"ttsText": "It recomputes every S H A two fifty-six chain link and verifies the Ed twenty-five five nineteen signature locally using only the public key.",
+		"exaggeration": 0.64,
+		"cfgWeight": 0.37,
+		"temperature": 0.78,
+		"ttsText": "Crucible recomputes every SHA-256 chain link and verifies the Ed-25-5-19 signature locally using only the pinned public key.",
 		"caption": "Crucible recomputes every SHA-256 link and verifies the Ed25519 signature using only the pinned public key.",
 		"padAfterFrames": 14
 	},
 	{
 		"id": "s05_b03",
 		"scene": "crucibleProof",
+		"exaggeration": 0.68,
+		"cfgWeight": 0.36,
+		"temperature": 0.78,
 		"ttsText": "Backed by two thousand nine hundred forty-three passing unit tests across forty-eight verified slices and our authenticated loopback console.",
 		"caption": "Backed by 2,943 passing unit tests across 48/48 core slices and the authenticated loopback console.",
 		"padAfterFrames": 18
@@ -107,7 +152,10 @@
 	{
 		"id": "s06_b01",
 		"scene": "outro",
-		"ttsText": "Aegis M C P: zero-dollar local workstation production, dual-era protocol parity, and deterministic cryptographic proof for the M C P supply chain.",
+		"exaggeration": 0.66,
+		"cfgWeight": 0.35,
+		"temperature": 0.78,
+		"ttsText": "Aegis MCP: zero-dollar local production, dual-era protocol parity, and deterministic cryptographic proof for the MCP supply chain.",
 		"caption": "AEGIS-MCP: $0 local production, dual-era MCP parity, and deterministic cryptographic proof.",
 		"padAfterFrames": 130
 	}

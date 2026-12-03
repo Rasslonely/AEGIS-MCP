@@ -5,3 +5,8 @@ scripts/vo_raw/
 scripts/vo_bundle.tar.gz
 scripts/voice_prompt_clean.wav
 scripts/test_full_s01_b02.*
+scripts/vo_raw_v3/
+scripts/vo_bundle_v3.tar.gz
+scripts/__pycache__/
+public/sfx/openverse/*_beatgrid.png
+public/sfx/openverse/*_beats.json

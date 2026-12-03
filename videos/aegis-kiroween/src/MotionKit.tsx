@@ -12,13 +12,16 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from "remotion";
+import { AegisMark } from "./AegisLogo";
 import {
 	BEATS,
+	BGM_ASSET,
 	COLORS,
 	createBezierEasing,
 	dbToLinear,
 	EASINGS,
 	FONTS,
+	FPS,
 	paletteFor,
 	SPRINGS,
 	type ThemePolarity,
@@ -302,6 +305,8 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
+	const parallaxX = Math.sin(frame * 0.018) * 18;
+	const parallaxY = Math.cos(frame * 0.014) * 12;
 	const dollyScale = microDolly
 		? interpolate(frame, [0, Math.max(1, durationInFrames - 1)], [1.0, 1.028], {
 				easing: EASINGS.snappyDecel,
@@ -328,12 +333,14 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 			{/* Layer 1: Blueprint crosshair grid + deterministic radial ambient glow */}
 			<AbsoluteFill style={{ pointerEvents: "none" }}>
 				<svg
-					width="100%"
-					height="100%"
+					width="106%"
+					height="106%"
 					style={{
 						position: "absolute",
-						inset: 0,
+						left: "-3%",
+						top: "-3%",
 						opacity: resolvedGridOpacity,
+						transform: `translate3d(${parallaxX.toFixed(2)}px, ${parallaxY.toFixed(2)}px, 0)`,
 					}}
 				>
 					<title>Blueprint Grid</title>
@@ -354,6 +361,20 @@ export const StageFrame: React.FC<StageFrameProps> = ({
 					</defs>
 					<rect width="100%" height="100%" fill={`url(#${patternId})`} />
 				</svg>
+
+				{/* Subtle floating Protocol Lattice ghost watermark drifting on parallax plane */}
+				<div
+					style={{
+						position: "absolute",
+						right: -120 + parallaxX * 1.6,
+						top: 120 - parallaxY * 1.4,
+						opacity: polarity === "light" ? 0.04 : 0.035,
+						transform: `rotate(${(frame * 0.025).toFixed(2)}deg)`,
+						pointerEvents: "none",
+					}}
+				>
+					<AegisMark size={620} color={resolvedAccent} />
+				</div>
 
 				<div
 					style={{
@@ -676,7 +697,20 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 				}}
 			/>
 
-			<div style={{ position: "relative", zIndex: 1 }}>{children}</div>
+			<div
+				style={{
+					position: "relative",
+					zIndex: 1,
+					height: style?.flex !== undefined || style?.height !== undefined ? "100%" : undefined,
+					display: style?.display === "flex" ? "flex" : undefined,
+					flexDirection: style?.flexDirection,
+					justifyContent: style?.justifyContent,
+					alignItems: style?.alignItems,
+					gap: style?.gap,
+				}}
+			>
+				{children}
+			</div>
 		</div>
 	);
 };
@@ -1388,6 +1422,176 @@ export const PolarityWipe: React.FC<PolarityWipeProps> = ({
 	);
 };
 
+export interface ChapterChromeProps {
+	sceneIndex: number;
+	sceneTitle: string;
+	globalStartFrame: number;
+	polarity?: ThemePolarity;
+	accentColor?: string;
+	hideHeader?: boolean;
+	hideProgress?: boolean;
+}
+
+/**
+ * Minimalist non-PPT film chrome: compact top-left Protocol Lattice chapter tag
+ * + 2px bottom progress hairline. Automatically hides when full-bleed hero shots need the stage.
+ */
+export const ChapterChrome: React.FC<ChapterChromeProps> = ({
+	sceneIndex,
+	sceneTitle,
+	globalStartFrame,
+	polarity = "dark",
+	accentColor,
+	hideHeader = false,
+	hideProgress = false,
+}) => {
+	const localFrame = useCurrentFrame();
+	const globalFrame = globalStartFrame + localFrame;
+	const pal = paletteFor(polarity);
+	const resolvedAccent = accentColor ?? pal.accent;
+	const globalProgressPct = Math.min(
+		100,
+		(globalFrame / Math.max(1, TOTAL_FRAMES - 1)) * 100,
+	);
+
+	return (
+		<AbsoluteFill style={{ pointerEvents: "none", zIndex: 45 }}>
+			{!hideHeader ? (
+				<div
+					style={{
+						position: "absolute",
+						top: 26,
+						left: 40,
+						display: "flex",
+						alignItems: "center",
+						gap: 10,
+						padding: "6px 14px 6px 10px",
+						borderRadius: 999,
+						backgroundColor:
+							polarity === "light"
+								? "rgba(255, 255, 255, 0.78)"
+								: "rgba(15, 23, 42, 0.65)",
+						border: `1px solid ${pal.border}`,
+						backdropFilter: "blur(8px)",
+						fontFamily: FONTS.mono,
+						fontSize: 13,
+						fontWeight: 600,
+						letterSpacing: "0.08em",
+						color: pal.textMuted,
+						...FONTS.tabularNums,
+					}}
+				>
+					<AegisMark size={18} color={resolvedAccent} />
+					<span style={{ color: pal.text }}>{pad2(sceneIndex)}</span>
+					<span style={{ opacity: 0.35 }}>/</span>
+					<span>{sceneTitle.toUpperCase()}</span>
+				</div>
+			) : null}
+
+			{!hideProgress ? (
+				<div
+					style={{
+						position: "absolute",
+						left: 0,
+						right: 0,
+						bottom: 0,
+						height: 3,
+						backgroundColor:
+							polarity === "light"
+								? "rgba(15, 23, 42, 0.08)"
+								: "rgba(255, 255, 255, 0.06)",
+					}}
+				>
+					<div
+						style={{
+							width: `${globalProgressPct.toFixed(2)}%`,
+							height: "100%",
+							background: `linear-gradient(90deg, ${resolvedAccent}, ${pal.clean})`,
+						}}
+					/>
+				</div>
+			) : null}
+		</AbsoluteFill>
+	);
+};
+
+export interface BreathingFloatProps {
+	amplitude?: number;
+	speed?: number;
+	phase?: number;
+	scalePulse?: number;
+	style?: React.CSSProperties;
+	children: React.ReactNode;
+}
+
+/**
+ * Deterministic sin-wave idle micro-motion so resting hero elements stay alive.
+ */
+export const BreathingFloat: React.FC<BreathingFloatProps> = ({
+	amplitude = 4,
+	speed = 0.045,
+	phase = 0,
+	scalePulse = 0.004,
+	style,
+	children,
+}) => {
+	const frame = useCurrentFrame();
+	const dy = Math.sin(frame * speed + phase) * amplitude;
+	const scale = 1 + Math.cos(frame * speed * 0.8 + phase) * scalePulse;
+	return (
+		<div
+			style={{
+				transform: `translate3d(0, ${dy.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
+				...style,
+			}}
+		>
+			{children}
+		</div>
+	);
+};
+
+export interface GlitchBurstProps {
+	triggerFrame: number;
+	duration?: number;
+	intensity?: number;
+	style?: React.CSSProperties;
+	children: React.ReactNode;
+}
+
+/**
+ * Deterministic chromatic/horizontal-offset glitch burst for threat & attack impacts.
+ */
+export const GlitchBurst: React.FC<GlitchBurstProps> = ({
+	triggerFrame,
+	duration = 14,
+	intensity = 8,
+	style,
+	children,
+}) => {
+	const frame = useCurrentFrame();
+	const dt = frame - triggerFrame;
+	const active = dt >= 0 && dt <= duration;
+	if (!active) {
+		return <div style={style}>{children}</div>;
+	}
+	const env = 1 - dt / duration;
+	const dx = Math.sin(dt * 3.7) * intensity * env;
+	const dy = Math.cos(dt * 5.1) * (intensity * 0.35) * env;
+	const shadowPx = Math.max(1, Math.round(4 * env));
+
+	return (
+		<div
+			style={{
+				transform: `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`,
+				filter: `drop-shadow(${shadowPx}px 0 0 rgba(239,68,68,0.65)) drop-shadow(-${shadowPx}px 0 0 rgba(56,189,248,0.65))`,
+				...style,
+			}}
+		>
+			{children}
+		</div>
+	);
+};
+
 /**
  * Frame-locked English voiceover track reading VO_BEATS from voiceover-map.ts.
  */
@@ -1408,49 +1612,47 @@ export const VoiceoverTrack: React.FC = () => {
 };
 
 /**
- * Deterministic SFX & ambient bed sequencer aligned to BEATS in theme.ts.
- * Ducks ambient_bed.wav by -6 dB during active VO speech windows.
+ * Deterministic Earshot + Openverse SFX & sidechain-ducked BGM sequencer aligned to BEATS in theme.ts.
  */
 export const SfxTrack: React.FC = () => {
 	return (
 		<>
+			<Sequence from={0} durationInFrames={TOTAL_FRAMES}>
+				<Loop durationInFrames={Math.min(TOTAL_FRAMES, 12000)}>
+					<Audio
+						src={staticFile(`sfx/${BGM_ASSET}`)}
+						volume={(loopLocalFrame) => {
+							const base = isVoActiveAtFrame(loopLocalFrame)
+								? dbToLinear(-30)
+								: dbToLinear(-22);
+							const fadeIn = interpolate(loopLocalFrame, [0, 36], [0, 1], {
+								extrapolateLeft: "clamp",
+								extrapolateRight: "clamp",
+							});
+							const fadeOut = interpolate(
+								loopLocalFrame,
+								[Math.max(0, TOTAL_FRAMES - 144), TOTAL_FRAMES],
+								[1, 0],
+								{
+									extrapolateLeft: "clamp",
+									extrapolateRight: "clamp",
+								},
+							);
+							return base * fadeIn * fadeOut;
+						}}
+					/>
+				</Loop>
+			</Sequence>
+
 			{BEATS.map((beat) => {
 				const volume = dbToLinear(beat.gainDb);
-				if (beat.sfx === "ambient_bed.wav") {
-					return (
-						<Sequence
-							key={beat.id}
-							from={beat.frame}
-							durationInFrames={beat.durationFrames}
-						>
-							<Loop durationInFrames={720}>
-								<Audio
-									src={staticFile(`sfx/${beat.sfx}`)}
-									volume={(loopLocalFrame) => {
-										const base = isVoActiveAtFrame(loopLocalFrame)
-											? dbToLinear(-28)
-											: dbToLinear(-22);
-										const fadeOut = interpolate(
-											loopLocalFrame,
-											[Math.max(0, TOTAL_FRAMES - 45), TOTAL_FRAMES],
-											[1, 0],
-											{
-												extrapolateLeft: "clamp",
-												extrapolateRight: "clamp",
-											},
-										);
-										return base * fadeOut;
-									}}
-								/>
-							</Loop>
-						</Sequence>
-					);
-				}
+				const peakShiftFrames = Math.round((beat.peakOffsetSec ?? 0) * FPS);
+				const startFrame = Math.max(0, beat.frame - peakShiftFrames);
 				return (
 					<Sequence
 						key={beat.id}
-						from={beat.frame}
-						durationInFrames={beat.durationFrames}
+						from={startFrame}
+						durationInFrames={beat.durationFrames + peakShiftFrames}
 					>
 						<Audio src={staticFile(`sfx/${beat.sfx}`)} volume={volume} />
 					</Sequence>

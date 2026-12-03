@@ -6,11 +6,12 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from "remotion";
+import { AegisMark } from "../AegisLogo";
 import {
 	AegisIcons,
 	AnimatedCursor,
+	ChapterChrome,
 	type CursorWaypoint,
-	HudOverlay,
 	PolarityWipe,
 	SpecularCard,
 	StageFrame,
@@ -40,28 +41,28 @@ interface ChainLink {
 const CHAIN_LINKS: readonly ChainLink[] = [
 	{
 		id: "d1",
-		label: "d_1",
+		label: "d₁",
 		digest: "4a8f..19c0",
 		eventName: "bootstrap.stdio_pin",
 		offsetFromB2: 32,
 	},
 	{
 		id: "d2",
-		label: "d_2",
+		label: "d₂",
 		digest: "91e2..7b04",
 		eventName: "schema.jcs_utr39_pass",
 		offsetFromB2: 80,
 	},
 	{
 		id: "d3",
-		label: "d_3",
+		label: "d₃",
 		digest: "c30d..8e52",
 		eventName: "taint.escalate_external",
 		offsetFromB2: 128,
 	},
 	{
 		id: "d4",
-		label: "d_4",
+		label: "d₄",
 		digest: "f8a1..02d9",
 		eventName: "policy.deny_-32003",
 		offsetFromB2: 176,
@@ -75,17 +76,15 @@ export const Scene05CrucibleProof: React.FC = () => {
 	const beats = getSceneBeats("crucibleProof");
 	const [b1, b2, b3] = beats;
 
-	// Beat 1: Drag-and-drop aegis-receipt.json from top-left tray into DROP RECEIPT
 	const pickupFrame = b1.localStartFrame + 56;
 	const hoverStartFrame = b1.localStartFrame + 98;
 	const dropFrame = b1.localStartFrame + 160;
-	const cursorExitFrame = b1.localStartFrame + 236;
+	const cursorExitFrame = dropFrame + 28;
 
 	const isDragging = frame >= pickupFrame && frame < dropFrame;
 	const isHoveringDrop = frame >= hoverStartFrame && frame < dropFrame;
 	const isIngested = frame >= dropFrame;
 
-	// Beat 2: SVG stroke-dashoffset chain beam shoots d_1 -> d_2 -> d_3 -> d_4
 	const beamStart = b2.localStartFrame + 20;
 	const beamEnd = b2.localStartFrame + 190;
 	const chainValidFrame = b2.localStartFrame + 200;
@@ -118,9 +117,11 @@ export const Scene05CrucibleProof: React.FC = () => {
 		extrapolateRight: "clamp",
 	});
 
-	// Beat 3: Verified Telemetry odometers roll up smoothly to verified repo truth
-	const odomStart = b3.localStartFrame + 12;
-	const odomEnd = b3.localStartFrame + 150;
+	// Beat 3: Verified Telemetry ONLY reveals & rolls up when Beat 3 arrives (NEVER showing "0 tests" prematurely!)
+	const odomStart = b3.localStartFrame + 10;
+	const odomEnd = b3.localStartFrame + 130;
+	const telemetryActive = frame >= b3.localStartFrame;
+
 	const testsCount = Math.round(
 		interpolate(frame, [odomStart, odomEnd], [0, 2943], {
 			easing: EASINGS.snappyDecel,
@@ -129,14 +130,14 @@ export const Scene05CrucibleProof: React.FC = () => {
 		}),
 	);
 	const slicesCount = Math.round(
-		interpolate(frame, [odomStart + 12, odomEnd], [0, 48], {
+		interpolate(frame, [odomStart + 10, odomEnd], [0, 48], {
 			easing: EASINGS.snappyDecel,
 			extrapolateLeft: "clamp",
 			extrapolateRight: "clamp",
 		}),
 	);
 	const filesCount = Math.round(
-		interpolate(frame, [odomStart + 18, odomEnd], [0, 46], {
+		interpolate(frame, [odomStart + 14, odomEnd], [0, 46], {
 			easing: EASINGS.snappyDecel,
 			extrapolateLeft: "clamp",
 			extrapolateRight: "clamp",
@@ -144,24 +145,17 @@ export const Scene05CrucibleProof: React.FC = () => {
 	);
 	const formattedTests = testsCount.toLocaleString("en-US");
 
-	// Console panel entrance & Beat 3 highlight pulse
 	const consoleSpring = spring({
 		frame: Math.max(0, frame - 24),
 		fps,
 		config: SPRINGS.crisp,
 	});
-	const loopbackHighlight = interpolate(
-		frame,
-		[b3.localStartFrame, b3.localStartFrame + 30],
-		[0, 1],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
+	const telemetryRevealSpring = spring({
+		frame: Math.max(0, frame - b3.localStartFrame),
+		fps,
+		config: SPRINGS.crisp,
+	});
 
-	// Drop zone settle spring on release
 	const dropSnapSpring = spring({
 		frame: Math.max(0, frame - dropFrame),
 		fps,
@@ -175,11 +169,10 @@ export const Scene05CrucibleProof: React.FC = () => {
 			})
 		: 1;
 
-	// Reserved Seam 05 -> 06 exit: Inverse Zoom-Through PULL_BACK (last 20 frames)
 	const exitStart = durationInFrames - 20;
 	const isExiting = frame >= exitStart;
 	const exitScale = isExiting
-		? interpolate(frame, [exitStart, durationInFrames], [1, 0.8], {
+		? interpolate(frame, [exitStart, durationInFrames], [1, 0.84], {
 				easing: POWER4_IN,
 				extrapolateLeft: "clamp",
 				extrapolateRight: "clamp",
@@ -193,7 +186,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 			})
 		: 0;
 	const exitOpacity = isExiting
-		? interpolate(frame, [exitStart, durationInFrames], [1, 0.15], {
+		? interpolate(frame, [exitStart, durationInFrames], [1, 0.12], {
 				easing: POWER4_IN,
 				extrapolateLeft: "clamp",
 				extrapolateRight: "clamp",
@@ -201,44 +194,14 @@ export const Scene05CrucibleProof: React.FC = () => {
 		: 1;
 
 	const isVerified = frame >= chainValidFrame;
-	const ingestQueueProgress = interpolate(
-		frame,
-		[dropFrame + 24, b2.localStartFrame - 12],
-		[0, 100],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
-	const ed25519VerifyPct = interpolate(
-		frame,
-		[chainValidFrame + 36, b2.localEndFrame - 24],
-		[0, 100],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
-	const telemetryVerifyOpacity = interpolate(
-		frame,
-		[odomEnd + 28, odomEnd + 64],
-		[0, 1],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
 
-	// Deterministic drag-and-drop cursor coordinates aligned to Left Column tray -> DROP RECEIPT
+	// Calibrated drag-and-drop cursor coordinates: tray chip (x=236, y=312) -> open dropzone center-right (x=625, y=396)
 	const cursorWaypoints: readonly CursorWaypoint[] = [
-		{ frame: b1.localStartFrame + 16, x: 420, y: 260 },
-		{ frame: pickupFrame, x: 248, y: 342, click: true },
-		{ frame: dropFrame - 18, x: 582, y: 432 },
-		{ frame: dropFrame, x: 582, y: 432, click: true },
-		{ frame: cursorExitFrame - 12, x: 760, y: 480 },
+		{ frame: b1.localStartFrame + 16, x: 400, y: 240 },
+		{ frame: pickupFrame, x: 236, y: 312, click: true },
+		{ frame: dropFrame - 16, x: 625, y: 396 },
+		{ frame: dropFrame, x: 625, y: 396, click: true },
+		{ frame: cursorExitFrame - 8, x: 700, y: 420 },
 	];
 
 	return (
@@ -251,11 +214,11 @@ export const Scene05CrucibleProof: React.FC = () => {
 				>
 					<AbsoluteFill
 						style={{
-							padding: "76px 96px",
+							padding: "68px 96px 52px",
 							display: "flex",
 							flexDirection: "column",
 							justifyContent: "space-between",
-							gap: 20,
+							gap: 18,
 							transform: `scale(${exitScale.toFixed(4)})`,
 							opacity: exitOpacity,
 							filter:
@@ -269,14 +232,16 @@ export const Scene05CrucibleProof: React.FC = () => {
 								justifyContent: "space-between",
 								alignItems: "flex-end",
 								gap: 24,
+								paddingBottom: 14,
+								borderBottom: `1px solid ${LIGHT_COLORS.border}`,
 							}}
 						>
-							<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+							<div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
 								<div
 									style={{
 										display: "flex",
 										alignItems: "center",
-										gap: 14,
+										gap: 12,
 										opacity: interpolate(frame, [6, 22], [0, 1], {
 											easing: EASINGS.snappyDecel,
 											extrapolateLeft: "clamp",
@@ -284,11 +249,11 @@ export const Scene05CrucibleProof: React.FC = () => {
 										}),
 									}}
 								>
-									<AegisIcons.Shield size={22} color={LIGHT_COLORS.clean} />
+									<AegisMark size={22} color={LIGHT_COLORS.clean} />
 									<span
 										style={{
 											fontFamily: FONTS.mono,
-											fontSize: 18,
+											fontSize: 16,
 											fontWeight: 700,
 											letterSpacing: "0.05em",
 											color: LIGHT_COLORS.clean,
@@ -300,7 +265,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 									<span
 										style={{
 											fontFamily: FONTS.mono,
-											fontSize: 18,
+											fontSize: 16,
 											fontWeight: 700,
 											letterSpacing: "0.05em",
 											color: LIGHT_COLORS.accent,
@@ -316,10 +281,10 @@ export const Scene05CrucibleProof: React.FC = () => {
 									weight="heavy"
 									style={{
 										fontFamily: FONTS.display,
-										fontSize: 46,
+										fontSize: 44,
 										fontWeight: 700,
-										letterSpacing: "-0.02em",
-										lineHeight: 1.1,
+										letterSpacing: "-0.025em",
+										lineHeight: 1.08,
 										color: LIGHT_COLORS.text,
 									}}
 								/>
@@ -327,12 +292,8 @@ export const Scene05CrucibleProof: React.FC = () => {
 
 							<div
 								style={{
-									padding: "10px 18px",
-									borderRadius: 12,
-									backgroundColor: LIGHT_COLORS.surface,
-									border: `1.5px solid ${LIGHT_COLORS.accent}66`,
 									fontFamily: FONTS.mono,
-									fontSize: 19,
+									fontSize: 16,
 									color: LIGHT_COLORS.accent,
 									fontWeight: 700,
 									whiteSpace: "nowrap",
@@ -370,7 +331,6 @@ export const Scene05CrucibleProof: React.FC = () => {
 								}}
 							>
 								<div>
-									{/* Crucible Header */}
 									<div
 										style={{
 											display: "flex",
@@ -385,7 +345,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 											<div
 												style={{
 													fontFamily: FONTS.mono,
-													fontSize: 18,
+													fontSize: 16,
 													color: LIGHT_COLORS.accent,
 													fontWeight: 700,
 												}}
@@ -406,12 +366,12 @@ export const Scene05CrucibleProof: React.FC = () => {
 
 										<div
 											style={{
-												padding: "7px 14px",
-												borderRadius: 10,
+												padding: "6px 12px",
+												borderRadius: 8,
 												backgroundColor: LIGHT_COLORS.ground,
 												border: `1px solid ${LIGHT_COLORS.border}`,
 												fontFamily: FONTS.mono,
-												fontSize: 18,
+												fontSize: 16,
 												color: LIGHT_COLORS.textMuted,
 												fontWeight: 600,
 											}}
@@ -420,10 +380,10 @@ export const Scene05CrucibleProof: React.FC = () => {
 										</div>
 									</div>
 
-									{/* Top-Left Receipt Chip Tray */}
+									{/* Top-Left Receipt Chip Tray + Proper Subscript Formula */}
 									<div
 										style={{
-											height: 52,
+											height: 48,
 											display: "flex",
 											alignItems: "center",
 											justifyContent: "space-between",
@@ -432,16 +392,16 @@ export const Scene05CrucibleProof: React.FC = () => {
 									>
 										<div
 											style={{
-												padding: "8px 16px",
+												padding: "7px 14px",
 												borderRadius: 10,
 												backgroundColor: LIGHT_COLORS.ground,
 												border: `1.5px solid ${frame >= pickupFrame ? LIGHT_COLORS.border : LIGHT_COLORS.accent}`,
-												opacity: frame >= pickupFrame ? 0.35 : 1,
+												opacity: isIngested ? 0 : frame >= pickupFrame ? 0.35 : 1,
 												display: "flex",
 												alignItems: "center",
 												gap: 10,
 												fontFamily: FONTS.mono,
-												fontSize: 18,
+												fontSize: 17,
 												fontWeight: 700,
 												color: LIGHT_COLORS.text,
 											}}
@@ -458,16 +418,17 @@ export const Scene05CrucibleProof: React.FC = () => {
 												fontFamily: FONTS.mono,
 												fontSize: 17,
 												color: LIGHT_COLORS.textMuted,
+												fontWeight: 600,
 											}}
 										>
-											d_i = SHA256(d_&#123;i-1&#125; || JCS(e_i))
+											{"dᵢ = SHA-256(dᵢ₋₁ ∥ JCS(eᵢ))"}
 										</span>
 									</div>
 
 									{/* DROP RECEIPT Zone */}
 									<div
 										style={{
-											height: 88,
+											height: 86,
 											padding: "0 20px",
 											borderRadius: 14,
 											border: `2px dashed ${
@@ -482,14 +443,11 @@ export const Scene05CrucibleProof: React.FC = () => {
 												: isHoveringDrop
 													? `${LIGHT_COLORS.accent}12`
 													: LIGHT_COLORS.ground,
-											boxShadow: isHoveringDrop
-												? `0 0 24px -6px ${LIGHT_COLORS.accentGlow}`
-												: undefined,
 											transform: `scale(${dropSnapScale.toFixed(4)})`,
 											display: "flex",
 											alignItems: "center",
 											justifyContent: "space-between",
-											marginBottom: 18,
+											marginBottom: 20,
 										}}
 									>
 										<div
@@ -513,7 +471,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 20,
+														fontSize: 19,
 														fontWeight: 700,
 														color: LIGHT_COLORS.text,
 													}}
@@ -525,7 +483,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 17,
+														fontSize: 16,
 														color: LIGHT_COLORS.textMuted,
 													}}
 												>
@@ -545,7 +503,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 													: LIGHT_COLORS.surface,
 												border: `1px solid ${isIngested ? LIGHT_COLORS.clean : LIGHT_COLORS.border}`,
 												fontFamily: FONTS.mono,
-												fontSize: 18,
+												fontSize: 17,
 												fontWeight: 700,
 												color: isIngested
 													? LIGHT_COLORS.clean
@@ -558,42 +516,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 										</span>
 									</div>
 
-									{isIngested && frame < beamStart ? (
-										<div
-											style={{
-												marginTop: -10,
-												marginBottom: 14,
-												display: "flex",
-												alignItems: "center",
-												gap: 10,
-												fontFamily: FONTS.mono,
-												fontSize: 15,
-												color: LIGHT_COLORS.textMuted,
-											}}
-										>
-											<span>PARSING_JCS</span>
-											<div
-												style={{
-													flex: 1,
-													height: 4,
-													borderRadius: 999,
-													backgroundColor: LIGHT_COLORS.ground,
-													overflow: "hidden",
-												}}
-											>
-												<div
-													style={{
-														width: `${ingestQueueProgress.toFixed(1)}%`,
-														height: "100%",
-														backgroundColor: LIGHT_COLORS.accent,
-													}}
-												/>
-											</div>
-											<span>4 LINKS</span>
-										</div>
-									) : null}
-
-									{/* Sequential d_1 -> d_2 -> d_3 -> d_4 Grid + Animated SVG Chain Beam */}
+									{/* Sequential d_1 -> d_2 -> d_3 -> d_4 Grid with 100% OPAQUE cards so SVG rail NEVER bleeds through! */}
 									<div style={{ position: "relative" }}>
 										<svg
 											width="100%"
@@ -604,11 +527,10 @@ export const Scene05CrucibleProof: React.FC = () => {
 												position: "absolute",
 												inset: 0,
 												pointerEvents: "none",
-												zIndex: 0,
+												zIndex: 1,
 											}}
 										>
 											<title>SHA-256 Hash Chain Beam</title>
-											{/* Track Rail */}
 											<path
 												d="M 215 44 L 665 44 L 665 140 L 215 140"
 												fill="none"
@@ -617,7 +539,6 @@ export const Scene05CrucibleProof: React.FC = () => {
 												strokeLinecap="round"
 												strokeLinejoin="round"
 											/>
-											{/* Animated Emerald Chain Beam */}
 											<path
 												d="M 215 44 L 665 44 L 665 140 L 215 140"
 												fill="none"
@@ -628,20 +549,19 @@ export const Scene05CrucibleProof: React.FC = () => {
 												pathLength={1000}
 												strokeDasharray="1000"
 												strokeDashoffset={beamDashOffset}
-												opacity={beamProgress > 0.01 ? 0.9 : 0}
+												opacity={beamProgress > 0.01 ? 0.95 : 0}
 											/>
 										</svg>
 
 										<div
 											style={{
 												position: "relative",
-												zIndex: 1,
+												zIndex: 2,
 												display: "grid",
 												gridTemplateColumns: "1fr 1fr",
-												gap: 14,
+												gap: 16,
 											}}
 										>
-											{/* Render in serpentine order visually: d_1, d_2 on top; d_4, d_3 on bottom so beam flows d_1->d_2->d_3->d_4 */}
 											{[
 												CHAIN_LINKS[0],
 												CHAIN_LINKS[1],
@@ -656,18 +576,6 @@ export const Scene05CrucibleProof: React.FC = () => {
 													fps,
 													config: SPRINGS.crisp,
 												});
-												const linkOpacity = active
-													? interpolate(
-															frame,
-															[activateAt, activateAt + 14],
-															[0.45, 1],
-															{
-																easing: EASINGS.snappyDecel,
-																extrapolateLeft: "clamp",
-																extrapolateRight: "clamp",
-															},
-														)
-													: 0.48;
 												const linkScale = active
 													? interpolate(linkSpring, [0, 1], [0.95, 1], {
 															easing: EASINGS.tactileOvershoot,
@@ -680,17 +588,14 @@ export const Scene05CrucibleProof: React.FC = () => {
 													<div
 														key={link.id}
 														style={{
-															opacity: linkOpacity,
 															transform: `scale(${linkScale.toFixed(4)})`,
-															padding: "13px 16px",
+															padding: "14px 18px",
 															borderRadius: 12,
-															backgroundColor: active
-																? LIGHT_COLORS.surface
-																: LIGHT_COLORS.surfaceElevated,
+															backgroundColor: active ? "#FFFFFF" : "#F8FAFC",
 															border: `1.5px solid ${active ? LIGHT_COLORS.clean : LIGHT_COLORS.border}`,
 															boxShadow: active
-																? `0 8px 20px -10px ${LIGHT_COLORS.cleanGlow}`
-																: undefined,
+																? `0 10px 24px -10px ${LIGHT_COLORS.cleanGlow}`
+																: "0 4px 12px -8px rgba(15,23,42,0.08)",
 															display: "flex",
 															flexDirection: "column",
 															gap: 4,
@@ -704,6 +609,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 																fontFamily: FONTS.mono,
 																fontSize: 18,
 																fontWeight: 700,
+																opacity: active ? 1 : 0.55,
 															}}
 														>
 															<span
@@ -713,7 +619,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 																		: LIGHT_COLORS.textMuted,
 																}}
 															>
-																{link.label} -&gt; {link.digest}
+																{link.label} → {link.digest}
 															</span>
 															{active ? (
 																<AegisIcons.CheckCircle
@@ -725,8 +631,9 @@ export const Scene05CrucibleProof: React.FC = () => {
 														<div
 															style={{
 																fontFamily: FONTS.mono,
-																fontSize: 18,
+																fontSize: 17,
 																color: LIGHT_COLORS.text,
+																opacity: active ? 1 : 0.55,
 															}}
 														>
 															{link.eventName}
@@ -738,17 +645,18 @@ export const Scene05CrucibleProof: React.FC = () => {
 									</div>
 								</div>
 
-								{/* Beat 2: SIGNATURE_AND_CHAIN_VALID Emerald Card + NOT_EXTERNALLY_ANCHORED */}
+								{/* Bottom Crucible Seal Area (no giant sudden jump!) */}
 								<div
 									style={{
 										marginTop: 14,
-										opacity: badgeOpacity,
-										transform: `scale(${badgeScale.toFixed(4)})`,
+										opacity: isVerified ? badgeOpacity : 0.72,
+										transform: `scale(${isVerified ? badgeScale.toFixed(4) : "1"})`,
 										padding: "16px 20px",
 										borderRadius: 14,
-										backgroundColor: `${LIGHT_COLORS.clean}16`,
-										border: `2px solid ${LIGHT_COLORS.clean}`,
-										boxShadow: `0 12px 30px -12px ${LIGHT_COLORS.cleanGlow}`,
+										backgroundColor: isVerified
+											? `${LIGHT_COLORS.clean}16`
+											: LIGHT_COLORS.ground,
+										border: `2px solid ${isVerified ? LIGHT_COLORS.clean : LIGHT_COLORS.border}`,
 										display: "flex",
 										alignItems: "center",
 										justifyContent: "space-between",
@@ -758,59 +666,47 @@ export const Scene05CrucibleProof: React.FC = () => {
 									<div
 										style={{ display: "flex", alignItems: "center", gap: 12 }}
 									>
-										<AegisIcons.CheckCircle
+										<AegisMark
 											size={30}
-											color={LIGHT_COLORS.clean}
+											color={
+												isVerified ? LIGHT_COLORS.clean : LIGHT_COLORS.textMuted
+											}
 										/>
 										<div>
 											<div
 												style={{
 													fontFamily: FONTS.mono,
-													fontSize: 22,
+													fontSize: 21,
 													fontWeight: 800,
-													color: LIGHT_COLORS.clean,
+													color: isVerified
+														? LIGHT_COLORS.clean
+														: LIGHT_COLORS.textMuted,
 												}}
 											>
-												SIGNATURE_AND_CHAIN_VALID
+												{isVerified
+													? "SIGNATURE_AND_CHAIN_VALID"
+													: "AWAITING RECEIPT CHAIN AUDIT..."}
 											</div>
 											<div
 												style={{
 													fontFamily: FONTS.mono,
-													fontSize: 17,
-													color: LIGHT_COLORS.text,
+													fontSize: 16,
+													color: LIGHT_COLORS.textMuted,
 												}}
 											>
 												WebCrypto Ed25519 Pinned Key · Zero HMAC
-											</div>
-											<div
-												style={{
-													marginTop: 6,
-													width: 340,
-													height: 4,
-													borderRadius: 999,
-													backgroundColor: LIGHT_COLORS.surface,
-													overflow: "hidden",
-												}}
-											>
-												<div
-													style={{
-														width: `${ed25519VerifyPct.toFixed(1)}%`,
-														height: "100%",
-														backgroundColor: LIGHT_COLORS.clean,
-													}}
-												/>
 											</div>
 										</div>
 									</div>
 
 									<div
 										style={{
-											padding: "8px 12px",
+											padding: "7px 12px",
 											borderRadius: 8,
 											backgroundColor: LIGHT_COLORS.surface,
 											border: `1.5px solid ${LIGHT_COLORS.tainted}`,
 											fontFamily: FONTS.mono,
-											fontSize: 16,
+											fontSize: 15,
 											fontWeight: 700,
 											color: LIGHT_COLORS.tainted,
 											whiteSpace: "nowrap",
@@ -835,16 +731,14 @@ export const Scene05CrucibleProof: React.FC = () => {
 									transform: `translateY(${interpolate(consoleSpring, [0, 1], [32, 0], { easing: EASINGS.snappyDecel, extrapolateLeft: "clamp", extrapolateRight: "clamp" }).toFixed(2)}px)`,
 								}}
 							>
-								{/* Authenticated Loopback Console Card */}
+								{/* Authenticated Loopback Console */}
 								<SpecularCard
 									polarity="light"
 									accentColor={
-										loopbackHighlight > 0.4
-											? LIGHT_COLORS.clean
-											: LIGHT_COLORS.accent
+										telemetryActive ? LIGHT_COLORS.clean : LIGHT_COLORS.accent
 									}
 									borderColor={
-										loopbackHighlight > 0.4
+										telemetryActive
 											? `${LIGHT_COLORS.clean}99`
 											: `${LIGHT_COLORS.accent}66`
 									}
@@ -872,7 +766,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 18,
+														fontSize: 16,
 														color: LIGHT_COLORS.accent,
 														fontWeight: 700,
 													}}
@@ -900,7 +794,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 												backgroundColor: `${LIGHT_COLORS.clean}1E`,
 												border: `1.5px solid ${LIGHT_COLORS.clean}`,
 												fontFamily: FONTS.mono,
-												fontSize: 17,
+												fontSize: 16,
 												fontWeight: 700,
 												color: LIGHT_COLORS.clean,
 											}}
@@ -915,7 +809,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 											flexDirection: "column",
 											gap: 10,
 											fontFamily: FONTS.mono,
-											fontSize: 18,
+											fontSize: 17,
 										}}
 									>
 										<div
@@ -975,153 +869,192 @@ export const Scene05CrucibleProof: React.FC = () => {
 									</div>
 								</SpecularCard>
 
-								{/* Beat 3: Verified Telemetry Odometer Cards */}
+								{/* Verified Telemetry Panel: shows clean PENDING state in Beats 1-2, then rolls 2,943 / 48/48 / $0 in Beat 3! */}
 								<SpecularCard
 									polarity="light"
-									accentColor={LIGHT_COLORS.clean}
-									borderColor={`${LIGHT_COLORS.clean}77`}
+									accentColor={
+										telemetryActive ? LIGHT_COLORS.clean : LIGHT_COLORS.accent
+									}
+									borderColor={
+										telemetryActive
+											? `${LIGHT_COLORS.clean}77`
+											: LIGHT_COLORS.border
+									}
 									padding={24}
-									sweepDelay={b3.localStartFrame + 24}
+									sweepDelay={b3.localStartFrame + 20}
 									style={{ flex: 1, display: "flex", flexDirection: "column" }}
 								>
 									<div
 										style={{
 											fontFamily: FONTS.mono,
-											fontSize: 18,
+											fontSize: 17,
 											fontWeight: 700,
-											color: LIGHT_COLORS.clean,
+											color: telemetryActive
+												? LIGHT_COLORS.clean
+												: LIGHT_COLORS.textMuted,
 											marginBottom: 14,
 										}}
 									>
-										VERIFIED TELEMETRY
+										{telemetryActive
+											? "VERIFIED REPOSITORY TELEMETRY"
+											: "TEST SUITE & BUILD TELEMETRY // STANDBY"}
 									</div>
 
-									<div
-										style={{
-											display: "grid",
-											gridTemplateColumns: "1fr 1fr",
-											gap: 14,
-											flex: 1,
-										}}
-									>
+									{!telemetryActive ? (
 										<div
 											style={{
-												padding: "14px 16px",
+												flex: 1,
 												borderRadius: 12,
 												backgroundColor: LIGHT_COLORS.ground,
-												border: `1px solid ${LIGHT_COLORS.border}`,
+												border: `1px dashed ${LIGHT_COLORS.border}`,
 												display: "flex",
 												flexDirection: "column",
-												justifyContent: "center",
-											}}
-										>
-											<div
-												style={{
-													fontFamily: FONTS.mono,
-													fontSize: 44,
-													fontWeight: 800,
-													color: LIGHT_COLORS.text,
-													...FONTS.tabularNums,
-												}}
-											>
-												{formattedTests}
-											</div>
-											<div
-												style={{
-													fontFamily: FONTS.body,
-													fontSize: 18,
-													color: LIGHT_COLORS.textMuted,
-													fontWeight: 600,
-												}}
-											>
-												Unit Tests Passing ({filesCount} files)
-											</div>
-										</div>
-
-										<div
-											style={{
-												padding: "14px 16px",
-												borderRadius: 12,
-												backgroundColor: LIGHT_COLORS.ground,
-												border: `1px solid ${LIGHT_COLORS.border}`,
-												display: "flex",
-												flexDirection: "column",
-												justifyContent: "center",
-											}}
-										>
-											<div
-												style={{
-													fontFamily: FONTS.mono,
-													fontSize: 44,
-													fontWeight: 800,
-													color: LIGHT_COLORS.clean,
-													...FONTS.tabularNums,
-												}}
-											>
-												{slicesCount}/48
-											</div>
-											<div
-												style={{
-													fontFamily: FONTS.body,
-													fontSize: 18,
-													color: LIGHT_COLORS.textMuted,
-													fontWeight: 600,
-												}}
-											>
-												Core Slices (52/52 w/ demo)
-											</div>
-										</div>
-
-										<div
-											style={{
-												gridColumn: "1 / -1",
-												padding: "14px 18px",
-												borderRadius: 12,
-												backgroundColor: `${LIGHT_COLORS.accent}12`,
-												border: `1.5px solid ${LIGHT_COLORS.accent}66`,
-												display: "flex",
 												alignItems: "center",
-												justifyContent: "space-between",
+												justifyContent: "center",
+												gap: 10,
+												padding: 20,
 											}}
 										>
-											<div>
+											<AegisMark size={40} color={LIGHT_COLORS.accent} />
+											<div
+												style={{
+													fontFamily: FONTS.mono,
+													fontSize: 17,
+													fontWeight: 600,
+													color: LIGHT_COLORS.textMuted,
+												}}
+											>
+												{isVerified
+													? "CHAIN SEALED · LOADING SUITE TELEMETRY..."
+													: "VERIFYING CRYPTOGRAPHIC RECEIPT..."}
+											</div>
+										</div>
+									) : (
+										<div
+											style={{
+												display: "grid",
+												gridTemplateColumns: "1fr 1fr",
+												gap: 14,
+												flex: 1,
+												opacity: interpolate(
+													telemetryRevealSpring,
+													[0, 1],
+													[0, 1],
+													{
+														easing: EASINGS.snappyDecel,
+														extrapolateLeft: "clamp",
+														extrapolateRight: "clamp",
+													},
+												),
+											}}
+										>
+											<div
+												style={{
+													padding: "14px 16px",
+													borderRadius: 12,
+													backgroundColor: LIGHT_COLORS.ground,
+													border: `1px solid ${LIGHT_COLORS.border}`,
+													display: "flex",
+													flexDirection: "column",
+													justifyContent: "center",
+												}}
+											>
 												<div
 													style={{
 														fontFamily: FONTS.mono,
-														fontSize: 36,
+														fontSize: 44,
 														fontWeight: 800,
-														color: LIGHT_COLORS.accent,
+														color: LIGHT_COLORS.text,
 														...FONTS.tabularNums,
 													}}
 												>
-													$0
+													{formattedTests}
 												</div>
 												<div
 													style={{
 														fontFamily: FONTS.body,
-														fontSize: 18,
+														fontSize: 17,
 														color: LIGHT_COLORS.textMuted,
 														fontWeight: 600,
 													}}
 												>
-													Cloud Infrastructure Cost (Local Workstation)
+													Unit Tests Passing ({filesCount} files)
+												</div>
+											</div>
+
+											<div
+												style={{
+													padding: "14px 16px",
+													borderRadius: 12,
+													backgroundColor: LIGHT_COLORS.ground,
+													border: `1px solid ${LIGHT_COLORS.border}`,
+													display: "flex",
+													flexDirection: "column",
+													justifyContent: "center",
+												}}
+											>
+												<div
+													style={{
+														fontFamily: FONTS.mono,
+														fontSize: 44,
+														fontWeight: 800,
+														color: LIGHT_COLORS.clean,
+														...FONTS.tabularNums,
+													}}
+												>
+													{slicesCount}/48
 												</div>
 												<div
 													style={{
-														marginTop: 4,
-														opacity: telemetryVerifyOpacity,
-														fontFamily: FONTS.mono,
-														fontSize: 15,
-														fontWeight: 700,
-														color: LIGHT_COLORS.clean,
+														fontFamily: FONTS.body,
+														fontSize: 17,
+														color: LIGHT_COLORS.textMuted,
+														fontWeight: 600,
 													}}
 												>
-													127.0.0.1:4318 · 0 REMOTE EGRESS
+													Verified Core Slices
 												</div>
 											</div>
-											<AegisIcons.Lock size={28} color={LIGHT_COLORS.accent} />
+
+											<div
+												style={{
+													gridColumn: "1 / -1",
+													padding: "14px 18px",
+													borderRadius: 12,
+													backgroundColor: `${LIGHT_COLORS.accent}12`,
+													border: `1.5px solid ${LIGHT_COLORS.accent}66`,
+													display: "flex",
+													alignItems: "center",
+													justifyContent: "space-between",
+												}}
+											>
+												<div>
+													<div
+														style={{
+															fontFamily: FONTS.mono,
+															fontSize: 34,
+															fontWeight: 800,
+															color: LIGHT_COLORS.accent,
+															...FONTS.tabularNums,
+														}}
+													>
+														$0
+													</div>
+													<div
+														style={{
+															fontFamily: FONTS.body,
+															fontSize: 17,
+															color: LIGHT_COLORS.textMuted,
+															fontWeight: 600,
+														}}
+													>
+														Cloud Infrastructure Cost · 127.0.0.1:4318
+													</div>
+												</div>
+												<AegisIcons.Lock size={28} color={LIGHT_COLORS.accent} />
+											</div>
 										</div>
-									</div>
+									)}
 								</SpecularCard>
 							</div>
 						</div>
@@ -1140,17 +1073,12 @@ export const Scene05CrucibleProof: React.FC = () => {
 						}}
 					/>
 
-					<HudOverlay
+					<ChapterChrome
 						polarity="light"
 						sceneIndex={SCENES.crucibleProof.index}
 						sceneTitle={SCENES.crucibleProof.title}
 						globalStartFrame={SCENES.crucibleProof.start}
 						accentColor={isVerified ? LIGHT_COLORS.clean : LIGHT_COLORS.accent}
-						statusTag={
-							isVerified
-								? "CRUCIBLE // SIGNATURE_AND_CHAIN_VALID"
-								: "VERIFIER // SHA256_CHAIN_AUDIT"
-						}
 					/>
 				</StageFrame>
 			</PolarityWipe>

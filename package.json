@@ -1,6 +1,7 @@
 {
 	"name": "aegis-mcp",
 	"version": "0.0.0",
+	"license": "MIT",
 	"private": true,
 	"type": "module",
 	"packageManager": "npm@11.13.0",

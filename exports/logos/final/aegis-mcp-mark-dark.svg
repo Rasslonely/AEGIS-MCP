@@ -1,0 +1,10 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- AEGIS-MCP Primary Mark (Dark Mode: #F8FAFC) -->
+  <g color="#F8FAFC">
+    <path d="M 50 18 L 77 34 V 66 L 50 82 L 23 66 V 44" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 38 42 L 54 58 L 62 38" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="38" cy="42" r="4.5" fill="currentColor"/>
+    <circle cx="54" cy="58" r="5.5" fill="currentColor"/>
+    <circle cx="62" cy="38" r="3.5" fill="currentColor"/>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+bgm_deep_tech.mp3: "DeepHouse no vocals" by Duisterwho is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+bgm_chillout_it.mp3: "Chillout - IT Man 128bpm.mp3" by Karma-Ron is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+sfx_riser_hit.mp3: "Riser Hit sfx 044.wav" by AudioPapkin is marked with CC0 1.0. To view the terms, visit https://creativecommons.org/publicdomain/zero/1.0/.
+earshot/*: Generated with Leonxlnx/earshot (public domain recordings + forge bank, commercial use without attribution required).

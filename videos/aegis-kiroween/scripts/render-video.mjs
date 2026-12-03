@@ -1,11 +1,13 @@
 /**
- * Resumable V2 video renderer:
- * - Stage A: Deterministically mixes VO_BEATS + BEATS SFX with global VO ducking and -14 LUFS mastering into out/chunks/master-audio.m4a.
- * - Stage B: Renders each of the 6 scenes as an independent muted video chunk under out/chunks/ (skipping valid completed chunks).
- * - Stage C: Losslessly concatenates all 6 video chunks and muxes master-audio.m4a into out/aegis-mcp-demo-v2.mp4.
+ * V3 Video & Broadcast Audio Renderer:
+ * - Stage A: Mixes 16 native English VO beats + Openverse CC0 BGM (speech-pocket EQ + sidechain ducking)
+ *            + peak-aligned Earshot/Openverse SFX one-shots, then two-pass loudnorm (-16 LUFS / -4.5 dBTP)
+ *            into out/chunks-v3/master-audio.m4a using full-featured system ffmpeg.
+ * - Stage B: Renders each of the 6 scenes as an independent muted chunk under out/chunks-v3/.
+ * - Stage C: Losslessly concatenates chunks and muxes master-audio.m4a into out/aegis-mcp-demo-v3.mp4.
  */
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
 	existsSync,
 	mkdirSync,
@@ -32,11 +34,12 @@ import {
 const rootDir = resolve(import.meta.dirname, "..");
 const entryPoint = resolve(rootDir, "src", "index.ts");
 const outDir = resolve(rootDir, "out");
-const chunksDir = resolve(outDir, "chunks");
+const chunksDir = resolve(outDir, "chunks-v3");
 const masterAudioPath = resolve(chunksDir, "master-audio.m4a");
-const filterScriptPath = resolve(chunksDir, "audio-mix.ffscript");
 const concatListPath = resolve(chunksDir, "concat.txt");
-const finalVideoPath = resolve(outDir, "aegis-mcp-demo-v2.mp4");
+const finalVideoPath = resolve(outDir, "aegis-mcp-demo-v3.mp4");
+
+const systemFfmpeg = "C:\\Users\\PC\\.raea\\bin\\ffmpeg.exe";
 const remotionFfmpeg = resolve(
 	rootDir,
 	"node_modules",
@@ -44,7 +47,13 @@ const remotionFfmpeg = resolve(
 	"compositor-win32-x64-msvc",
 	"ffmpeg.exe",
 );
+const audioFfmpegBin = existsSync(systemFfmpeg) ? systemFfmpeg : "ffmpeg";
+const muxFfmpegBin = existsSync(remotionFfmpeg)
+	? remotionFfmpeg
+	: audioFfmpegBin;
+
 const isAudioOnly = process.argv.includes("--audio-only");
+const forceRender = process.argv.includes("--force");
 
 const SCENE_ORDER = [
 	"hook",
@@ -105,6 +114,7 @@ async function loadThemeTimeline() {
 		);
 		return {
 			beats: mod.BEATS,
+			bgmAsset: mod.BGM_ASSET,
 			dbToLinear: mod.dbToLinear,
 		};
 	} finally {
@@ -140,104 +150,198 @@ function getChunkFrameCount(chunkPath) {
 	}
 }
 
-function buildMasterAudio(beats, dbToLinear) {
+function buildMasterAudioTwoPass(beats, bgmAsset, dbToLinear) {
 	const totalSeconds = VO_TOTAL_FRAMES / FPS;
 	const totalDurStr = totalSeconds.toFixed(3);
-	const duckLinear = dbToLinear(-28).toFixed(6);
-	const ambientLinear = dbToLinear(-22).toFixed(6);
+	const bgmSrc = resolve(rootDir, "public", "sfx", bgmAsset);
+	const bgmBedWav = resolve(chunksDir, "bgm_bed.wav");
+	const voBusWav = resolve(chunksDir, "vo_bus.wav");
+	const premasterWav = resolve(chunksDir, "premaster.wav");
 
-	const activeWindows = VO_BEATS.map((beat) => {
-		const s = (beat.startFrame / FPS).toFixed(3);
-		const e = (beat.endFrame / FPS).toFixed(3);
-		return `between(t,${s},${e})`;
-	});
-	const duckExpr = `if(gt(${activeWindows.join("+")},0),${duckLinear},${ambientLinear})`;
+	console.log(
+		`[audio-v3] Preparing Openverse BGM bed (${bgmAsset} -> -22 LUFS, speech-pocket EQ)...`,
+	);
+	const fadeOutStart = Math.max(0, totalSeconds - 2.4).toFixed(3);
+	execFileSync(
+		audioFfmpegBin,
+		[
+			"-nostdin",
+			"-y",
+			"-loglevel",
+			"error",
+			"-stream_loop",
+			"-1",
+			"-i",
+			bgmSrc,
+			"-t",
+			totalDurStr,
+			"-af",
+			`aresample=48000,aformat=channel_layouts=stereo,highpass=f=35,equalizer=f=3000:t=q:w=1.2:g=-3.5,loudnorm=I=-22:TP=-4:LRA=11,afade=t=in:st=0:d=0.6,afade=t=out:st=${fadeOutStart}:d=2.4`,
+			"-c:a",
+			"pcm_f32le",
+			bgmBedWav,
+		],
+		{ stdio: "inherit" },
+	);
 
-	const ffmpegArgs = [
-		"-y",
-		"-stream_loop",
-		"-1",
-		"-i",
-		resolve(rootDir, "public", "sfx", "ambient_bed.wav"),
-	];
-
-	const filterLines = [
-		`[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${totalDurStr},asetpts=PTS-STARTPTS,volume=eval=frame:volume='${duckExpr}',afade=t=out:st=${(totalSeconds - 0.75).toFixed(3)}:d=0.75[amb]`,
-	];
-	const mixLabels = ["[amb]"];
-	let inputIdx = 1;
-
+	const voArgs = ["-nostdin", "-y", "-loglevel", "error"];
+	const voFilters = [];
+	const voLabels = [];
 	for (const [i, beat] of VO_BEATS.entries()) {
-		ffmpegArgs.push("-i", resolve(rootDir, "public", beat.file));
+		voArgs.push("-i", resolve(rootDir, "public", beat.file));
 		const startMs = Math.round((beat.startFrame / FPS) * 1000);
 		const delayStep = startMs > 0 ? `adelay=${startMs}|${startMs},` : "";
 		const label = `[vo${i}]`;
-		filterLines.push(
-			`[${inputIdx}:a]aresample=48000,aformat=channel_layouts=stereo,${delayStep}apad=whole_dur=${totalDurStr}${label}`,
+		voFilters.push(
+			`[${i}:a]aresample=48000,aformat=channel_layouts=stereo,${delayStep}apad=whole_dur=${totalDurStr}${label}`,
 		);
-		mixLabels.push(label);
-		inputIdx += 1;
+		voLabels.push(label);
 	}
+	voFilters.push(
+		`${voLabels.join("")}amix=inputs=${voLabels.length}:duration=first:normalize=0[vo_bus]`,
+	);
+	execFileSync(
+		audioFfmpegBin,
+		[
+			...voArgs,
+			"-filter_complex",
+			voFilters.join(";"),
+			"-map",
+			"[vo_bus]",
+			"-t",
+			totalDurStr,
+			"-c:a",
+			"pcm_f32le",
+			voBusWav,
+		],
+		{ stdio: "inherit" },
+	);
 
-	const sfxBeats = beats.filter((beat) => beat.sfx !== "ambient_bed.wav");
-	for (const [j, beat] of sfxBeats.entries()) {
-		ffmpegArgs.push("-i", resolve(rootDir, "public", "sfx", beat.sfx));
-		const startMs = Math.round((beat.frame / FPS) * 1000);
+	const mixArgs = [
+		"-nostdin",
+		"-y",
+		"-loglevel",
+		"error",
+		"-i",
+		bgmBedWav,
+		"-i",
+		voBusWav,
+	];
+	const mixFilters = [
+		"[1:a]asplit=2[sc][vo_main]",
+		"[0:a][sc]sidechaincompress=threshold=0.012:ratio=7:attack=25:release=380:makeup=1[bgm_ducked]",
+	];
+	const mixLabels = ["[bgm_ducked]", "[vo_main]"];
+	let inputIdx = 2;
+
+	for (const [j, beat] of beats.entries()) {
+		mixArgs.push("-i", resolve(rootDir, "public", "sfx", beat.sfx));
+		const cueTimeSec = beat.frame / FPS - (beat.peakOffsetSec ?? 0);
+		const startMs = Math.max(0, Math.round(cueTimeSec * 1000));
 		const delayStep = startMs > 0 ? `adelay=${startMs}|${startMs},` : "";
 		const gain = dbToLinear(beat.gainDb).toFixed(6);
 		const label = `[sfx${j}]`;
-		filterLines.push(
+		mixFilters.push(
 			`[${inputIdx}:a]aresample=48000,aformat=channel_layouts=stereo,volume=${gain},${delayStep}apad=whole_dur=${totalDurStr}${label}`,
 		);
 		mixLabels.push(label);
 		inputIdx += 1;
 	}
 
-	filterLines.push(
-		`${mixLabels.join("")}amix=inputs=${mixLabels.length}:duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-14:TP=-1.5:LRA=11[aout]`,
+	mixFilters.push(
+		`${mixLabels.join("")}amix=inputs=${mixLabels.length}:duration=first:normalize=0[premix]`,
 	);
 
-	const filterComplex = filterLines.join(";");
-	writeFileSync(filterScriptPath, `${filterLines.join(";\n")}\n`, "utf8");
 	console.log(
-		`[audio-v2] Mixing ${VO_BEATS.length} VO beats + ${sfxBeats.length} SFX + ambient bed (${totalDurStr}s -> -14 LUFS)...`,
+		`[audio-v3] Mixing sidechain-ducked BGM + ${VO_BEATS.length} VO beats + ${beats.length} peak-aligned SFX...`,
+	);
+	execFileSync(
+		audioFfmpegBin,
+		[
+			...mixArgs,
+			"-filter_complex",
+			mixFilters.join(";"),
+			"-map",
+			"[premix]",
+			"-t",
+			totalDurStr,
+			"-c:a",
+			"pcm_f32le",
+			premasterWav,
+		],
+		{ stdio: "inherit" },
 	);
 
-	ffmpegArgs.push(
-		"-filter_complex",
-		filterComplex,
-		"-map",
-		"[aout]",
-		"-c:a",
-		"aac",
-		"-b:a",
-		"192k",
-		"-ar",
-		"48000",
-		"-ac",
-		"2",
-		"-t",
-		totalDurStr,
-		masterAudioPath,
+	console.log("[audio-v3] Pass 1 loudnorm measurement...");
+	const p1 = spawnSync(
+		audioFfmpegBin,
+		[
+			"-nostdin",
+			"-i",
+			premasterWav,
+			"-af",
+			"loudnorm=I=-16:TP=-4.5:LRA=11:print_format=json",
+			"-f",
+			"null",
+			"-",
+		],
+		{ encoding: "utf8" },
+	);
+	if (p1.status !== 0) {
+		throw new Error(`loudnorm pass 1 failed: ${p1.stderr}`);
+	}
+	const jsonMatch = p1.stderr.match(/\{[\s\S]*"input_i"[\s\S]*?\}/);
+	if (!jsonMatch) {
+		throw new Error(`Could not parse loudnorm pass 1 JSON from:\n${p1.stderr}`);
+	}
+	const stats = JSON.parse(jsonMatch[0]);
+	console.log(
+		`[audio-v3] Pass 1 stats: I=${stats.input_i}, TP=${stats.input_tp}, LRA=${stats.input_lra}, thresh=${stats.input_thresh}, offset=${stats.target_offset}`,
 	);
 
-	execFileSync("ffmpeg", ffmpegArgs, { stdio: "inherit" });
-	console.log(`[audio-v2] Master audio written: ${masterAudioPath}`);
+	const pass2Filter = `loudnorm=I=-16:TP=-4.5:LRA=11:measured_I=${stats.input_i}:measured_TP=${stats.input_tp}:measured_LRA=${stats.input_lra}:measured_thresh=${stats.input_thresh}:offset=${stats.target_offset}:linear=true`;
+
+	execFileSync(
+		audioFfmpegBin,
+		[
+			"-nostdin",
+			"-y",
+			"-loglevel",
+			"error",
+			"-i",
+			premasterWav,
+			"-af",
+			pass2Filter,
+			"-c:a",
+			"aac",
+			"-b:a",
+			"192k",
+			"-ar",
+			"48000",
+			"-ac",
+			"2",
+			"-t",
+			totalDurStr,
+			masterAudioPath,
+		],
+		{ stdio: "inherit" },
+	);
+	console.log(`[audio-v3] Master audio written: ${masterAudioPath}`);
 }
 
 mkdirSync(chunksDir, { recursive: true });
 
-const { beats, dbToLinear } = await loadThemeTimeline();
-buildMasterAudio(beats, dbToLinear);
+const { beats, bgmAsset, dbToLinear } = await loadThemeTimeline();
+buildMasterAudioTwoPass(beats, bgmAsset, dbToLinear);
 
 if (isAudioOnly) {
-	console.log("[audio-v2] --audio-only complete; skipping video chunk render.");
+	console.log("[audio-v3] --audio-only complete; skipping video chunk render.");
 	process.exit(0);
 }
 
 const browserExecutable = findPlaywrightChrome();
 console.log(
-	`[render-v2] Bundling ${entryPoint} (browser=${browserExecutable ?? "auto"})...`,
+	`[render-v3] Bundling ${entryPoint} (browser=${browserExecutable ?? "auto"})...`,
 );
 
 const serveUrl = await bundle({
@@ -262,26 +366,28 @@ try {
 		const chunkPath = resolve(chunksDir, `scene-${scene.id}.mp4`);
 		chunkPaths.push(chunkPath);
 
-		const existingFrames = getChunkFrameCount(chunkPath);
-		if (existingFrames === scene.duration) {
-			console.log(
-				`[render-v2] Skipping valid chunk scene-${scene.id}.mp4 (${existingFrames} frames)`,
-			);
-			continue;
+		if (!forceRender) {
+			const existingFrames = getChunkFrameCount(chunkPath);
+			if (existingFrames === scene.duration) {
+				console.log(
+					`[render-v3] Skipping valid chunk scene-${scene.id}.mp4 (${existingFrames} frames)`,
+				);
+				continue;
+			}
 		}
 
 		let lastLoggedPct = -20;
 		const startFrame = scene.start;
 		const endFrame = scene.end - 1;
 		console.log(
-			`[render-v2] Rendering scene-${scene.id}.mp4 (frames ${startFrame}..${endFrame}, ${scene.duration}f)...`,
+			`[render-v3] Rendering scene-${scene.id}.mp4 (frames ${startFrame}..${endFrame}, ${scene.duration}f)...`,
 		);
 
 		await renderMedia({
 			composition,
 			serveUrl,
 			codec: "h264",
-			crf: 18,
+			crf: 17,
 			pixelFormat: "yuv420p",
 			x264Preset: "fast",
 			muted: true,
@@ -295,12 +401,12 @@ try {
 				if (pct >= lastLoggedPct + 20 || pct === 100) {
 					lastLoggedPct = pct;
 					console.log(
-						`[render-v2] scene-${scene.id}: ${pct}% (rendered=${renderedFrames}, encoded=${encodedFrames})`,
+						`[render-v3] scene-${scene.id}: ${pct}% (rendered=${renderedFrames}, encoded=${encodedFrames})`,
 					);
 				}
 			},
 		});
-		console.log(`[render-v2] Completed chunk: ${chunkPath}`);
+		console.log(`[render-v3] Completed chunk: ${chunkPath}`);
 	}
 } finally {
 	await browser.close({ silent: false });
@@ -311,13 +417,13 @@ const concatBody = chunkPaths
 	.join("\n");
 writeFileSync(concatListPath, `${concatBody}\n`, "utf8");
 
-const muxFfmpegBin = existsSync(remotionFfmpeg) ? remotionFfmpeg : "ffmpeg";
 console.log(
-	`[render-v2] Lossless concat + master audio mux -> ${finalVideoPath} (${muxFfmpegBin})...`,
+	`[render-v3] Lossless concat + master audio mux -> ${finalVideoPath} (${muxFfmpegBin})...`,
 );
 execFileSync(
 	muxFfmpegBin,
 	[
+		"-nostdin",
 		"-y",
 		"-f",
 		"concat",
@@ -341,4 +447,4 @@ execFileSync(
 	],
 	{ stdio: "inherit" },
 );
-console.log(`[render-v2] Final video ready: ${finalVideoPath}`);
+console.log(`[render-v3] Final video ready: ${finalVideoPath}`);

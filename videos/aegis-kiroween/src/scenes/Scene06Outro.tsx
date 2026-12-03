@@ -6,57 +6,45 @@ import {
 	useCurrentFrame,
 	useVideoConfig,
 } from "remotion";
+import { AegisLockup } from "../AegisLogo";
 import {
-	AegisIcons,
+	BreathingFloat,
 	CameraRig,
-	HudOverlay,
-	SpecularCard,
+	ChapterChrome,
 	StageFrame,
-	StaggerText,
 } from "../MotionKit";
 import { COLORS, EASINGS, FONTS, SCENES, SPRINGS } from "../theme";
 import { getSceneBeats } from "../voiceover-map";
 
-interface PillarSpec {
-	readonly id: string;
+interface KineticStrip {
 	readonly num: string;
-	readonly title: string;
-	readonly detail: string;
-	readonly tag: string;
+	readonly headline: string;
+	readonly sub: string;
 	readonly accent: string;
-	readonly staggerIndex: number;
+	readonly enterDelay: number;
 }
 
-const PILLARS: readonly PillarSpec[] = [
+const KINETIC_STRIPS: readonly KineticStrip[] = [
 	{
-		id: "local-zero",
 		num: "01",
-		title: "$0 Local Production",
-		detail:
-			"Loopback proxy, SQLite WAL ledger, OS keychain sealing, and zero cloud SaaS dependencies.",
-		tag: "TARGET 1 // ZERO CLOUD",
+		headline: "$0 LOCAL PRODUCTION",
+		sub: "Loopback proxy · SQLite WAL · OS Keychain",
 		accent: COLORS.clean,
-		staggerIndex: 0,
+		enterDelay: 20,
 	},
 	{
-		id: "dual-era",
 		num: "02",
-		title: "Dual-Era MCP (2026/2025)",
-		detail:
-			"2026-07-28 Streamable HTTP + 2025-11-25 session parity with depth-bounded JCS and UTR #39 gates.",
-		tag: "PROTOCOL PARITY",
+		headline: "DUAL-ERA MCP PARITY",
+		sub: "2026-07-28 Streamable HTTP + 2025-11-25 STDIO",
 		accent: COLORS.accent,
-		staggerIndex: 1,
+		enterDelay: 38,
 	},
 	{
-		id: "ed25519-proof",
 		num: "03",
-		title: "Ed25519 Offline Proof",
-		detail:
-			"Tamper-evident SHA-256 hash chain verified offline in WebCrypto Browser Crucible.",
-		tag: "OFFLINE AUDITABLE",
+		headline: "ED25519 OFFLINE PROOF",
+		sub: "SHA-256 hash chain verified zero-network",
 		accent: COLORS.tainted,
-		staggerIndex: 2,
+		enterDelay: 56,
 	},
 ] as const;
 
@@ -64,93 +52,74 @@ export const Scene06Outro: React.FC = () => {
 	const frame = useCurrentFrame();
 	const { fps } = useVideoConfig();
 
-	const beats = getSceneBeats("outro");
-	const [b1] = beats;
+	const [b1] = getSceneBeats("outro");
+	const stripsOutStart = b1.localStartFrame + 180;
+	const heroStart = b1.localStartFrame + 198;
 
-	const pillarBaseFrame = b1.localStartFrame + 36;
-	const lockupFrame = b1.localStartFrame + 220;
-	const shieldStrokeStart = lockupFrame + 16;
-	const shieldStrokeEnd = lockupFrame + 140;
-
-	// Reserved inverse-Z arrival (scale 1.24 -> 1.0 in first 22f)
-	const arrivalScale = interpolate(frame, [0, 22], [1.24, 1], {
+	// Inverse-Z arrival settle
+	const arrivalScale = interpolate(frame, [0, 22], [1.18, 1], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const arrivalBlur = interpolate(frame, [0, 18], [8, 0], {
+	const arrivalBlur = interpolate(frame, [0, 18], [6, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
-	const arrivalOpacity = interpolate(frame, [0, 16], [0.2, 1], {
+	const arrivalOpacity = interpolate(frame, [0, 16], [0.25, 1], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// Final AEGIS-MCP shield SVG + wordmark lockup
-	const lockupSpring = spring({
-		frame: Math.max(0, frame - lockupFrame),
-		fps,
-		config: SPRINGS.heavy,
-	});
-	const lockupOpacity = interpolate(
+	// Phase A: Kinetic typographic strips sweep in, then converge/clear cleanly before hero lockup
+	const stripsExitT = interpolate(
 		frame,
-		[lockupFrame, lockupFrame + 20],
+		[stripsOutStart, stripsOutStart + 22],
 		[0, 1],
 		{
-			easing: EASINGS.snappyDecel,
+			easing: EASINGS.whipPan,
 			extrapolateLeft: "clamp",
 			extrapolateRight: "clamp",
 		},
 	);
-	const lockupY = interpolate(lockupSpring, [0, 1], [40, 0], {
-		easing: EASINGS.snappyDecel,
-		extrapolateLeft: "clamp",
-		extrapolateRight: "clamp",
-	});
-	const lockupScale = interpolate(lockupSpring, [0, 1], [0.94, 1], {
+	const stripsOpacity = interpolate(stripsExitT, [0, 0.8], [1, 0], {
 		easing: EASINGS.snappyDecel,
 		extrapolateLeft: "clamp",
 		extrapolateRight: "clamp",
 	});
 
-	// Shield inner stroke & checkmark completion finishing cleanly by ~frame 450
-	const shieldOutlineProgress = interpolate(
+	// Phase B: Hero Custom Protocol Lattice Lockup + Metric Hairline
+	const heroOpacity = interpolate(frame, [heroStart, heroStart + 20], [0, 1], {
+		easing: EASINGS.snappyDecel,
+		extrapolateLeft: "clamp",
+		extrapolateRight: "clamp",
+	});
+	const dividerWidthPct = interpolate(
 		frame,
-		[shieldStrokeStart, shieldStrokeEnd],
-		[0, 1],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
-	const checkStrokeProgress = interpolate(
-		frame,
-		[shieldStrokeStart + 44, lockupFrame + 210],
-		[0, 1],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
-	const metricsBadgeOpacity = interpolate(
-		frame,
-		[lockupFrame + 70, lockupFrame + 110],
-		[0, 1],
-		{
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		},
-	);
-	const sealBarProgress = interpolate(
-		frame,
-		[lockupFrame + 110, lockupFrame + 230],
+		[heroStart + 96, heroStart + 140],
 		[0, 100],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const footerOpacity = interpolate(
+		frame,
+		[heroStart + 116, heroStart + 150],
+		[0, 1],
+		{
+			easing: EASINGS.snappyDecel,
+			extrapolateLeft: "clamp",
+			extrapolateRight: "clamp",
+		},
+	);
+	const footerY = interpolate(
+		frame,
+		[heroStart + 116, heroStart + 150],
+		[16, 0],
 		{
 			easing: EASINGS.snappyDecel,
 			extrapolateLeft: "clamp",
@@ -170,75 +139,42 @@ export const Scene06Outro: React.FC = () => {
 							: undefined,
 				}}
 			>
-				<AbsoluteFill
-					style={{
-						padding: "82px 104px",
-						display: "flex",
-						flexDirection: "column",
-						justifyContent: "space-between",
-					}}
-				>
-					{/* Top Blueprint Header */}
-					<div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-						<div
-							style={{
-								display: "flex",
-								alignItems: "center",
-								gap: 12,
-								opacity: interpolate(frame, [6, 22], [0, 1], {
-									easing: EASINGS.snappyDecel,
-									extrapolateLeft: "clamp",
-									extrapolateRight: "clamp",
-								}),
-							}}
-						>
-							<AegisIcons.CpuNode size={22} color={COLORS.accent} />
-							<span
-								style={{
-									fontFamily: FONTS.mono,
-									fontSize: 20,
-									fontWeight: 700,
-									letterSpacing: "0.08em",
-									color: COLORS.accent,
-								}}
-							>
-								{"ARCHITECTURAL BLUEPRINT // TARGET 1 PRODUCTION"}
-							</span>
-						</div>
-
-						<StaggerText
-							text="Deterministic Trust for the MCP Supply Chain"
-							startFrame={10}
-							weight="heavy"
-							style={{
-								fontFamily: FONTS.display,
-								fontSize: 48,
-								fontWeight: 700,
-								letterSpacing: "-0.02em",
-								lineHeight: 1.12,
-								color: COLORS.text,
-							}}
-						/>
-					</div>
-
-					{/* Rapid 12-Frame Staggered 3-Pillar Cards */}
-					<div
+				{/* PHASE A: Full-Width Kinetic Typographic Strips (NO 3-card PPT grid!) */}
+				{stripsOpacity > 0.01 ? (
+					<AbsoluteFill
 						style={{
-							display: "grid",
-							gridTemplateColumns: "repeat(3, 1fr)",
-							gap: 24,
+							padding: "0 140px",
+							display: "flex",
+							flexDirection: "column",
+							justifyContent: "center",
+							gap: 34,
+							opacity: stripsOpacity,
 						}}
 					>
-						{PILLARS.map((pillar) => {
-							const enterFrame = pillarBaseFrame + pillar.staggerIndex * 12;
-							const cardSpring = spring({
-								frame: Math.max(0, frame - enterFrame),
+						{KINETIC_STRIPS.map((strip, idx) => {
+							const s = spring({
+								frame: Math.max(0, frame - strip.enterDelay),
 								fps,
-								config: SPRINGS.crisp,
+								config: SPRINGS.heavy,
 							});
-							const cardOpacity = interpolate(
+							const enterX = interpolate(s, [0, 1], [idx % 2 === 0 ? -120 : 120, 0], {
+								easing: EASINGS.snappyDecel,
+								extrapolateLeft: "clamp",
+								extrapolateRight: "clamp",
+							});
+							const exitX = interpolate(
+								stripsExitT,
+								[0, 1],
+								[0, idx % 2 === 0 ? 180 : -180],
+								{
+									easing: EASINGS.whipPan,
+									extrapolateLeft: "clamp",
+									extrapolateRight: "clamp",
+								},
+							);
+							const op = interpolate(
 								frame,
-								[enterFrame, enterFrame + 16],
+								[strip.enterDelay, strip.enterDelay + 14],
 								[0, 1],
 								{
 									easing: EASINGS.snappyDecel,
@@ -246,234 +182,145 @@ export const Scene06Outro: React.FC = () => {
 									extrapolateRight: "clamp",
 								},
 							);
-							const cardY = interpolate(cardSpring, [0, 1], [44, 0], {
-								easing: EASINGS.snappyDecel,
-								extrapolateLeft: "clamp",
-								extrapolateRight: "clamp",
-							});
 
 							return (
 								<div
-									key={pillar.id}
+									key={strip.num}
 									style={{
-										opacity: cardOpacity,
-										transform: `translateY(${cardY.toFixed(2)}px)`,
+										opacity: op,
+										transform: `translate3d(${(enterX + exitX).toFixed(2)}px, 0, 0)`,
+										paddingBottom: 24,
+										borderBottom: `1px solid ${COLORS.border}`,
 										display: "flex",
+										alignItems: "baseline",
+										justifyContent: "space-between",
+										gap: 32,
 									}}
 								>
-									<SpecularCard
-										accentColor={pillar.accent}
-										borderColor={`${pillar.accent}77`}
-										padding={26}
-										sweepDelay={enterFrame + 10}
-										sweepDuration={56}
+									<div
 										style={{
-											flex: 1,
 											display: "flex",
-											flexDirection: "column",
-											justifyContent: "space-between",
-											gap: 16,
+											alignItems: "baseline",
+											gap: 28,
 										}}
 									>
-										<div
+										<span
 											style={{
-												display: "flex",
-												justifyContent: "space-between",
-												alignItems: "center",
+												fontFamily: FONTS.mono,
+												fontSize: 24,
+												fontWeight: 700,
+												color: strip.accent,
+												...FONTS.tabularNums,
 											}}
 										>
-											<span
-												style={{
-													fontFamily: FONTS.mono,
-													fontSize: 19,
-													fontWeight: 700,
-													color: pillar.accent,
-												}}
-											>
-												{pillar.tag}
-											</span>
-											<span
-												style={{
-													fontFamily: FONTS.mono,
-													fontSize: 21,
-													fontWeight: 700,
-													color: COLORS.textMuted,
-													...FONTS.tabularNums,
-												}}
-											>
-												/{pillar.num}
-											</span>
-										</div>
-
-										<div
+											{strip.num}
+										</span>
+										<span
 											style={{
 												fontFamily: FONTS.display,
-												fontSize: 30,
+												fontSize: 58,
 												fontWeight: 700,
-												lineHeight: 1.2,
+												letterSpacing: "-0.025em",
 												color: COLORS.text,
 											}}
 										>
-											{pillar.title}
-										</div>
+											{strip.headline}
+										</span>
+									</div>
 
-										<div
-											style={{
-												fontFamily: FONTS.body,
-												fontSize: 21,
-												lineHeight: 1.48,
-												color: COLORS.textMuted,
-											}}
-										>
-											{pillar.detail}
-										</div>
-									</SpecularCard>
+									<span
+										style={{
+											fontFamily: FONTS.mono,
+											fontSize: 20,
+											color: COLORS.textMuted,
+										}}
+									>
+										{strip.sub}
+									</span>
 								</div>
 							);
 						})}
-					</div>
+					</AbsoluteFill>
+				) : null}
 
-					{/* Bottom AEGIS-MCP Shield SVG Lockup + Verified Summary */}
-					<div
+				{/* PHASE B: Full-Stage Custom Protocol Lattice Hero Reveal */}
+				{frame >= heroStart ? (
+					<AbsoluteFill
 						style={{
-							opacity: lockupOpacity,
-							transform: `translateY(${lockupY.toFixed(2)}px) scale(${lockupScale.toFixed(4)})`,
+							display: "flex",
+							flexDirection: "column",
+							alignItems: "center",
+							justifyContent: "center",
+							gap: 34,
+							opacity: heroOpacity,
 						}}
 					>
-						<SpecularCard
-							accentColor={COLORS.accent}
-							borderColor={`${COLORS.accent}88`}
-							backgroundColor={COLORS.surfaceElevated}
-							padding="28px 36px"
-							sweepDelay={lockupFrame + 120}
-							sweepDuration={110}
+						<BreathingFloat amplitude={3} speed={0.038} scalePulse={0.003}>
+							<AegisLockup
+								startFrame={heroStart}
+								markSize={156}
+								wordmarkSize={78}
+								color={COLORS.text}
+								accentColor={COLORS.accent}
+								glowColor={COLORS.accentGlow}
+								tagline="Deterministic Cryptographic Trust"
+							/>
+						</BreathingFloat>
+
+						{/* Hairline divider + verified telemetry footer */}
+						<div
+							style={{
+								width: 1020,
+								display: "flex",
+								flexDirection: "column",
+								alignItems: "center",
+								gap: 20,
+							}}
 						>
 							<div
 								style={{
+									width: `${dividerWidthPct.toFixed(1)}%`,
+									height: 1.5,
+									background: `linear-gradient(90deg, transparent 0%, ${COLORS.accent}99 35%, ${COLORS.clean} 65%, transparent 100%)`,
+								}}
+							/>
+
+							<div
+								style={{
+									opacity: footerOpacity,
+									transform: `translate3d(0, ${footerY.toFixed(2)}px, 0)`,
 									display: "flex",
 									alignItems: "center",
-									justifyContent: "space-between",
-									gap: 32,
+									justifyContent: "center",
+									whiteSpace: "nowrap",
+									gap: 20,
+									fontFamily: FONTS.mono,
+									fontSize: 17,
+									fontWeight: 600,
+									letterSpacing: "0.08em",
+									color: COLORS.textMuted,
+									...FONTS.tabularNums,
 								}}
 							>
-								<div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-									{/* Hero AEGIS-MCP Shield SVG Emblem */}
-									<svg width="92" height="92" viewBox="0 0 96 96" fill="none">
-										<title>AEGIS-MCP Shield Emblem</title>
-										<path
-											d="M48 8L14 22v26c0 21.5 14.5 39.2 34 44 19.5-4.8 34-22.5 34-44V22L48 8z"
-											fill="rgba(56, 189, 248, 0.12)"
-											stroke={COLORS.accent}
-											strokeWidth="3.5"
-											strokeLinejoin="round"
-											pathLength={1000}
-											strokeDasharray="1000"
-											strokeDashoffset={1000 * (1 - shieldOutlineProgress)}
-										/>
-										<path
-											d="M48 18L23 28.5V48c0 16 10.6 29.4 25 33.4 14.4-4 25-17.4 25-33.4V28.5L48 18z"
-											stroke={COLORS.clean}
-											strokeWidth="2"
-											strokeLinejoin="round"
-											opacity="0.78"
-										/>
-										<path
-											d="M35 49l9 9 18-19"
-											stroke={COLORS.clean}
-											strokeWidth="4.5"
-											strokeLinecap="round"
-											strokeLinejoin="round"
-											pathLength={1000}
-											strokeDasharray="1000"
-											strokeDashoffset={1000 * (1 - checkStrokeProgress)}
-										/>
-									</svg>
-
-									<div>
-										<div
-											style={{
-												fontFamily: FONTS.display,
-												fontSize: 60,
-												fontWeight: 800,
-												letterSpacing: "-0.02em",
-												lineHeight: 1.05,
-												color: COLORS.text,
-											}}
-										>
-											AEGIS-MCP
-										</div>
-										<div
-											style={{
-												fontFamily: FONTS.body,
-												fontSize: 24,
-												color: COLORS.textMuted,
-												marginTop: 6,
-											}}
-										>
-											Deterministic Cryptographic Trust &amp; Runtime Governance
-										</div>
-									</div>
-								</div>
-
-								<div
-									style={{
-										opacity: metricsBadgeOpacity,
-										display: "flex",
-										flexDirection: "column",
-										alignItems: "flex-end",
-										gap: 10,
-										fontFamily: FONTS.mono,
-										fontSize: 20,
-									}}
-								>
-									<div
-										style={{
-											padding: "8px 18px",
-											borderRadius: 999,
-											backgroundColor: `${COLORS.clean}20`,
-											border: `1.5px solid ${COLORS.clean}`,
-											color: COLORS.clean,
-											fontWeight: 700,
-											...FONTS.tabularNums,
-										}}
-									>
-										2,943 TESTS • 48/48 SLICES • $0 CLOUD
-									</div>
-									<div style={{ color: COLORS.textMuted }}>
-										Kiro CLI PreToolUse Hook Ready
-									</div>
-									<div
-										style={{
-											width: 240,
-											height: 4,
-											borderRadius: 999,
-											backgroundColor: COLORS.ground,
-											overflow: "hidden",
-										}}
-									>
-										<div
-											style={{
-												width: `${sealBarProgress.toFixed(1)}%`,
-												height: "100%",
-												backgroundColor: COLORS.clean,
-											}}
-										/>
-									</div>
-								</div>
+								<span style={{ color: COLORS.clean }}>2,943 TESTS</span>
+								<span style={{ opacity: 0.35 }}>•</span>
+								<span style={{ color: COLORS.text }}>48/48 SLICES</span>
+								<span style={{ opacity: 0.35 }}>•</span>
+								<span style={{ color: COLORS.accent }}>$0 LOCAL</span>
+								<span style={{ opacity: 0.35 }}>•</span>
+								<span>KIRO PRETOOLUSE READY</span>
 							</div>
-						</SpecularCard>
-					</div>
-				</AbsoluteFill>
+						</div>
+					</AbsoluteFill>
+				) : null}
 			</CameraRig>
 
-			<HudOverlay
+			<ChapterChrome
 				sceneIndex={SCENES.outro.index}
 				sceneTitle={SCENES.outro.title}
 				globalStartFrame={SCENES.outro.start}
-				accentColor={frame >= lockupFrame ? COLORS.clean : COLORS.accent}
-				statusTag={
-					frame >= lockupFrame ? "LOCKUP // AEGIS_MCP" : "BLUEPRINT // SUMMARY"
-				}
+				accentColor={frame >= heroStart ? COLORS.clean : COLORS.accent}
+				hideHeader={true}
 			/>
 		</StageFrame>
 	);

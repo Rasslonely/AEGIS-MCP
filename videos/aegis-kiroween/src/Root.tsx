@@ -1,3 +1,4 @@
+import "./fonts";
 import type React from "react";
 import { Composition } from "remotion";
 import { AegisDemoVideo } from "./AegisDemoVideo";

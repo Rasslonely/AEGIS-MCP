@@ -22,3 +22,24 @@ dist/
 
 # Kiro CLI runner scratch state (briefs, NDJSON logs, credit ledger)
 .kiro-runner/
+
+# Local test caches, diagram staging, and installed third-party skills (regenerated from skills-lock.json)
+.archify/
+.vitest/
+test-results/
+.planning/.agy_cache/
+.agents/skills/archify/
+.agents/skills/earshot/
+.agents/skills/openverse-sfx/
+.agents/skills/remotion-motion-graphics/
+
+# Personal / private documents (keep locally on disk, never publish)
+docs/KIROWEEN_SUBMISSION.md
+Proyek AEGIS-MCP.md
+prd_aegis_mcp.md
+
+# Local proof exports and draft logo explorations
+exports/aegis-mcp-proof.mp4
+exports/proof-data.json
+exports/logos/aegis-0*.svg
+exports/logos/index.html
