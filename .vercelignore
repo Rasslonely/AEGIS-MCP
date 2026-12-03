@@ -1,0 +1,16 @@
+node_modules/
+dist/
+videos/
+exports/
+.archify/
+.planning/
+.kiro-runner/
+.vitest/
+test-results/
+.git/
+*.mp4
+*.wav
+*.db
+*.sqlite
+*.log
+.env*

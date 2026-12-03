@@ -44,3 +44,6 @@ exports/proof-data.json
 exports/logos/aegis-0*.svg
 exports/logos/index.html
 exports/devpost-gallery/
+
+# Vercel deployment link cache
+.vercel/
