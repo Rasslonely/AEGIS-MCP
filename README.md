@@ -239,7 +239,7 @@ Verified on the current working tree:
 
 ## Demo Video & Open Assets
 
-- **Demo Video (< 3 min):** Rendered at `1920x1080`, `60fps` (`118.53s` / `7,112` frames) to `videos/aegis-kiroween/out/aegis-mcp-demo-v3.mp4` (built via `npm --prefix videos/aegis-kiroween run build`) with native US English neural narration (ChatterboxTTS + Whisper ASR verification), custom Protocol Lattice vector animation, synthesized `Earshot` SFX, and CC0 Openverse instrumental music (`-16.0 LUFS`, `-4.5 dBTP`).
+- **Demo Video (< 3 min):** Rendered at `1920x1080`, `60fps` (`118.93s` / `7,136` frames) to `videos/aegis-kiroween/out/aegis-mcp-demo-v3.mp4` (built via `npm --prefix videos/aegis-kiroween run build`) with native US English neural narration (ChatterboxTTS + Whisper ASR verification), custom Protocol Lattice vector animation, synthesized `Earshot` SFX, and CC0 Openverse instrumental music (`-16.06 LUFS`, `-4.40 dBTP`).
 - **Audio Attributions:** Full CC0 licensing & attributions recorded in [`videos/aegis-kiroween/public/sfx/credits.txt`](videos/aegis-kiroween/public/sfx/credits.txt).
 - **Architecture Diagrams:** Generated with [`tt-a1i/archify`](https://github.com/tt-a1i/archify) (`Apache-2.0`) and visually audited on GitHub dark/light backgrounds.
 

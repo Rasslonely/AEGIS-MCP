@@ -25,7 +25,7 @@ export interface SceneTiming {
 }
 
 export const VO_FPS = 60 as const;
-export const VO_TOTAL_FRAMES = 7112 as const;
+export const VO_TOTAL_FRAMES = 7136 as const;
 
 export const VO_SCENES = {
 	"hook": {
@@ -43,44 +43,44 @@ export const VO_SCENES = {
 		"label": "02 / ARCHITECTURE",
 		"title": "3D Isometric Glass-Box Pipeline",
 		"start": 1356,
-		"duration": 1438,
-		"end": 2794
+		"duration": 1468,
+		"end": 2824
 	},
 	"howToUse": {
 		"id": "03-how-to-use",
 		"index": 3,
 		"label": "03 / WORKFLOW",
 		"title": "3-Step Setup & PreToolUse Intercept",
-		"start": 2794,
-		"duration": 950,
-		"end": 3744
+		"start": 2824,
+		"duration": 944,
+		"end": 3768
 	},
 	"splitAttack": {
 		"id": "04-split-attack",
 		"index": 4,
 		"label": "04 / ENFORCEMENT",
 		"title": "Spotlight Split-Screen & 1-Shot Nonce",
-		"start": 3744,
+		"start": 3768,
 		"duration": 1578,
-		"end": 5322
+		"end": 5346
 	},
 	"crucibleProof": {
 		"id": "05-crucible-proof",
 		"index": 5,
 		"label": "05 / VERIFICATION",
 		"title": "Offline Crucible & Loopback Console",
-		"start": 5322,
+		"start": 5346,
 		"duration": 1228,
-		"end": 6550
+		"end": 6574
 	},
 	"outro": {
 		"id": "06-outro",
 		"index": 6,
 		"label": "06 / BLUEPRINT",
 		"title": "Deterministic Trust Lockup",
-		"start": 6550,
+		"start": 6574,
 		"duration": 562,
-		"end": 7112
+		"end": 7136
 	}
 } as const satisfies Record<
 	"hook" | "architecture" | "howToUse" | "splitAttack" | "crucibleProof" | "outro",
@@ -132,13 +132,13 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"scene": "architecture",
 		"file": "vo/s02_b01.m4a",
 		"caption": "AEGIS-MCP runs on your local loopback boundary as a single zero-trust proxy — zero cloud exfiltration.",
-		"durationSec": 6.3,
-		"audioFrames": 378,
+		"durationSec": 6.8,
+		"audioFrames": 408,
 		"padAfterFrames": 14,
 		"startFrame": 1356,
-		"endFrame": 1734,
+		"endFrame": 1764,
 		"localStartFrame": 0,
-		"localEndFrame": 378
+		"localEndFrame": 408
 	},
 	{
 		"id": "s02_b02",
@@ -148,10 +148,10 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 10.3,
 		"audioFrames": 618,
 		"padAfterFrames": 14,
-		"startFrame": 1748,
-		"endFrame": 2366,
-		"localStartFrame": 392,
-		"localEndFrame": 1010
+		"startFrame": 1778,
+		"endFrame": 2396,
+		"localStartFrame": 422,
+		"localEndFrame": 1040
 	},
 	{
 		"id": "s02_b03",
@@ -161,23 +161,23 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 6.6,
 		"audioFrames": 396,
 		"padAfterFrames": 18,
-		"startFrame": 2380,
-		"endFrame": 2776,
-		"localStartFrame": 1024,
-		"localEndFrame": 1420
+		"startFrame": 2410,
+		"endFrame": 2806,
+		"localStartFrame": 1054,
+		"localEndFrame": 1450
 	},
 	{
 		"id": "s03_b01",
 		"scene": "howToUse",
 		"file": "vo/s03_b01.m4a",
 		"caption": "Three local commands: init keys, review non-destructive catalog diff, and launch the zero-trust loopback proxy.",
-		"durationSec": 7.3,
-		"audioFrames": 438,
+		"durationSec": 7.2,
+		"audioFrames": 432,
 		"padAfterFrames": 14,
-		"startFrame": 2794,
-		"endFrame": 3232,
+		"startFrame": 2824,
+		"endFrame": 3256,
 		"localStartFrame": 0,
-		"localEndFrame": 438
+		"localEndFrame": 432
 	},
 	{
 		"id": "s03_b02",
@@ -187,10 +187,10 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 8,
 		"audioFrames": 480,
 		"padAfterFrames": 18,
-		"startFrame": 3246,
-		"endFrame": 3726,
-		"localStartFrame": 452,
-		"localEndFrame": 932
+		"startFrame": 3270,
+		"endFrame": 3750,
+		"localStartFrame": 446,
+		"localEndFrame": 926
 	},
 	{
 		"id": "s04_b01",
@@ -200,8 +200,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 6.7,
 		"audioFrames": 402,
 		"padAfterFrames": 14,
-		"startFrame": 3744,
-		"endFrame": 4146,
+		"startFrame": 3768,
+		"endFrame": 4170,
 		"localStartFrame": 0,
 		"localEndFrame": 402
 	},
@@ -213,8 +213,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 6.4,
 		"audioFrames": 384,
 		"padAfterFrames": 14,
-		"startFrame": 4160,
-		"endFrame": 4544,
+		"startFrame": 4184,
+		"endFrame": 4568,
 		"localStartFrame": 416,
 		"localEndFrame": 800
 	},
@@ -226,8 +226,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 7.5,
 		"audioFrames": 450,
 		"padAfterFrames": 14,
-		"startFrame": 4558,
-		"endFrame": 5008,
+		"startFrame": 4582,
+		"endFrame": 5032,
 		"localStartFrame": 814,
 		"localEndFrame": 1264
 	},
@@ -239,8 +239,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 4.7,
 		"audioFrames": 282,
 		"padAfterFrames": 18,
-		"startFrame": 5022,
-		"endFrame": 5304,
+		"startFrame": 5046,
+		"endFrame": 5328,
 		"localStartFrame": 1278,
 		"localEndFrame": 1560
 	},
@@ -252,8 +252,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 5.3,
 		"audioFrames": 318,
 		"padAfterFrames": 14,
-		"startFrame": 5322,
-		"endFrame": 5640,
+		"startFrame": 5346,
+		"endFrame": 5664,
 		"localStartFrame": 0,
 		"localEndFrame": 318
 	},
@@ -265,8 +265,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 7.8,
 		"audioFrames": 468,
 		"padAfterFrames": 14,
-		"startFrame": 5654,
-		"endFrame": 6122,
+		"startFrame": 5678,
+		"endFrame": 6146,
 		"localStartFrame": 332,
 		"localEndFrame": 800
 	},
@@ -278,8 +278,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 6.6,
 		"audioFrames": 396,
 		"padAfterFrames": 18,
-		"startFrame": 6136,
-		"endFrame": 6532,
+		"startFrame": 6160,
+		"endFrame": 6556,
 		"localStartFrame": 814,
 		"localEndFrame": 1210
 	},
@@ -291,8 +291,8 @@ export const VO_BEATS: readonly VoBeatEntry[] = [
 		"durationSec": 7.2,
 		"audioFrames": 432,
 		"padAfterFrames": 130,
-		"startFrame": 6550,
-		"endFrame": 6982,
+		"startFrame": 6574,
+		"endFrame": 7006,
 		"localStartFrame": 0,
 		"localEndFrame": 432
 	}
