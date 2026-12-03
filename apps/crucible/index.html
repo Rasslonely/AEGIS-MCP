@@ -3,9 +3,15 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="AEGIS-MCP Browser Crucible: offline manifest inspector, synthetic fixture runner, and Ed25519 public receipt verifier." />
-		<title>AEGIS-MCP Crucible: Browser Inspection and Receipt Verifier</title>
-		<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f14'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.7-9 11-5.2-1.3-9-5.5-9-11V9l9-4z' fill='none' stroke='%2338bdf8' stroke-width='2.5'/%3E%3C/svg%3E" />
+		<meta
+			name="description"
+			content="AEGIS-MCP Browser Crucible: offline manifest inspector, synthetic attack lab, canonical approval gate, and Ed25519 receipt verifier."
+		/>
+		<title>AEGIS-MCP Crucible: Offline MCP Governance &amp; Receipt Verifier</title>
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none'%3E%3Crect width='100' height='100' rx='22' fill='%23070a0f'/%3E%3Cpath d='M 50 18 L 77 34 V 66 L 50 82 L 23 66 V 44' stroke='%2338bdf8' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M 38 42 L 54 58 L 62 38' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='38' cy='42' r='5' fill='%2338bdf8'/%3E%3Ccircle cx='54' cy='58' r='6' fill='%2334d399'/%3E%3Ccircle cx='62' cy='38' r='4' fill='%2338bdf8'/%3E%3C/svg%3E"
+		/>
 		<link rel="stylesheet" href="./src/styles.css" />
 	</head>
 	<body>
@@ -13,195 +19,342 @@
 
 		<header class="site-header">
 			<div class="header-inner">
-				<div class="brand-block">
-					<h1>AEGIS-MCP Crucible: Manifest Inspection and Receipt Verifier</h1>
-					<p class="lab-notice">
-						Synthetic laboratory: not OS isolation. All inspection runs in browser workers with zero host authority, zero persistent trust, and no external network calls.
-					</p>
+				<div class="brand-cluster">
+					<div class="brand-lockup">
+						<span class="brand-mark" aria-hidden="true">
+							<svg viewBox="0 0 100 100" fill="none">
+								<title>AEGIS-MCP Protocol Lattice</title>
+								<path
+									d="M 50 18 L 77 34 V 66 L 50 82 L 23 66 V 44"
+									stroke="currentColor"
+									stroke-width="4.5"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+								<path
+									d="M 38 42 L 54 58 L 62 38"
+									stroke="currentColor"
+									stroke-width="3.8"
+									stroke-linecap="round"
+									stroke-linejoin="round"
+								/>
+								<circle cx="38" cy="42" r="5" fill="currentColor" />
+								<circle cx="54" cy="58" r="6" fill="currentColor" />
+								<circle cx="62" cy="38" r="4" fill="currentColor" />
+							</svg>
+						</span>
+						<div class="brand-titles">
+							<div class="brand-name-row">
+								<span class="brand-name">AEGIS-MCP Crucible</span>
+								<span class="csp-pill">Offline CSP: connect-src 'none'</span>
+							</div>
+							<p class="lab-notice">
+								Synthetic laboratory: not OS isolation. All inspection and Ed25519 cryptography execute locally inside isolated browser workers with zero host authority.
+							</p>
+						</div>
+					</div>
 				</div>
+
 				<nav class="header-nav" aria-label="Crucible sections">
-					<a href="#section-editor">Manifest Editor</a>
-					<a href="#section-diff">Escaped Diff</a>
-					<a href="#section-timeline">Trust Timeline</a>
-					<a href="#section-approval">Approval Simulator</a>
-					<a href="#section-verifier">Receipt Verifier</a>
+					<a class="nav-pill nav-pill-active" href="#main-workbench" data-bento-nav="all">Overview</a>
+					<a class="nav-pill" href="#section-editor" data-bento-nav="section-editor">Manifest Lab</a>
+					<a class="nav-pill" href="#section-diff" data-bento-nav="section-diff">Escaped Diff</a>
+					<a class="nav-pill" href="#section-approval" data-bento-nav="section-approval">Approval Gate</a>
+					<a class="nav-pill" href="#section-verifier" data-bento-nav="section-verifier">Receipt Verifier</a>
+					<a class="nav-pill" href="#section-timeline" data-bento-nav="section-timeline">Audit Timeline</a>
 				</nav>
 			</div>
-			<div class="status-bar" role="status" aria-live="polite" id="status-live">
-				Idle: ready to inspect a manifest, run a synthetic fixture, or verify a signed receipt.
+
+			<div class="status-strip">
+				<div class="status-strip-inner">
+					<span class="status-dot" aria-hidden="true"></span>
+					<div class="status-bar" role="status" aria-live="polite" id="status-live">
+						Ready: choose a live attack scenario below, inspect a manifest, or generate and verify an Ed25519 receipt.
+					</div>
+				</div>
 			</div>
 		</header>
 
 		<main id="main-workbench" class="workbench">
-			<section class="summary-band" aria-label="Volatile workbench telemetry">
-				<article class="metric-card">
-					<h2 class="metric-label">Trust Mode</h2>
-					<p class="metric-value" id="metric-trust-mode">STRICT_REVIEW (volatile)</p>
+			<section class="bento-row bento-hero" aria-label="Crucible overview and live telemetry">
+				<article class="bento-card bento-glass bento-hero-lead">
+					<div class="hero-copy">
+						<h1>Stop the MCP Lethal Trifecta before tools run.</h1>
+						<p class="hero-sub">
+							Inspect AI agent tool manifests for hidden Unicode spoofs and rug-pulls, test canonical 1-shot approvals, and verify Ed25519 receipts offline. Click any scenario to run it live:
+						</p>
+					</div>
+
+					<div class="scenario-grid">
+						<button type="button" class="scenario-btn" data-preset="unicode" id="btn-preset-unicode">
+							<span class="scenario-head">
+								<span class="scenario-title">Cyrillic Homoglyph Spoof</span>
+								<span class="scenario-tag tag-warn">UTR #39</span>
+							</span>
+							<span class="scenario-desc">Detects Cyrillic U+0430 and invisible ZWSP characters masquerading in tool definitions.</span>
+						</button>
+
+						<button type="button" class="scenario-btn" data-preset="rug-pull" id="btn-preset-rugpull">
+							<span class="scenario-head">
+								<span class="scenario-title">Catalog Schema Rug-Pull</span>
+								<span class="scenario-tag tag-deny">Drift</span>
+							</span>
+							<span class="scenario-desc">Catches silent description and outbound URL drift between reviewed baseline and candidate JSON.</span>
+						</button>
+
+						<button type="button" class="scenario-btn" data-preset="schema-dos" id="btn-preset-schemados">
+							<span class="scenario-head">
+								<span class="scenario-title">Deep Schema &amp; Ref DoS</span>
+								<span class="scenario-tag tag-deny">Worker</span>
+							</span>
+							<span class="scenario-desc">Blocks malicious external schema references inside a killable isolated schema worker.</span>
+						</button>
+
+						<button type="button" class="scenario-btn" data-preset="taint-sink" id="btn-preset-taintsink">
+							<span class="scenario-head">
+								<span class="scenario-title">Tainted Read to Sink Exfil</span>
+								<span class="scenario-tag tag-taint">Monotonic</span>
+							</span>
+							<span class="scenario-desc">Locks session taint after untrusted input and blocks outbound calls until 1-shot human approval.</span>
+						</button>
+					</div>
 				</article>
-				<article class="metric-card">
-					<h2 class="metric-label">Context Taint</h2>
-					<p class="metric-value" id="metric-taint-state">CLEAN (seq 0)</p>
-				</article>
-				<article class="metric-card">
-					<h2 class="metric-label">Last Decision</h2>
-					<p class="metric-value" id="metric-last-decision">
-						<span class="decision-badge" data-decision="PENDING">[Pending]</span>
-					</p>
-				</article>
+
+				<aside class="bento-card bento-glass bento-telemetry" aria-label="Volatile workbench telemetry">
+					<div class="card-head">
+						<div>
+							<h2 class="card-title">Live Security Telemetry</h2>
+							<p class="card-subtitle">Session state updated monotonically across gate decisions.</p>
+						</div>
+						<button type="button" id="btn-reset" class="btn btn-subtle">
+							Reset state (demo-only)
+						</button>
+					</div>
+
+					<div class="telemetry-cluster">
+						<div class="telemetry-tile">
+							<h3 class="metric-label">Trust Mode</h3>
+							<p class="metric-value" id="metric-trust-mode">STRICT_REVIEW (volatile)</p>
+							<p class="metric-hint">Annotations are treated as hints; signed policy gates every call.</p>
+						</div>
+
+						<div class="telemetry-tile" id="tile-taint-state">
+							<h3 class="metric-label">Context Taint</h3>
+							<p class="metric-value" id="metric-taint-state">CLEAN (seq 0)</p>
+							<p class="metric-hint">Once tainted by untrusted content, context never auto-clears in-run.</p>
+						</div>
+
+						<div class="telemetry-tile">
+							<h3 class="metric-label">Last Verdict</h3>
+							<p class="metric-value" id="metric-last-decision">
+								<span class="decision-badge" data-decision="PENDING">[Pending]</span>
+							</p>
+							<p class="metric-hint">Latest cryptographic gate decision across inspection or verification.</p>
+						</div>
+					</div>
+				</aside>
 			</section>
 
-			<section id="section-editor" class="panel" aria-labelledby="heading-editor">
-				<div class="panel-head">
-					<h2 id="heading-editor">Manifest Editor and Synthetic Fixture Runner</h2>
-					<button type="button" id="btn-reset" class="btn btn-secondary">
-						Reset volatile state (demo-only)
-					</button>
-				</div>
-
-				<div class="controls-row">
-					<div class="field-group">
-						<label for="fixture-select">Synthetic Fixture</label>
-						<select id="fixture-select" name="fixture-select">
-							<option value="FIXTURE-0001">FIXTURE-0001: catalog-rug-pull</option>
-							<option value="FIXTURE-0002">FIXTURE-0002: inline-code-launch-rejection</option>
-							<option value="FIXTURE-0003">FIXTURE-0003: unicode-confusion</option>
-							<option value="FIXTURE-0004">FIXTURE-0004: schema-depth-ref-dos</option>
-							<option value="FIXTURE-0005">FIXTURE-0005: tainted-read-to-sink</option>
-							<option value="FIXTURE-0006">FIXTURE-0006: approval-replay-mutation</option>
-							<option value="FIXTURE-0007">FIXTURE-0007: mrtr-spoofing</option>
-							<option value="FIXTURE-0008">FIXTURE-0008: receipt-tamper</option>
-						</select>
+			<section class="bento-row bento-lab" aria-label="Manifest inspection and timeline">
+				<section id="section-editor" class="bento-card bento-glass bento-lab-main" aria-labelledby="heading-editor">
+					<div class="card-head">
+						<div>
+							<h2 id="heading-editor" class="card-title">Manifest Inspector &amp; Attack Lab</h2>
+							<p class="card-subtitle">Compare baseline and candidate MCP catalogs side-by-side inside bounded worker parsers.</p>
+						</div>
 					</div>
 
-					<div class="field-group field-narrow">
-						<label for="fixture-seed">Deterministic Seed</label>
-						<input id="fixture-seed" name="fixture-seed" type="number" min="0" max="4294967295" value="42" />
+					<div class="controls-row">
+						<div class="field-group">
+							<label for="fixture-select">Attack Fixture Suite</label>
+							<select id="fixture-select" name="fixture-select">
+								<option value="FIXTURE-0001">FIXTURE-0001: catalog-rug-pull</option>
+								<option value="FIXTURE-0002">FIXTURE-0002: inline-code-launch-rejection</option>
+								<option value="FIXTURE-0003">FIXTURE-0003: unicode-confusion</option>
+								<option value="FIXTURE-0004">FIXTURE-0004: schema-depth-ref-dos</option>
+								<option value="FIXTURE-0005">FIXTURE-0005: tainted-read-to-sink</option>
+								<option value="FIXTURE-0006">FIXTURE-0006: approval-replay-mutation</option>
+								<option value="FIXTURE-0007">FIXTURE-0007: mrtr-spoofing</option>
+								<option value="FIXTURE-0008">FIXTURE-0008: receipt-tamper</option>
+							</select>
+						</div>
+
+						<div class="field-group field-narrow">
+							<label for="fixture-seed">Deterministic Seed</label>
+							<input id="fixture-seed" name="fixture-seed" type="number" min="0" max="4294967295" value="42" />
+						</div>
+
+						<div class="action-group">
+							<button type="button" id="btn-run-fixture" class="btn btn-primary">
+								Run Fixture
+							</button>
+							<button type="button" id="btn-inspect" class="btn btn-secondary">
+								Inspect Manifest
+							</button>
+							<button type="button" id="btn-diff" class="btn btn-subtle">
+								Compute Escaped Diff
+							</button>
+						</div>
 					</div>
 
-					<div class="action-group">
-						<button type="button" id="btn-run-fixture" class="btn btn-primary">
-							Run Fixture
-						</button>
-						<button type="button" id="btn-inspect" class="btn btn-primary">
-							Inspect Manifest
-						</button>
-						<button type="button" id="btn-diff" class="btn btn-secondary">
-							Compute Escaped Diff
-						</button>
-					</div>
-				</div>
+					<div class="editor-grid">
+						<div class="code-well">
+							<div class="code-well-head">
+								<label for="baseline-editor">Baseline Catalog JSON (reviewed lock baseline)</label>
+								<span class="file-chip">baseline.json</span>
+							</div>
+							<textarea id="baseline-editor" rows="11" spellcheck="false"></textarea>
+						</div>
 
-				<div class="editor-grid">
-					<div class="field-group">
-						<label for="baseline-editor">Baseline Catalog JSON (for non-destructive diff)</label>
-						<textarea id="baseline-editor" rows="10" spellcheck="false"></textarea>
+						<div class="code-well">
+							<div class="code-well-head">
+								<label for="manifest-editor">Candidate Manifest JSON (max 1 MiB, parseBounded)</label>
+								<span class="file-chip">candidate.json</span>
+							</div>
+							<textarea id="manifest-editor" rows="11" spellcheck="false"></textarea>
+						</div>
 					</div>
-					<div class="field-group">
-						<label for="manifest-editor">Candidate Manifest JSON (max 1 MiB, parsed with parseBounded)</label>
-						<textarea id="manifest-editor" rows="10" spellcheck="false"></textarea>
-					</div>
-				</div>
 
-				<section class="output-block" id="inspect-output" aria-label="Manifest inspection result">
-					<p class="muted-note">No inspection executed yet.</p>
+					<section class="output-block" id="inspect-output" aria-label="Manifest inspection result">
+						<p class="muted-note">Select a scenario pill above or click Run Fixture / Inspect Manifest to view structured gate findings.</p>
+					</section>
 				</section>
-			</section>
 
-			<section id="section-diff" class="panel" aria-labelledby="heading-diff">
-				<h2 id="heading-diff">Escaped Non-Destructive Diff</h2>
-				<p class="panel-desc">
-					Compares baseline and candidate JSON using deterministic RFC 6901 pointers. Raw characters are never normalized or interpreted as HTML.
-				</p>
-				<section class="output-block" id="diff-output" aria-label="Escaped JSON diff output">
-					<p class="muted-note">Run Inspect or Compute Escaped Diff to view structural changes.</p>
-				</section>
-			</section>
+				<div class="bento-lab-rail">
+					<section id="section-diff" class="bento-card bento-glass" aria-labelledby="heading-diff">
+						<div class="card-head-compact">
+							<h2 id="heading-diff" class="card-title">Escaped Non-Destructive Diff</h2>
+							<p class="card-subtitle">Deterministic RFC 6901 pointers. Raw characters stay escaped and never execute as HTML.</p>
+						</div>
+						<section class="output-block output-scroll" id="diff-output" aria-label="Escaped JSON diff output">
+							<p class="muted-note">Click Compute Escaped Diff or pick a preset to highlight structural mutations.</p>
+						</section>
+					</section>
 
-			<section id="section-timeline" class="panel" aria-labelledby="heading-timeline">
-				<h2 id="heading-timeline">Trust Mode and Monotonic Execution Context Timeline</h2>
-				<p class="panel-desc">
-					Monotonic taint is never automatically cleared. Resetting clears only volatile synthetic lab state.
-				</p>
-				<ol class="timeline-list" id="timeline-list" aria-label="Execution timeline events"></ol>
-			</section>
-
-			<section id="section-approval" class="panel" aria-labelledby="heading-approval">
-				<h2 id="heading-approval">Canonical Argument Approval Simulator</h2>
-				<p class="panel-desc">
-					Binds a single-use synthetic approval to the exact RFC 8785 canonical bytes and SHA-256 digest. Replays or mutated arguments are rejected.
-				</p>
-
-				<div class="controls-row">
-					<div class="field-group">
-						<label for="approval-tool">Tool Name</label>
-						<input id="approval-tool" type="text" value="fs.write" />
-					</div>
-					<div class="field-group field-wide">
-						<label for="approval-args">Tool Arguments JSON</label>
-						<textarea id="approval-args" rows="3" spellcheck="false">{"path":"/workspace/demo.txt","mode":"append"}</textarea>
-					</div>
-				</div>
-
-				<div class="action-group">
-					<button type="button" id="btn-issue-approval" class="btn btn-primary">
-						Issue Single-Use Approval
-					</button>
-					<button type="button" id="btn-consume-approval" class="btn btn-secondary">
-						Execute with Current Arguments
-					</button>
-				</div>
-
-				<div class="output-block">
-					<p class="mono-line">
-						<strong>Bound Canonical Digest:</strong>
-						<span id="approval-digest">none</span>
-					</p>
-					<section id="approval-output" aria-label="Approval simulation result">
-						<p class="muted-note">Issue an approval to bind canonical arguments.</p>
+					<section id="section-timeline" class="bento-card bento-glass" aria-labelledby="heading-timeline">
+						<div class="card-head-compact">
+							<h2 id="heading-timeline" class="card-title">Monotonic Execution Timeline</h2>
+							<p class="card-subtitle">Ordered trace of inspections, fixture gates, approvals, and receipt verifications.</p>
+						</div>
+						<p class="muted-note timeline-empty" id="timeline-empty">
+							No events yet. Trigger a fixture, inspection, or approval to trace session transitions.
+						</p>
+						<ol class="timeline-list" id="timeline-list" aria-label="Execution timeline events"></ol>
 					</section>
 				</div>
 			</section>
 
-			<section id="section-verifier" class="panel" aria-labelledby="heading-verifier">
-				<h2 id="heading-verifier">Offline Public Receipt Verifier</h2>
-				<p class="panel-desc">
-					Supply the receipt and the trusted Ed25519 SPKI public key through separate channels. Keys embedded inside a receipt are never trusted.
-				</p>
-
-				<div class="controls-row">
-					<div class="field-group">
-						<label for="receipt-file">Upload Public Receipt JSON (max 8 MiB)</label>
-						<input id="receipt-file" type="file" accept=".json,application/json" />
+			<section class="bento-row bento-crypto" aria-label="Canonical approval simulator and receipt verifier">
+				<section id="section-approval" class="bento-card bento-glass bento-approval" aria-labelledby="heading-approval">
+					<div class="card-head-compact">
+						<h2 id="heading-approval" class="card-title">Canonical Argument Approval Gate</h2>
+						<p class="card-subtitle">
+							Binds a 1-shot approval nonce to exact RFC 8785 canonical JSON bytes and SHA-256 digest. Replays or mutated parameters fail closed.
+						</p>
 					</div>
-					<div class="field-group field-wide">
-						<label for="trusted-key-input">Separately Pinned Trusted Ed25519 SPKI (base64url)</label>
-						<input id="trusted-key-input" type="text" autocomplete="off" spellcheck="false" placeholder="Paste base64url-encoded Ed25519 SPKI key" />
+
+					<div class="quick-demo-row">
+						<button type="button" class="chip-btn" id="btn-demo-reorder">Test Key Reorder (Valid)</button>
+						<button type="button" class="chip-btn" id="btn-demo-mutate">Test Path Tamper (Blocked)</button>
+						<button type="button" class="chip-btn" id="btn-demo-replay">Test Nonce Replay (Blocked)</button>
 					</div>
-				</div>
 
-				<div class="field-group">
-					<label for="receipt-input">Public Receipt JSON Text</label>
-					<textarea id="receipt-input" rows="8" spellcheck="false"></textarea>
-				</div>
+					<div class="approval-grid">
+						<div class="field-group">
+							<label for="approval-tool">Tool Name</label>
+							<input id="approval-tool" type="text" value="fs.write" />
+						</div>
+						<div class="field-group field-wide">
+							<label for="approval-args">Tool Arguments JSON</label>
+							<textarea id="approval-args" rows="3" spellcheck="false">{"path":"/workspace/demo.txt","mode":"append"}</textarea>
+						</div>
+					</div>
 
-				<div class="action-group">
-					<button type="button" id="btn-verify" class="btn btn-primary">
-						Verify Receipt Against Pinned Key
-					</button>
-				</div>
+					<div class="action-group">
+						<button type="button" id="btn-issue-approval" class="btn btn-primary">
+							Issue Single-Use Approval
+						</button>
+						<button type="button" id="btn-consume-approval" class="btn btn-secondary">
+							Execute with Current Arguments
+						</button>
+					</div>
 
-				<section class="output-block" id="verify-output" aria-label="Receipt verification report">
-					<p class="muted-note">
-						No external freshness anchor (NOT_EXTERNALLY_ANCHORED): verification checks signature and hash-chain validity under the separately pinned key only.
-					</p>
+					<div class="output-block">
+						<p class="mono-line digest-pill">
+							<strong>Bound Canonical Digest:</strong>
+							<span id="approval-digest">none</span>
+						</p>
+						<section id="approval-output" aria-label="Approval simulation result">
+							<p class="muted-note">Issue an approval or click a quick test above to verify RFC 8785 digest binding.</p>
+						</section>
+					</div>
+				</section>
+
+				<section id="section-verifier" class="bento-card bento-glass bento-verifier" aria-labelledby="heading-verifier">
+					<div class="card-head-compact">
+						<h2 id="heading-verifier" class="card-title">Offline Ed25519 Receipt Verifier</h2>
+						<p class="card-subtitle">
+							Supply the receipt and pinned Ed25519 SPKI key separately. Keys embedded inside a receipt are never trusted.
+						</p>
+					</div>
+
+					<div class="quick-demo-row">
+						<button type="button" class="chip-btn chip-accent" id="btn-demo-valid-receipt">Generate &amp; Verify Valid Receipt</button>
+						<button type="button" class="chip-btn" id="btn-demo-tamper-receipt">Tamper 1 Byte (Detect)</button>
+						<button type="button" class="chip-btn" id="btn-demo-spoof-key">Test Embedded-Key Spoof</button>
+					</div>
+
+					<div class="verifier-controls">
+						<label class="dropzone" for="receipt-file" id="receipt-dropzone">
+							<span class="dropzone-title" id="dropzone-label">Upload or drop public receipt JSON (max 8 MiB)</span>
+							<span class="dropzone-action">Choose file</span>
+							<input id="receipt-file" class="sr-file-input" type="file" accept=".json,application/json" />
+						</label>
+
+						<div class="field-group field-wide">
+							<label for="trusted-key-input">Separately Pinned Trusted Ed25519 SPKI (base64url)</label>
+							<input
+								id="trusted-key-input"
+								type="text"
+								autocomplete="off"
+								spellcheck="false"
+								placeholder="Paste base64url Ed25519 SPKI key or click Generate Valid Receipt"
+							/>
+						</div>
+					</div>
+
+					<div class="code-well">
+						<div class="code-well-head">
+							<label for="receipt-input">Public Receipt JSON Text</label>
+							<span class="file-chip">aegis-receipt.json</span>
+						</div>
+						<textarea id="receipt-input" rows="7" spellcheck="false" placeholder="Paste exported aegis-receipt.json or generate a live signed WebCrypto sample above"></textarea>
+					</div>
+
+					<div class="action-group">
+						<button type="button" id="btn-verify" class="btn btn-primary">
+							Verify Receipt Against Pinned Key
+						</button>
+					</div>
+
+					<section class="chain-visual" id="verify-chain-visual" aria-label="Hash chain integrity breakdown"></section>
+
+					<section class="output-block" id="verify-output" aria-label="Receipt verification report">
+						<p class="muted-note">
+							No external freshness anchor (NOT_EXTERNALLY_ANCHORED): verification checks signature and hash-chain validity under the separately pinned key only.
+						</p>
+					</section>
 				</section>
 			</section>
 		</main>
 
 		<footer class="site-footer">
-			<p>
-				AEGIS-MCP Browser Crucible. Synthetic browser lab with zero host access, zero persistent trust, and no external freshness anchor.
-			</p>
+			<div class="footer-inner">
+				<p>
+					AEGIS-MCP Browser Crucible. Synthetic browser lab with zero host access, zero persistent trust, and no external freshness anchor.
+				</p>
+				<span class="footer-meta">WebCrypto Ed25519 + SHA-256 · CSP connect-src 'none'</span>
+			</div>
 		</footer>
 
 		<script type="module" src="./src/main.ts"></script>
