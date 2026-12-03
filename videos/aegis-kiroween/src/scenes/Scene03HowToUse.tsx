@@ -57,7 +57,7 @@ const CLI_STEPS: readonly CliStep[] = [
 		num: "03",
 		label: "Launch Proxy",
 		cmd: "aegis-mcp-proxy proxy --profile ~/.aegis-mcp/profiles/kiroween-signed.json",
-		outputLine: "[READY] Loopback 127.0.0.1:4318 · $0 cloud cost",
+		outputLine: "[READY] Loopback 127.0.0.1:4318 · Zero-Trust Active",
 		startOffset: 266,
 		endTypeOffset: 386,
 		outputOffset: 396,
@@ -339,7 +339,7 @@ export const Scene03HowToUse: React.FC = () => {
 						>
 							{frame >= impactFrame
 								? "HOOK VERDICT // EXIT 2 BLOCKED"
-								: "OFFLINE WORKSTATION // $0"}
+								: "LOCAL-FIRST // ZERO-EXFIL"}
 						</div>
 					</div>
 

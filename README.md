@@ -12,7 +12,7 @@
 [![Unit Tests](https://img.shields.io/badge/Vitest-2%2C943%20passed%20(46%20files)-10B981?style=flat-square)](#verification--benchmarks)
 [![Kiroween 2026](https://img.shields.io/badge/Kiroween%202026-Frankenstein-7C3AED?style=flat-square)](#kiroween-2026--how-kiro-was-used)
 [![MCP Revisions](https://img.shields.io/badge/MCP-2026--07--28%20%26%202025--11--25-0284C7?style=flat-square)](#architecture-overview)
-[![Runtime Cost](https://img.shields.io/badge/Local%20Runtime-%240%20Cloud%20Cost-0F172A?style=flat-square)](#quick-start)
+[![Boundary](https://img.shields.io/badge/Boundary-Zero%20Cloud%20Exfil-0F172A?style=flat-square)](#architecture-overview)
 [![Node.js](https://img.shields.io/badge/Node.js-24%2B-339933?style=flat-square)](package.json)
 
 [Architecture](#architecture-overview) · [Lethal Trifecta Sequence](#lethal-trifecta-defense--1-shot-nonce-flow) · [Forensic Dataflow](#dual-tier-forensic-audit--offline-verification) · [Quick Start](#quick-start) · [CLI & Config](#cli--environment-reference) · [How Kiro Was Used](#kiroween-2026--how-kiro-was-used)
@@ -31,7 +31,7 @@ Common supply-chain failure modes happen below the prompt layer:
 - **Silent catalog drift** when an upstream server mutates `tools/list` schemas after operator review.
 - **Tainted-context replay** where unverified human approvals get reused across mutated arguments.
 
-**AEGIS-MCP** interposes a `$0`-cost local multiplexing proxy (`127.0.0.1`) between MCP hosts (including Kiro via `.kiro/hooks/aegis.json`) and local/remote MCP servers. Tool annotations are treated strictly as hints; authorization comes **only** from an Ed25519-signed `PolicyProfile` enforced by Five Glass-Box Gates.
+**AEGIS-MCP** interposes a deterministic, zero-trust local proxy (`127.0.0.1`) between MCP hosts (including Kiro via `.kiro/hooks/aegis.json`) and local/remote MCP servers—keeping credentials and forensic logs strictly local with zero cloud exfiltration. Tool annotations are treated strictly as hints; authorization comes **only** from an Ed25519-signed `PolicyProfile` enforced by Five Glass-Box Gates.
 
 ---
 
@@ -89,7 +89,7 @@ Security decisions flow through secret redaction and RFC 8785 canonicalization (
 ### Prerequisites
 
 - **Node.js `24+`** and **`npm 11.13.0`** (uses built-in `node:sqlite`, `node:crypto`, WebCrypto Ed25519)
-- **$0 external dependencies**: no cloud database, no Docker daemon, and no external API keys required
+- **Self-contained local security boundary:** zero external SaaS collectors, zero third-party telemetry, and zero cloud database dependencies
 
 ### Install, Build & Run All Tests
 

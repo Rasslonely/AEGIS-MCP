@@ -1052,7 +1052,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
 	globalStartFrame,
 	polarity = "dark",
 	accentColor,
-	statusTag = "TARGET_1 // LOCAL $0",
+	statusTag = "ZERO-TRUST // LOCAL-FIRST",
 }) => {
 	const localFrame = useCurrentFrame();
 	const { fps } = useVideoConfig();

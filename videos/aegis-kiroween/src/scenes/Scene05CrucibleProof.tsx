@@ -869,7 +869,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 									</div>
 								</SpecularCard>
 
-								{/* Verified Telemetry Panel: shows clean PENDING state in Beats 1-2, then rolls 2,943 / 48/48 / $0 in Beat 3! */}
+								{/* Verified Telemetry Panel: shows clean PENDING state in Beats 1-2, then rolls 2,943 / 48/48 / 0 NET in Beat 3! */}
 								<SpecularCard
 									polarity="light"
 									accentColor={
@@ -1038,7 +1038,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 															...FONTS.tabularNums,
 														}}
 													>
-														$0
+														0 NET
 													</div>
 													<div
 														style={{
@@ -1048,7 +1048,7 @@ export const Scene05CrucibleProof: React.FC = () => {
 															fontWeight: 600,
 														}}
 													>
-														Cloud Infrastructure Cost · 127.0.0.1:4318
+														Air-Gapped CSP Verification · connect-src 'none'
 													</div>
 												</div>
 												<AegisIcons.Lock size={28} color={LIGHT_COLORS.accent} />

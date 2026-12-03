@@ -27,7 +27,7 @@ interface KineticStrip {
 const KINETIC_STRIPS: readonly KineticStrip[] = [
 	{
 		num: "01",
-		headline: "$0 LOCAL PRODUCTION",
+		headline: "ZERO-TRUST BOUNDARY",
 		sub: "Loopback proxy · SQLite WAL · OS Keychain",
 		accent: COLORS.clean,
 		enterDelay: 20,
@@ -306,7 +306,7 @@ export const Scene06Outro: React.FC = () => {
 								<span style={{ opacity: 0.35 }}>•</span>
 								<span style={{ color: COLORS.text }}>48/48 SLICES</span>
 								<span style={{ opacity: 0.35 }}>•</span>
-								<span style={{ color: COLORS.accent }}>$0 LOCAL</span>
+								<span style={{ color: COLORS.accent }}>ZERO-EXFIL</span>
 								<span style={{ opacity: 0.35 }}>•</span>
 								<span>KIRO PRETOOLUSE READY</span>
 							</div>

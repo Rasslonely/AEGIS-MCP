@@ -100,7 +100,7 @@ const SLAB_GATES: readonly SlabGateSpec[] = [
 		detailRows: [
 			{ key: "CHAIN", value: "Internal HMAC + Public SHA-256" },
 			{ key: "SIGNATURE", value: "Ed25519 offline verifiable seal" },
-			{ key: "RUNTIME", value: "$0 Local Workstation Storage" },
+			{ key: "BOUNDARY", value: "Local-First · Zero Cloud Exfil" },
 		],
 		zOffset: -220,
 	},
@@ -321,7 +321,7 @@ export const Scene02Architecture: React.FC = () => {
 												fontWeight: 700,
 											}}
 										>
-											{"$0 CLOUD COST // LOCAL WORKSTATION"}
+											{"LOCAL-FIRST BOUNDARY // ZERO CLOUD EXFIL"}
 										</span>
 									</div>
 

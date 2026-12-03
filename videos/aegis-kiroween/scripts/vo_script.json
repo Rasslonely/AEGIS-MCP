@@ -35,8 +35,8 @@
 		"exaggeration": 0.60,
 		"cfgWeight": 0.38,
 		"temperature": 0.76,
-		"ttsText": "Aegis MCP runs right inside your local workstation as a single multiplexing proxy, with zero dollars in cloud cost.",
-		"caption": "AEGIS-MCP runs inside your local workstation as a single multiplexing proxy with $0 cloud cost.",
+		"ttsText": "Aegis MCP runs right on your local loopback boundary as a single zero-trust proxy, keeping credentials and forensic logs strictly off the cloud.",
+		"caption": "AEGIS-MCP runs on your local loopback boundary as a single zero-trust proxy — zero cloud exfiltration.",
 		"padAfterFrames": 14
 	},
 	{
@@ -65,8 +65,8 @@
 		"exaggeration": 0.62,
 		"cfgWeight": 0.38,
 		"temperature": 0.78,
-		"ttsText": "Setup takes just three local commands: initialize keys, review the non-destructive catalog diff, and launch the loopback proxy at zero cost.",
-		"caption": "Three local commands: init keys, review non-destructive catalog diff, and launch the loopback proxy at $0.",
+		"ttsText": "Setup takes just three local commands: initialize keys, review the non-destructive catalog diff, and launch the zero-trust loopback proxy.",
+		"caption": "Three local commands: init keys, review non-destructive catalog diff, and launch the zero-trust loopback proxy.",
 		"padAfterFrames": 14
 	},
 	{
@@ -155,8 +155,8 @@
 		"exaggeration": 0.66,
 		"cfgWeight": 0.35,
 		"temperature": 0.78,
-		"ttsText": "Aegis MCP: zero-dollar local production, dual-era protocol parity, and deterministic cryptographic proof for the MCP supply chain.",
-		"caption": "AEGIS-MCP: $0 local production, dual-era MCP parity, and deterministic cryptographic proof.",
+		"ttsText": "Aegis MCP: zero-trust local governance, dual-era protocol parity, and deterministic cryptographic proof for the MCP supply chain.",
+		"caption": "AEGIS-MCP: zero-trust local governance, dual-era MCP parity, and deterministic cryptographic proof.",
 		"padAfterFrames": 130
 	}
 ]
