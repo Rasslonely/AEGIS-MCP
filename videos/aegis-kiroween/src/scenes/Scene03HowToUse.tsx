@@ -618,7 +618,11 @@ export const Scene03HowToUse: React.FC = () => {
 								transform: `translate3d(${hookStageX.toFixed(2)}px, 0, 0)`,
 							}}
 						>
-							<GlitchBurst triggerFrame={impactFrame} duration={12} intensity={6}>
+							<GlitchBurst
+								triggerFrame={impactFrame}
+								duration={12}
+								intensity={6}
+							>
 								<AbsoluteFill>
 									{/* Left Trigger Card anchored to exact screen coordinates */}
 									<div
@@ -948,7 +952,7 @@ export const Scene03HowToUse: React.FC = () => {
 												<div
 													style={{ paddingLeft: 64, color: COLORS.textMuted }}
 												>
-													{"--profile ~/.aegis-mcp/profiles/kiroween.json\","}
+													{'--profile ~/.aegis-mcp/profiles/kiroween.json",'}
 												</div>
 												<div style={{ paddingLeft: 24 }}>
 													<span style={{ color: COLORS.accent }}>
@@ -1054,10 +1058,23 @@ export const Scene03HowToUse: React.FC = () => {
 						exitFrame={clickFrame + 22}
 						accentColor={COLORS.deny}
 						waypoints={[
-							{ frame: b2Start + 32, x: BTN_TARGET_X + 140, y: BTN_TARGET_Y + 190 },
+							{
+								frame: b2Start + 32,
+								x: BTN_TARGET_X + 140,
+								y: BTN_TARGET_Y + 190,
+							},
 							{ frame: clickFrame - 10, x: BTN_TARGET_X, y: BTN_TARGET_Y },
-							{ frame: clickFrame, x: BTN_TARGET_X, y: BTN_TARGET_Y, click: true },
-							{ frame: clickFrame + 20, x: BTN_TARGET_X + 32, y: BTN_TARGET_Y + 24 },
+							{
+								frame: clickFrame,
+								x: BTN_TARGET_X,
+								y: BTN_TARGET_Y,
+								click: true,
+							},
+							{
+								frame: clickFrame + 20,
+								x: BTN_TARGET_X + 32,
+								y: BTN_TARGET_Y + 24,
+							},
 						]}
 					/>
 				) : null}

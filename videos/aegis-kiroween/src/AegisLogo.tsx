@@ -105,6 +105,11 @@ export interface AegisLockupProps {
 }
 
 const WORDMARK_CHARS = ["A", "E", "G", "I", "S", "-", "M", "C", "P"] as const;
+const WORDMARK_ITEMS = WORDMARK_CHARS.map((ch, order) => ({
+	id: `char-${order}-${ch}`,
+	ch,
+	charStart: 70 + order * 3,
+}));
 
 /**
  * Hero animated horizontal lockup matching exports/logos/final/aegis-mcp-lockup.svg:
@@ -217,8 +222,7 @@ export const AegisLockup: React.FC<AegisLockupProps> = ({
 							color,
 						}}
 					>
-						{WORDMARK_CHARS.map((ch, idx) => {
-							const charStart = 70 + idx * 3;
+						{WORDMARK_ITEMS.map(({ id, ch, charStart }) => {
 							const charOpacity = interpolate(
 								f,
 								[charStart, charStart + 12],
@@ -251,7 +255,7 @@ export const AegisLockup: React.FC<AegisLockupProps> = ({
 							);
 							return (
 								<span
-									key={`${ch}-${idx}`}
+									key={id}
 									style={{
 										display: "inline-block",
 										opacity: charOpacity,

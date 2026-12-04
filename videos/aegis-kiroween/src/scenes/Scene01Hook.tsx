@@ -274,7 +274,8 @@ export const Scene01Hook: React.FC = () => {
 		frame >= b2Start + 44 && frame <= b2Start + 185
 			? Math.sin((frame - b2Start) * 0.24)
 			: 1;
-	const showLatinComparison = glyphFlickerPhase < -0.25 && frame < b2Start + 170;
+	const showLatinComparison =
+		glyphFlickerPhase < -0.25 && frame < b2Start + 170;
 
 	// ZWSP barbed-wire expansion
 	const zwspReveal = interpolate(
@@ -500,7 +501,11 @@ export const Scene01Hook: React.FC = () => {
 							justifyContent: "center",
 						}}
 					>
-						<GlitchBurst triggerFrame={b2Start + 280} duration={16} intensity={7}>
+						<GlitchBurst
+							triggerFrame={b2Start + 280}
+							duration={16}
+							intensity={7}
+						>
 							<BreathingFloat amplitude={3} speed={0.04} scalePulse={0.002}>
 								<div
 									style={{

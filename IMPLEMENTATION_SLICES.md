@@ -10,7 +10,6 @@
 
 ---
 
-
 <!-- Shard Source: phases-01-04.md -->
 
 Dokumen eksekusi shard 01 — kontrak bersumber dari `SYSTEM_ARCHITECTURE.md` v1.2 §§2.1–2.3, 3–7 dan topologi manifest shard `01`. Tiap unit mengubah hanya file implementasi yang tercantum beserta satu test dedicated; test ditulis sebelum implementasi unit (kecuali bootstrap runner yang wajib mendahului RED pada unit pertama). Jangan menambahkan schema, dependensi, atau klaim kompatibilitas di luar kontrak arsitektur.
@@ -82,29 +81,29 @@ npx biome check biome.json vitest.config.ts
 - **GREEN:** Implementasikan type declarations persis mengikuti §3.1 dan §6.1 tanpa mengubah field/nullability kontrak inti dan menyertakan kontrak aditif Target 1 secara lengkap. `contracts.ts` menjadi runtime-neutral SSOT; `artifacts.ts` memiliki tipe artifact dan strict runtime validators dengan schemaVersion 1, Draft 2020-12, `additionalProperties:false` pada object terstruktur, serta batas yang dirujuk §2. Tidak ada weak cast, permissive unknown-field stripping, atau mutasi/normalisasi payload yang divalidasi. Tambahkan deklarasi atomic persistence persis berikut ke `contracts.ts`:
 ```typescript
 export interface PreparedAuditAppend {
-  event: import("./artifacts.js").SecurityEvent;
-  expectedPreviousSeq: number;
-  expectedPublicDigest: string;
-  expectedPrivateHmac: string;
-  publicDigest: string;
-  privateHmac: string;
+	event: import("./artifacts.js").SecurityEvent;
+	expectedPreviousSeq: number;
+	expectedPublicDigest: string;
+	expectedPrivateHmac: string;
+	publicDigest: string;
+	privateHmac: string;
 }
 export interface IntentCommit {
-  operationId: string;
-  invocation: Invocation;
-  expectedContextVersion: number;
-  nextContext: AgentExecutionContext;
-  approvalClaims: import("./artifacts.js").ApprovalClaims | null;
-  audit: PreparedAuditAppend;
-  leaseOwnerId: string;
-  leaseFence: number;
-  nowUtc: string;
+	operationId: string;
+	invocation: Invocation;
+	expectedContextVersion: number;
+	nextContext: AgentExecutionContext;
+	approvalClaims: import("./artifacts.js").ApprovalClaims | null;
+	audit: PreparedAuditAppend;
+	leaseOwnerId: string;
+	leaseFence: number;
+	nowUtc: string;
 }
 export interface OperationCompletion {
-  operationId: string;
-  status: "COMPLETED" | "FAILED" | "OUTCOME_UNKNOWN";
-  audit: PreparedAuditAppend;
-  completedAtUtc: string;
+	operationId: string;
+	status: "COMPLETED" | "FAILED" | "OUTCOME_UNKNOWN";
+	audit: PreparedAuditAppend;
+	completedAtUtc: string;
 }
 ```
 `StateRepository` memuat method `commitIntent(input: IntentCommit): Promise<void>` dan `completeOperation(input: OperationCompletion): Promise<void>` persis sebagaimana §3.1 selain method repository yang telah ada. Buat entrypoint JSON Schema minimal secara mekanis dari closed contracts/validators di `artifacts.ts`, bukan schema tulisan tangan kedua. Pertahankan casing field persis termasuk `event_id`, `source_reference`, `execution_mode`, `is_real_interception`, dan `latency_ms`.
@@ -363,6 +362,7 @@ npx biome check packages/core/src/wire.ts packages/host/src/sse.ts packages/core
 ```
 
 #### Execution Unit 05-01 — JSON-RPC and SSE wire decoding
+
 - **Target Implementation Files:** `packages/core/src/wire.ts`, `packages/host/src/sse.ts`
 - **Target Test File (Write First):** `tests/unit/05-01.test.ts`
 - **Dependencies:** 04-03
@@ -383,6 +383,7 @@ npx biome check packages/core/src/wire.ts packages/host/src/sse.ts tests/unit/05
 ```
 
 #### Execution Unit 05-02 — Modern metadata headers and MRTR
+
 - **Target Implementation Files:** `packages/core/src/modern.ts`, `packages/core/src/mrtr.ts`
 - **Target Test File (Write First):** `tests/unit/05-02.test.ts`
 - **Dependencies:** 05-01
@@ -403,6 +404,7 @@ npx biome check packages/core/src/modern.ts packages/core/src/mrtr.ts tests/unit
 ```
 
 #### Execution Unit 05-03 — Legacy lifecycle and callback isolation
+
 - **Target Implementation Files:** `packages/core/src/legacy.ts`
 - **Target Test File (Write First):** `tests/unit/05-03.test.ts`
 - **Dependencies:** 05-02
@@ -434,6 +436,7 @@ npx biome check packages/core/src/manifest.ts packages/core/src/cache.ts package
 ```
 
 #### Execution Unit 06-01 — Canonical catalog and non-destructive projection
+
 - **Target Implementation Files:** `packages/core/src/manifest.ts`
 - **Target Test File (Write First):** `tests/unit/06-01.test.ts`
 - **Dependencies:** 05-03
@@ -454,6 +457,7 @@ npx biome check packages/core/src/manifest.ts tests/unit/06-01.test.ts
 ```
 
 #### Execution Unit 06-02 — Authorization-partitioned catalog cache
+
 - **Target Implementation Files:** `packages/core/src/cache.ts`
 - **Target Test File (Write First):** `tests/unit/06-02.test.ts`
 - **Dependencies:** 06-01
@@ -474,6 +478,7 @@ npx biome check packages/core/src/cache.ts tests/unit/06-02.test.ts
 ```
 
 #### Execution Unit 06-03 — STRICT REVIEW TOFU lock attestation
+
 - **Target Implementation Files:** `packages/host/src/lockfile.ts`
 - **Target Test File (Write First):** `tests/unit/06-03.test.ts`
 - **Dependencies:** 06-02
@@ -505,6 +510,7 @@ npx biome check packages/core/src/scan.ts packages/core/src/schema.ts packages/h
 ```
 
 #### Execution Unit 07-01 — Bounded AST and credential scanning
+
 - **Target Implementation Files:** `packages/core/src/scan.ts`
 - **Target Test File (Write First):** `tests/unit/07-01.test.ts`
 - **Dependencies:** 06-03
@@ -525,6 +531,7 @@ npx biome check packages/core/src/scan.ts tests/unit/07-01.test.ts
 ```
 
 #### Execution Unit 07-02 — Killable JSON Schema validation
+
 - **Target Implementation Files:** `packages/core/src/schema.ts`, `packages/host/src/schema-worker.ts`
 - **Target Test File (Write First):** `tests/unit/07-02.test.ts`
 - **Dependencies:** 07-01
@@ -545,6 +552,7 @@ npx biome check packages/core/src/schema.ts packages/host/src/schema-worker.ts t
 ```
 
 #### Execution Unit 07-03 — Pinned Unicode confusables and diff
+
 - **Target Implementation Files:** `packages/core/src/unicode.ts`, `packages/core/data/confusables.txt`
 - **Target Test File (Write First):** `tests/unit/07-03.test.ts`
 - **Dependencies:** 07-02
@@ -576,6 +584,7 @@ npx biome check packages/core/src/context.ts packages/core/src/policy.ts package
 ```
 
 #### Execution Unit 08-01 — Monotonic execution contexts
+
 - **Target Implementation Files:** `packages/core/src/context.ts`
 - **Target Test File (Write First):** `tests/unit/08-01.test.ts`
 - **Dependencies:** 07-03
@@ -596,6 +605,7 @@ npx biome check packages/core/src/context.ts tests/unit/08-01.test.ts
 ```
 
 #### Execution Unit 08-02 — Capability ceiling and deny-first policy
+
 - **Target Implementation Files:** `packages/core/src/policy.ts`, `packages/core/src/classify.ts`
 - **Target Test File (Write First):** `tests/unit/08-02.test.ts`
 - **Dependencies:** 08-01
@@ -616,6 +626,7 @@ npx biome check packages/core/src/policy.ts packages/core/src/classify.ts tests/
 ```
 
 #### Execution Unit 08-03 — Scoped approval and atomic nonce use
+
 - **Target Implementation Files:** `packages/host/src/approvals.ts`
 - **Target Test File (Write First):** `tests/unit/08-03.test.ts`
 - **Dependencies:** 08-02
@@ -1070,7 +1081,7 @@ npx biome check packages/host/src/runtimes.ts packages/host/src/oci-pin.ts packa
 - **Dependencies:** 13-03
 
 **Tugas TDD:**
-- **RED:** Buat test lintas platform yang gagal jika `AEGIS_OS_SANDBOX_MODE=REQUIRED` tetap mengizinkan spawn ketika mekanisme containment platform (Linux `bwrap`/`prlimit` atau Windows Job Object bridge) tidak tersedia; jika mode `AUTO` mengaku `OS_CONTAINED` padahal menjalankan proses tanpa containment (`HOST_UNCONTAINED`); atau jika spawn anak yang melahirkan cucu proses (*grandchild sleeper*) meninggalkan proses yatim hidup setelah parent timeout/shutdown.
+- **RED:** Buat test lintas platform yang gagal jika `AEGIS_OS_SANDBOX_MODE=REQUIRED` tetap mengizinkan spawn ketika mekanisme containment platform (Linux `bwrap`/`prlimit` atau Windows Job Object bridge) tidak tersedia; jika mode `AUTO` mengaku `OS_CONTAINED` padahal menjalankan proses tanpa containment (`HOST_UNCONTAINED`); atau jika spawn anak yang melahirkan cucu proses (_grandchild sleeper_) meninggalkan proses yatim hidup setelah parent timeout/shutdown.
 - **GREEN:** Implementasikan deteksi kapabilitas containment OS native di `os-sandbox.ts` (wrapper `bwrap --ro-bind`/`--unshare-net` + `prlimit` di Linux, serta launcher Windows Job Object `KILL_ON_JOB_CLOSE` / limit proses tanpa ketergantungan native addon berbayar) yang mengembalikan `SandboxStatus` jujur (`OS_CONTAINED` vs `HOST_UNCONTAINED`) dan gagal tertutup pada mode `REQUIRED`. Implementasikan `process-tree.ts` untuk melacak dan mengakhiri seluruh tree turunan secara deterministik (Windows `taskkill /T /F` fallback terverifikasi + POSIX negative PID process group `-pgid` `SIGTERM` -> grace -> `SIGKILL`).
 
 **Invarian:** Pelaporan `OS_CONTAINED` vs `HOST_UNCONTAINED` 100% jujur sesuai observasi runtime; `REQUIRED` menolak eksekusi bila sandbox absen; zero orphan child/grandchild process tersisa sesudah terminasi.
@@ -1117,7 +1128,7 @@ npx biome check packages/host/src/keychain.ts packages/host/src/key-rotation.ts 
 - **RED:** Dengan database SQLite nyata berisi ribuan event audit dan mirror JSONL, tulis test yang gagal jika rotasi melebihi `AEGIS_ARCHIVE_THRESHOLD_MB` menimpa atau menghapus baris tanpa lebih dulu menulis file `.jsonl.gz`, memverifikasi SHA-256 arsip, menandatangani checkpoint segmen, dan mencatatnya ke `archive_segments`; jika urutan `seq` pasca-rotasi terputus; atau jika `restoreBackup` menerima file SQLite backup dengan rantai digest/checksum rusak atau `PRAGMA integrity_check` gagal.
 - **GREEN:** Implementasikan `storage-lifecycle.ts` dengan `node:zlib` gzip untuk mengekspor prefix event di atas threshold ke `AEGIS_HOME/archives/<logId>-<firstSeq>-<lastSeq>.jsonl.gz`, menandatangani checkpoint segmen Ed25519, memverifikasi round-trip dekompresi dan SHA-256 arsip sebelum mencatat `ArchiveSegmentRecord` ke tabel `archive_segments` dan memangkas JSONL/event terarsip secara aman dalam transaksi ber-fence. Implementasikan `backup.ts` memakai SQLite `VACUUM INTO` menuju file temp, menjalankan `PRAGMA integrity_check`, memverifikasi kontinuitas audit head + hash manifest JSON, dan memindahkan atomik ke `AEGIS_HOME/backups/`, lengkap dengan prosedur `restore` fail-closed.
 
-**Invarian:** Tidak pernah ada *silent deletion* sebelum arsip terkompresi, terverifikasi SHA-256, dan terikat checkpoint Ed25519; `VACUUM INTO` hot backup konsisten tanpa mematikan pembaca; restore menolak DB/manifest korup.
+**Invarian:** Tidak pernah ada _silent deletion_ sebelum arsip terkompresi, terverifikasi SHA-256, dan terikat checkpoint Ed25519; `VACUUM INTO` hot backup konsisten tanpa mematikan pembaca; restore menolak DB/manifest korup.
 
 **Kasus adversarial:** Disk penuh / gagal tulis di tengah gzip arsip, file `.jsonl.gz` terpotong 1 byte sebelum verifikasi restore, gap `last_seq` vs `first_seq` segmen berikutnya, restore DB dari versi schema salah, dan race antara backup dengan writer fence takeover.
 
@@ -1307,7 +1318,6 @@ npm run typecheck
 npm run lint
 npm run build:all
 ```
-
 
 ---
 

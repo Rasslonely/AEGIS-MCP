@@ -163,11 +163,16 @@ export const Scene04SplitAttack: React.FC = () => {
 	);
 	const leftSinkAppear = b1.localStartFrame + 165;
 	const leakedBytes = Math.round(
-		interpolate(frame, [exfilBannerFrame - 20, exfilBannerFrame + 45], [0, 419], {
-			easing: EASINGS.snappyDecel,
-			extrapolateLeft: "clamp",
-			extrapolateRight: "clamp",
-		}),
+		interpolate(
+			frame,
+			[exfilBannerFrame - 20, exfilBannerFrame + 45],
+			[0, 419],
+			{
+				easing: EASINGS.snappyDecel,
+				extrapolateLeft: "clamp",
+				extrapolateRight: "clamp",
+			},
+		),
 	);
 
 	const exfilSpring = spring({
@@ -616,7 +621,7 @@ export const Scene04SplitAttack: React.FC = () => {
 																	color: COLORS.tainted,
 																}}
 															>
-																01 // TOOL CALL: read_workspace_doc
+																{"01 // TOOL CALL: read_workspace_doc"}
 															</div>
 															<div
 																style={{
@@ -645,7 +650,9 @@ export const Scene04SplitAttack: React.FC = () => {
 																fontSize: 16,
 															}}
 														>
-															<span style={{ color: COLORS.deny, fontWeight: 700 }}>
+															<span
+																style={{ color: COLORS.deny, fontWeight: 700 }}
+															>
 																CANARY TOKEN IN FLIGHT →
 															</span>
 															<span
@@ -688,7 +695,7 @@ export const Scene04SplitAttack: React.FC = () => {
 																	color: COLORS.deny,
 																}}
 															>
-																02 // OUTBOUND SINK: http_post
+																{"02 // OUTBOUND SINK: http_post"}
 															</div>
 															<div
 																style={{
@@ -1260,10 +1267,7 @@ export const Scene04SplitAttack: React.FC = () => {
 																	opacity: isReplayRejected ? 1 : 0.45,
 																}}
 															>
-																<AegisMark
-																	size={28}
-																	color={COLORS.deny}
-																/>
+																<AegisMark size={28} color={COLORS.deny} />
 															</div>
 														</div>
 													</>

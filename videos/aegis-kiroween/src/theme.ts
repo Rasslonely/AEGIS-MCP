@@ -211,7 +211,7 @@ function beatById(id: string): VoBeatEntry {
 	return found;
 }
 
-const b01_1 = beatById("s01_b01");
+beatById("s01_b01");
 const b01_2 = beatById("s01_b02");
 const b01_3 = beatById("s01_b03");
 const b02_1 = beatById("s02_b01");

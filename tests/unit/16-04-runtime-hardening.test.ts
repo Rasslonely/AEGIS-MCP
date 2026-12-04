@@ -109,8 +109,9 @@ function writeFakeMcpUpstream(dir: string): {
 	writeFileSync(
 		lockfile,
 		JSON.stringify({ name: "tiny-mcp", lockfileVersion: 3, packages: {} }),
-		"utf8",
+		{ encoding: "utf8", mode: 0o600 },
 	);
+	createOsPermissionProvider().enforceOwnerOnly(lockfile, "file");
 	const entrypoint = join(dir, "server.mjs");
 	const source = `
 import { createInterface } from "node:readline";
@@ -147,7 +148,8 @@ rl.on("line", (line) => {
   }
 });
 `;
-	writeFileSync(entrypoint, source, "utf8");
+	writeFileSync(entrypoint, source, { encoding: "utf8", mode: 0o600 });
+	createOsPermissionProvider().enforceOwnerOnly(entrypoint, "file");
 	return { entrypoint, lockfile };
 }
 

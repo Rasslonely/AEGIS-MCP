@@ -912,8 +912,7 @@ export const Scene02Architecture: React.FC = () => {
 											}}
 										>
 											{activeGate.detailRows.map((row, rowIdx) => {
-												const rowDelay =
-													activeGateTrigger + 4 + rowIdx * 5;
+												const rowDelay = activeGateTrigger + 4 + rowIdx * 5;
 												const rowOpacity =
 													frame >= b2Start
 														? interpolate(

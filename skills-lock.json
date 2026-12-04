@@ -1,33 +1,33 @@
 {
-  "version": 3,
-  "skills": {
-    "earshot": {
-      "source": "Leonxlnx/earshot",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/Leonxlnx/earshot.git",
-      "commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
-      "skillPath": "skills/earshot",
-      "computedHash": "1f80b479b83337335cbb6949fa49cea79ff8c36b0e3fb342c88b7aa0874a8428",
-      "skillFolderHash": "1f80b479b83337335cbb6949fa49cea79ff8c36b0e3fb342c88b7aa0874a8428",
-      "qualityScore": 96,
-      "securityVerdict": "APPROVE",
-      "inspectedAt": "2026-12-03T05:43:15.506420Z",
-      "installedAt": "2026-12-03T05:43:15.506420Z",
-      "updatedAt": "2026-12-03T05:43:15.506420Z"
-    },
-    "archify": {
-      "source": "tt-a1i/archify",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
-      "skillPath": "archify",
-      "computedHash": "ee63f3077e4e6456c5353d28d6868572e6b00d825f1d885ee5341bab6dc24e74",
-      "skillFolderHash": "ee63f3077e4e6456c5353d28d6868572e6b00d825f1d885ee5341bab6dc24e74",
-      "qualityScore": 94,
-      "securityVerdict": "CAUTION",
-      "inspectedAt": "2026-12-03T08:30:45.401713Z",
-      "installedAt": "2026-12-03T08:30:45.401713Z",
-      "updatedAt": "2026-12-03T08:30:45.401713Z"
-    }
-  }
+	"version": 3,
+	"skills": {
+		"earshot": {
+			"source": "Leonxlnx/earshot",
+			"sourceType": "github",
+			"sourceUrl": "https://github.com/Leonxlnx/earshot.git",
+			"commit": "7a7f7c5c70d4a763a1eca4b3666af7c77e313f97",
+			"skillPath": "skills/earshot",
+			"computedHash": "1f80b479b83337335cbb6949fa49cea79ff8c36b0e3fb342c88b7aa0874a8428",
+			"skillFolderHash": "1f80b479b83337335cbb6949fa49cea79ff8c36b0e3fb342c88b7aa0874a8428",
+			"qualityScore": 96,
+			"securityVerdict": "APPROVE",
+			"inspectedAt": "2026-12-03T05:43:15.506420Z",
+			"installedAt": "2026-12-03T05:43:15.506420Z",
+			"updatedAt": "2026-12-03T05:43:15.506420Z"
+		},
+		"archify": {
+			"source": "tt-a1i/archify",
+			"sourceType": "github",
+			"sourceUrl": "https://github.com/tt-a1i/archify.git",
+			"commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
+			"skillPath": "archify",
+			"computedHash": "ee63f3077e4e6456c5353d28d6868572e6b00d825f1d885ee5341bab6dc24e74",
+			"skillFolderHash": "ee63f3077e4e6456c5353d28d6868572e6b00d825f1d885ee5341bab6dc24e74",
+			"qualityScore": 94,
+			"securityVerdict": "CAUTION",
+			"inspectedAt": "2026-12-03T08:30:45.401713Z",
+			"installedAt": "2026-12-03T08:30:45.401713Z",
+			"updatedAt": "2026-12-03T08:30:45.401713Z"
+		}
+	}
 }

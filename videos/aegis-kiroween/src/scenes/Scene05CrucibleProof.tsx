@@ -396,7 +396,11 @@ export const Scene05CrucibleProof: React.FC = () => {
 												borderRadius: 10,
 												backgroundColor: LIGHT_COLORS.ground,
 												border: `1.5px solid ${frame >= pickupFrame ? LIGHT_COLORS.border : LIGHT_COLORS.accent}`,
-												opacity: isIngested ? 0 : frame >= pickupFrame ? 0.35 : 1,
+												opacity: isIngested
+													? 0
+													: frame >= pickupFrame
+														? 0.35
+														: 1,
 												display: "flex",
 												alignItems: "center",
 												gap: 10,
@@ -1051,7 +1055,10 @@ export const Scene05CrucibleProof: React.FC = () => {
 														Air-Gapped CSP Verification · connect-src 'none'
 													</div>
 												</div>
-												<AegisIcons.Lock size={28} color={LIGHT_COLORS.accent} />
+												<AegisIcons.Lock
+													size={28}
+													color={LIGHT_COLORS.accent}
+												/>
 											</div>
 										</div>
 									)}

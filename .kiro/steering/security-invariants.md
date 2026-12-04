@@ -15,15 +15,15 @@ Do not paraphrase these rules into a prompt or a comment and expect enforcement.
 
 Each row binds one invariant to fields of the example profile below and to the unit tests that enforce it. The portable test `tests/unit/11-03.test.ts` fails if a named field does not exist in a schema-valid `PolicyProfile` or a named test file is missing.
 
-| ID | Invariant | PolicyProfile field | Enforced and tested by |
-| :-- | :-- | :-- | :-- |
-| INV-01 | Only a profile signed by a trusted operator key under AEGIS-POLICY-v1 grants authority. Unsigned, altered or untrusted profiles are denied. | `signature`, `keyId` | `tests/unit/08-02.test.ts` |
-| INV-02 | The profile keyId, the signature keyId, the registry keyId and the SHA-256 of the pinned SPKI must be identical. | `keyId`, `signature.keyId` | `tests/unit/08-02.test.ts`, `tests/unit/03-03.test.ts` |
-| INV-03 | The trust mode is one of STRICT, REVIEW or TOFU and is signed with the profile. | `trustMode` | `tests/unit/06-03.test.ts` |
-| INV-04 | A tool that is signed as hard-deny, or requires a reserved host-execution capability, is denied and no approval overrides it. | `servers[].tools[].hardDeny`, `servers[].tools[].requiredCapabilities` | `tests/unit/08-02.test.ts` |
-| INV-05 | The effective capability set is the intersection of the profile and server capabilities. An approval never raises it. | `profileCapabilities`, `servers[].capabilities` | `tests/unit/08-02.test.ts`, `tests/unit/08-03.test.ts` |
-| INV-06 | Browser and HTTP origins are a closed signed allowlist. | `allowedOrigins` | `tests/unit/05-02.test.ts`, `tests/unit/10-02.test.ts` |
-| INV-07 | Signed risk labels drive taint handling: a tainted context needs a scoped approval for sink or private-data tools. | `servers[].tools[].risks` | `tests/unit/08-01.test.ts`, `tests/unit/08-02.test.ts` |
+| ID     | Invariant                                                                                                                                   | PolicyProfile field                                                        | Enforced and tested by                                 |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------- | :----------------------------------------------------- |
+| INV-01 | Only a profile signed by a trusted operator key under AEGIS-POLICY-v1 grants authority. Unsigned, altered or untrusted profiles are denied. | `signature`, `keyId`                                                       | `tests/unit/08-02.test.ts`                             |
+| INV-02 | The profile keyId, the signature keyId, the registry keyId and the SHA-256 of the pinned SPKI must be identical.                            | `keyId`, `signature.keyId`                                                 | `tests/unit/08-02.test.ts`, `tests/unit/03-03.test.ts` |
+| INV-03 | The trust mode is one of STRICT, REVIEW or TOFU and is signed with the profile.                                                             | `trustMode`                                                                | `tests/unit/06-03.test.ts`                             |
+| INV-04 | A tool that is signed as hard-deny, or requires a reserved host-execution capability, is denied and no approval overrides it.               | `servers[].tools[].hardDeny`, `servers[].tools[].requiredCapabilities`     | `tests/unit/08-02.test.ts`                             |
+| INV-05 | The effective capability set is the intersection of the profile and server capabilities. An approval never raises it.                       | `profileCapabilities`, `servers[].capabilities`                            | `tests/unit/08-02.test.ts`, `tests/unit/08-03.test.ts` |
+| INV-06 | Browser and HTTP origins are a closed signed allowlist.                                                                                     | `allowedOrigins`                                                           | `tests/unit/05-02.test.ts`, `tests/unit/10-02.test.ts` |
+| INV-07 | Signed risk labels drive taint handling: a tainted context needs a scoped approval for sink or private-data tools.                          | `servers[].tools[].risks`                                                  | `tests/unit/08-01.test.ts`, `tests/unit/08-02.test.ts` |
 | INV-08 | A tool is addressable only through an unambiguous signed mapping. The Kiro gate denies native tools, unmapped tools and ambiguous mappings. | `servers[].serverId`, `servers[].tools[].method`, `servers[].tools[].name` | `tests/unit/08-02.test.ts`, `tests/unit/10-03.test.ts` |
 
 ## Example signed policy structure

@@ -157,11 +157,16 @@ export const Scene06Outro: React.FC = () => {
 								fps,
 								config: SPRINGS.heavy,
 							});
-							const enterX = interpolate(s, [0, 1], [idx % 2 === 0 ? -120 : 120, 0], {
-								easing: EASINGS.snappyDecel,
-								extrapolateLeft: "clamp",
-								extrapolateRight: "clamp",
-							});
+							const enterX = interpolate(
+								s,
+								[0, 1],
+								[idx % 2 === 0 ? -120 : 120, 0],
+								{
+									easing: EASINGS.snappyDecel,
+									extrapolateLeft: "clamp",
+									extrapolateRight: "clamp",
+								},
+							);
 							const exitX = interpolate(
 								stripsExitT,
 								[0, 1],

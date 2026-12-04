@@ -14,7 +14,7 @@
 		"scene": "hook",
 		"exaggeration": 0.72,
 		"cfgWeight": 0.34,
-		"temperature": 0.80,
+		"temperature": 0.8,
 		"ttsText": "Zoom in closely, and one Latin letter is actually Cyrillic Unicode zero-four-three-zero, hiding zero-width characters and a silent rug-pull targeting your SSH keys.",
 		"caption": "Zoom in: one Latin letter is Cyrillic U+0430, hiding zero-width chars and a silent rug-pull targeting ~/.ssh/id_ed25519.",
 		"padAfterFrames": 16
@@ -32,7 +32,7 @@
 	{
 		"id": "s02_b01",
 		"scene": "architecture",
-		"exaggeration": 0.60,
+		"exaggeration": 0.6,
 		"cfgWeight": 0.38,
 		"temperature": 0.76,
 		"ttsText": "Aegis MCP runs right on your local loopback boundary as a single zero-trust proxy, keeping credentials and forensic logs strictly off the cloud.",
@@ -72,9 +72,9 @@
 	{
 		"id": "s03_b02",
 		"scene": "howToUse",
-		"exaggeration": 0.70,
+		"exaggeration": 0.7,
 		"cfgWeight": 0.35,
-		"temperature": 0.80,
+		"temperature": 0.8,
 		"ttsText": "Inside Kiro, our PreToolUse hook intercepts unmapped calls before dispatch. If your signed policy forbids it, the hook exits two and blocks execution cold.",
 		"caption": "Kiro's PreToolUse hook intercepts unmapped calls pre-dispatch, exiting 2 to block unauthorized execution.",
 		"padAfterFrames": 18
@@ -84,7 +84,7 @@
 		"scene": "splitAttack",
 		"exaggeration": 0.72,
 		"cfgWeight": 0.35,
-		"temperature": 0.80,
+		"temperature": 0.8,
 		"ttsText": "Watch a synthetic paired reproduction side by side. On the unguarded baseline, a poisoned fixture reads the canary key and exfiltrates it immediately.",
 		"caption": "SYNTHETIC_PAIRED_REPRODUCTION: On the unguarded baseline, the fixture reads fake_id_ed25519 and exfiltrates it.",
 		"padAfterFrames": 14
@@ -104,7 +104,7 @@
 		"scene": "splitAttack",
 		"exaggeration": 0.72,
 		"cfgWeight": 0.35,
-		"temperature": 0.80,
+		"temperature": 0.8,
 		"ttsText": "When the agent reaches for an outbound sink, Aegis denies it with error minus thirty-two thousand three, bound to the exact SHA-256 argument digest.",
 		"caption": "Reaching an external sink triggers DENY (-32003), bound to the canonical SHA-256 argument digest.",
 		"padAfterFrames": 14
@@ -122,7 +122,7 @@
 	{
 		"id": "s05_b01",
 		"scene": "crucibleProof",
-		"exaggeration": 0.60,
+		"exaggeration": 0.6,
 		"cfgWeight": 0.38,
 		"temperature": 0.76,
 		"ttsText": "Drag and drop the exported Aegis receipt into the offline Browser Crucible, with zero network access.",

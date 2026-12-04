@@ -701,7 +701,10 @@ export const SpecularCard: React.FC<SpecularCardProps> = ({
 				style={{
 					position: "relative",
 					zIndex: 1,
-					height: style?.flex !== undefined || style?.height !== undefined ? "100%" : undefined,
+					height:
+						style?.flex !== undefined || style?.height !== undefined
+							? "100%"
+							: undefined,
 					display: style?.display === "flex" ? "flex" : undefined,
 					flexDirection: style?.flexDirection,
 					justifyContent: style?.justifyContent,

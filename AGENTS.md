@@ -48,6 +48,6 @@ These rules apply **exclusively** within `C:\Farras\Projects\Hackathon\AEGIS-MCP
   1. **STOP THE LINE IMMEDIATELY.**
   2. Snapshot workspace state (`git stash create` when `.git` exists; otherwise record uncommitted scratch state).
   3. **Call `ask_question`** presenting the raw exit code / `stderr` tail and letting the user choose: Pause/Fix Kiro-CLI (Recommended), Switch L2 Engine, or Explicit Manual Native Override.
-  4. **Pre-Emptive Prompt Non-Waiver:** A pre-emptive fallback instruction in the initial user prompt (e.g., *"if kiro-cli fails, just write it yourself"*) does **NOT** authorize Manual Native Override; `ask_question` MUST still be invoked after presenting the concrete failure digest before any native edit is permitted.
+  4. **Pre-Emptive Prompt Non-Waiver:** A pre-emptive fallback instruction in the initial user prompt (e.g., _"if kiro-cli fails, just write it yourself"_) does **NOT** authorize Manual Native Override; `ask_question` MUST still be invoked after presenting the concrete failure digest before any native edit is permitted.
 - **Direct Spec Consumer:** Ingest `.planning/phases/*/*-PLAN.md` and `.planning/EXECUTION_CONTRACT.md` as immutable contracts; never re-plan or re-slice.
 - **Kiroween `.kiro/` Integrity:** Keep `.kiro/specs/`, `.kiro/steering/`, and `.kiro/hooks/` clean and tracked for Kiroween submission; never commit `.kiro-runner/` temporary briefs, NDJSON logs, or credit ledgers.

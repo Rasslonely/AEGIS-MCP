@@ -34,14 +34,29 @@ const QA_FRAMES = [
 	{ name: "s01_trifecta.png", frame: clampFrame(beatStart("s01_b03") + 150) },
 	{ name: "s02_iso3d.png", frame: clampFrame(beatStart("s02_b02") + 240) },
 	{ name: "s03_terminal.png", frame: clampFrame(beatStart("s03_b01") + 250) },
-	{ name: "s03_hook_impact.png", frame: clampFrame(beatStart("s03_b02") + 210) },
+	{
+		name: "s03_hook_impact.png",
+		frame: clampFrame(beatStart("s03_b02") + 210),
+	},
 	{ name: "s04_left_exfil.png", frame: clampFrame(beatStart("s04_b01") + 310) },
-	{ name: "s04_right_cursor.png", frame: clampFrame(beatStart("s04_b04") + 56) },
-	{ name: "s04_right_replay.png", frame: clampFrame(beatStart("s04_b04") + 225) },
+	{
+		name: "s04_right_cursor.png",
+		frame: clampFrame(beatStart("s04_b04") + 56),
+	},
+	{
+		name: "s04_right_replay.png",
+		frame: clampFrame(beatStart("s04_b04") + 225),
+	},
 	{ name: "s05_drag_drop.png", frame: clampFrame(beatStart("s05_b01") + 125) },
 	{ name: "s05_verified.png", frame: clampFrame(beatStart("s05_b03") + 150) },
-	{ name: "s06_kinetic_strips.png", frame: clampFrame(beatStart("s06_b01") + 90) },
-	{ name: "s06_lockup_final.png", frame: clampFrame(beatStart("s06_b01") + 360) },
+	{
+		name: "s06_kinetic_strips.png",
+		frame: clampFrame(beatStart("s06_b01") + 90),
+	},
+	{
+		name: "s06_lockup_final.png",
+		frame: clampFrame(beatStart("s06_b01") + 360),
+	},
 ];
 
 function findPlaywrightChrome() {

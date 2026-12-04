@@ -39,9 +39,9 @@ Common supply-chain failure modes happen below the prompt layer:
 
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-system-architecture-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-system-architecture-light.svg" />
-  <img alt="AEGIS-MCP System Architecture Diagram (Archify)" src="docs/diagrams/aegis-system-architecture-light.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-system-architecture-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-system-architecture-light.png" />
+  <img alt="AEGIS-MCP System Architecture Diagram (Archify)" src="docs/diagrams/aegis-system-architecture-light.png" width="100%" />
 </picture>
 </div>
 
@@ -58,9 +58,9 @@ Common supply-chain failure modes happen below the prompt layer:
 
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-taint-approval-sequence-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-taint-approval-sequence-light.svg" />
-  <img alt="AEGIS-MCP Lethal Trifecta and 1-Shot Nonce Sequence Diagram (Archify)" src="docs/diagrams/aegis-taint-approval-sequence-light.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-taint-approval-sequence-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-taint-approval-sequence-light.png" />
+  <img alt="AEGIS-MCP Lethal Trifecta and 1-Shot Nonce Sequence Diagram (Archify)" src="docs/diagrams/aegis-taint-approval-sequence-light.png" width="100%" />
 </picture>
 </div>
 
@@ -72,9 +72,9 @@ Reading any tool classified as `UNTRUSTED_CONTENT_SOURCE` locks the active `Agen
 
 <div align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-forensic-dataflow-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-forensic-dataflow-light.svg" />
-  <img alt="AEGIS-MCP Dual-Tier Forensic Audit Dataflow Diagram (Archify)" src="docs/diagrams/aegis-forensic-dataflow-light.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/aegis-forensic-dataflow-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/aegis-forensic-dataflow-light.png" />
+  <img alt="AEGIS-MCP Dual-Tier Forensic Audit Dataflow Diagram (Archify)" src="docs/diagrams/aegis-forensic-dataflow-light.png" width="100%" />
 </picture>
 </div>
 
@@ -221,7 +221,7 @@ AEGIS-MCP/
 │   └── e2e/                            # Playwright end-to-end suites (Crucible UI + Production soak)
 ├── docs/
 │   ├── assets/                         # Dual-theme Protocol Lattice lockups
-│   └── diagrams/                       # 6 Archify-generated static SVGs (dark & light for GitHub)
+│   └── diagrams/                       # 6 Archify-generated diagrams (dark & light PNGs for GitHub)
 ├── videos/aegis-kiroween/              # Remotion 1080p60 demo video pipeline + CC0 credits.txt
 ├── LICENSE                             # MIT License (GitHub-detectable)
 └── vercel.json                         # Strict CSP deployment manifest for Offline Browser Crucible
