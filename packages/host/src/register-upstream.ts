@@ -74,12 +74,12 @@ export async function registerUpstream(
 		aegisHome: options.aegisHome,
 		permissions,
 	});
-	const executableRealPath = realpathSync(
+	const executableRealPath = realpathSync.native(
 		resolve(options.executable ?? process.execPath),
 	);
-	const cwdRealPath = realpathSync(resolve(options.cwd));
-	const entrypointRealPath = realpathSync(resolve(options.entrypoint));
-	const lockfilePath = realpathSync(
+	const cwdRealPath = realpathSync.native(resolve(options.cwd));
+	const entrypointRealPath = realpathSync.native(resolve(options.entrypoint));
+	const lockfilePath = realpathSync.native(
 		resolve(options.lockfile ?? join(cwdRealPath, LOCK_FILE_NAME)),
 	);
 

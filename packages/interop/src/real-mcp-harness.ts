@@ -850,7 +850,7 @@ function probePythonExecutable(): {
 			if (exePath.length > 0 && existsSync(exePath)) {
 				return {
 					available: true,
-					executablePath: realpathSync(exePath),
+					executablePath: realpathSync.native(exePath),
 					evidence: {
 						command: candidate,
 						exitCode: 0,
@@ -1833,9 +1833,9 @@ export async function openHarness(
 			chmodSync(scriptPath, 0o600);
 		}
 
-		const exeReal = realpathSync(params.executablePath);
-		const entryReal = realpathSync(scriptPath);
-		const cwdReal = realpathSync(installRoot);
+		const exeReal = realpathSync.native(params.executablePath);
+		const entryReal = realpathSync.native(scriptPath);
+		const cwdReal = realpathSync.native(installRoot);
 		const unsignedProfile = {
 			serverId: params.serverId,
 			executableRealPath: exeReal,
@@ -2132,7 +2132,7 @@ export async function openHarness(
 			writeFileSync(pyScriptPath, buildPythonStdioServerScript(), "utf8");
 			const reqTxtPath = join(installRoot, "requirements.txt");
 			writeFileSync(reqTxtPath, "# stdlib-only python mcp probe\n", "utf8");
-			const sysExeReal = realpathSync(pyProbe.executablePath);
+			const sysExeReal = realpathSync.native(pyProbe.executablePath);
 			const pyVenvDir = join(rootDir, "py-venv");
 			mkdirSync(pyVenvDir, { recursive: true });
 			const venvExePath = join(pyVenvDir, basename(sysExeReal));
@@ -2142,11 +2142,11 @@ export async function openHarness(
 				`home = ${dirname(sysExeReal)}\ninclude-system-site-packages = false\n`,
 				"ascii",
 			);
-			const exeReal = realpathSync(venvExePath);
-			const venvReal = realpathSync(pyVenvDir);
-			const entryReal = realpathSync(pyScriptPath);
-			const cwdReal = realpathSync(installRoot);
-			const lockReal = realpathSync(reqTxtPath);
+			const exeReal = realpathSync.native(venvExePath);
+			const venvReal = realpathSync.native(pyVenvDir);
+			const entryReal = realpathSync.native(pyScriptPath);
+			const cwdReal = realpathSync.native(installRoot);
+			const lockReal = realpathSync.native(reqTxtPath);
 			const validatedPy = await validatePythonLaunch({
 				runtimeKind: "python",
 				installRoot: cwdReal,
