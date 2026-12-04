@@ -6,11 +6,13 @@
 - **Kiro Credits Spent:** unparsed (`CREDIT_TELEMETRY_UNPARSED` in `last_err.log`) | **Cumulative Recorded:** `0.0 / 4000`
 
 ## Modified Files
+
 - `packages/host/src/launch-profile.ts`
 - `packages/host/src/bootstrap.ts`
 - `tests/unit/04-01.test.ts`
 
 ## Verification Evidence
+
 - **Gate G0 (Untracked Integrity):** PASS
 - **Gate G1 (Scope Lock):** PASS (3/3 target files only)
 - **Gate G2 (`carbon_gate.py` / `ast_gate.py`):** `carbon_gate.py` PASS (0 violations across 3 files); `ast_gate.py` flagged a regex-literal lexer false-positive on `/[<>:"|?*]/` at `launch-profile.ts:530` (valid TS confirmed by `tsc` and `biome`)

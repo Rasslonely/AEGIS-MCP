@@ -10,6 +10,7 @@ npx biome check packages/core/src/wire.ts packages/host/src/sse.ts packages/core
 ```
 
 #### Execution Unit 05-01 — JSON-RPC and SSE wire decoding
+
 - **Target Implementation Files:** `packages/core/src/wire.ts`, `packages/host/src/sse.ts`
 - **Target Test File (Write First):** `tests/unit/05-01.test.ts`
 - **Dependencies:** 04-03
@@ -30,6 +31,7 @@ npx biome check packages/core/src/wire.ts packages/host/src/sse.ts tests/unit/05
 ```
 
 #### Execution Unit 05-02 — Modern metadata headers and MRTR
+
 - **Target Implementation Files:** `packages/core/src/modern.ts`, `packages/core/src/mrtr.ts`
 - **Target Test File (Write First):** `tests/unit/05-02.test.ts`
 - **Dependencies:** 05-01
@@ -50,6 +52,7 @@ npx biome check packages/core/src/modern.ts packages/core/src/mrtr.ts tests/unit
 ```
 
 #### Execution Unit 05-03 — Legacy lifecycle and callback isolation
+
 - **Target Implementation Files:** `packages/core/src/legacy.ts`
 - **Target Test File (Write First):** `tests/unit/05-03.test.ts`
 - **Dependencies:** 05-02
@@ -81,6 +84,7 @@ npx biome check packages/core/src/manifest.ts packages/core/src/cache.ts package
 ```
 
 #### Execution Unit 06-01 — Canonical catalog and non-destructive projection
+
 - **Target Implementation Files:** `packages/core/src/manifest.ts`
 - **Target Test File (Write First):** `tests/unit/06-01.test.ts`
 - **Dependencies:** 05-03
@@ -101,6 +105,7 @@ npx biome check packages/core/src/manifest.ts tests/unit/06-01.test.ts
 ```
 
 #### Execution Unit 06-02 — Authorization-partitioned catalog cache
+
 - **Target Implementation Files:** `packages/core/src/cache.ts`
 - **Target Test File (Write First):** `tests/unit/06-02.test.ts`
 - **Dependencies:** 06-01
@@ -121,6 +126,7 @@ npx biome check packages/core/src/cache.ts tests/unit/06-02.test.ts
 ```
 
 #### Execution Unit 06-03 — STRICT REVIEW TOFU lock attestation
+
 - **Target Implementation Files:** `packages/host/src/lockfile.ts`
 - **Target Test File (Write First):** `tests/unit/06-03.test.ts`
 - **Dependencies:** 06-02
@@ -152,6 +158,7 @@ npx biome check packages/core/src/scan.ts packages/core/src/schema.ts packages/h
 ```
 
 #### Execution Unit 07-01 — Bounded AST and credential scanning
+
 - **Target Implementation Files:** `packages/core/src/scan.ts`
 - **Target Test File (Write First):** `tests/unit/07-01.test.ts`
 - **Dependencies:** 06-03
@@ -172,6 +179,7 @@ npx biome check packages/core/src/scan.ts tests/unit/07-01.test.ts
 ```
 
 #### Execution Unit 07-02 — Killable JSON Schema validation
+
 - **Target Implementation Files:** `packages/core/src/schema.ts`, `packages/host/src/schema-worker.ts`
 - **Target Test File (Write First):** `tests/unit/07-02.test.ts`
 - **Dependencies:** 07-01
@@ -192,6 +200,7 @@ npx biome check packages/core/src/schema.ts packages/host/src/schema-worker.ts t
 ```
 
 #### Execution Unit 07-03 — Pinned Unicode confusables and diff
+
 - **Target Implementation Files:** `packages/core/src/unicode.ts`, `packages/core/data/confusables.txt`
 - **Target Test File (Write First):** `tests/unit/07-03.test.ts`
 - **Dependencies:** 07-02
@@ -223,6 +232,7 @@ npx biome check packages/core/src/context.ts packages/core/src/policy.ts package
 ```
 
 #### Execution Unit 08-01 — Monotonic execution contexts
+
 - **Target Implementation Files:** `packages/core/src/context.ts`
 - **Target Test File (Write First):** `tests/unit/08-01.test.ts`
 - **Dependencies:** 07-03
@@ -243,6 +253,7 @@ npx biome check packages/core/src/context.ts tests/unit/08-01.test.ts
 ```
 
 #### Execution Unit 08-02 — Capability ceiling and deny-first policy
+
 - **Target Implementation Files:** `packages/core/src/policy.ts`, `packages/core/src/classify.ts`
 - **Target Test File (Write First):** `tests/unit/08-02.test.ts`
 - **Dependencies:** 08-01
@@ -263,6 +274,7 @@ npx biome check packages/core/src/policy.ts packages/core/src/classify.ts tests/
 ```
 
 #### Execution Unit 08-03 — Scoped approval and atomic nonce use
+
 - **Target Implementation Files:** `packages/host/src/approvals.ts`
 - **Target Test File (Write First):** `tests/unit/08-03.test.ts`
 - **Dependencies:** 08-02

@@ -934,6 +934,11 @@ export class SqliteStateRepository implements StateRepository {
 		});
 	}
 
+	/** Appends a prepared audit link with type-safe signature outside contracts SSOT. */
+	async appendPreparedEvent(audit: PreparedAuditAppend): Promise<void> {
+		return this.appendEvent(audit.event, audit);
+	}
+
 	/* -------------------------------------------------------------- */
 
 	private transact<T>(work: () => T): T {

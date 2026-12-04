@@ -9,7 +9,7 @@
 **Zero-Trust Dual-Era MCP Governance Proxy, Monotonic Taint Engine & Offline Cryptographic Verifier**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](LICENSE)
-[![Unit Tests](https://img.shields.io/badge/Vitest-2%2C943%20passed%20(46%20files)-10B981?style=flat-square)](#verification--benchmarks)
+[![Unit Tests](https://img.shields.io/badge/Vitest-2%2C948%20passed%20(47%20files)-10B981?style=flat-square)](#verification--benchmarks)
 [![Kiroween 2026](https://img.shields.io/badge/Kiroween%202026-Frankenstein-7C3AED?style=flat-square)](#kiroween-2026--how-kiro-was-used)
 [![MCP Revisions](https://img.shields.io/badge/MCP-2026--07--28%20%26%202025--11--25-0284C7?style=flat-square)](#architecture-overview)
 [![Boundary](https://img.shields.io/badge/Boundary-Zero%20Cloud%20Exfil-0F172A?style=flat-square)](#architecture-overview)
@@ -100,7 +100,7 @@ npm ci
 # 2. Build the host proxy CLI, Offline Browser Crucible, and Ops Console
 npm run build:all
 
-# 3. Verify lint, strict TypeScript, and the full 2,943-test Vitest suite
+# 3. Verify lint, strict TypeScript, and the full 2,948-test Vitest suite
 npm run typecheck
 npm test
 
@@ -111,27 +111,40 @@ npm run bench
 ### Operator Workflow (Local Workstation Proxy)
 
 ```bash
-# 1. Initialize operator Ed25519 keys, SQLite WAL state, and trust store under ~/.aegis-mcp
+# 1. Initialize operator, receipt, and approval Ed25519 keys + SQLite WAL under ~/.aegis-mcp
+#    (Optional: set AEGIS_KEYCHAIN_BACKEND=OS_KEYCHAIN to seal operator/approval keys with DPAPI / Keychain / secret-tool)
 node dist/packages/host/src/cli.js init
 
-# 2. Inspect a captured catalog for schema depth limits, UTR #39 homoglyphs & ZWSP, then compile & sign PolicyProfile
+# 2. Register & Ed25519-sign each pinned STDIO upstream server (computes Node, script, & lockfile SHA-256)
+#    On Windows, place upstream servers inside an owner-only folder (directories writable by BUILTIN\Users fail closed with UNTRUSTED_WRITABLE):
+#      icacls "C:\Users\%USERNAME%\aegis-upstreams" /inheritance:r /grant:r "%USERNAME%:(OI)(CI)F"
+node dist/packages/host/src/register-upstream.js --server-id fs --entrypoint C:/Users/<you>/aegis-upstreams/server.js --cwd C:/Users/<you>/aegis-upstreams
+
+# 3. Inspect a captured catalog for schema depth limits, UTR #39 homoglyphs & ZWSP against a signed PolicyProfile
 node dist/packages/host/src/cli.js review --catalog catalog-snapshot.json --profile reviewed-profile.json
 
-# 3. Run the local STDIO multiplexing proxy or loopback Streamable HTTP gateway
+# 4. Run the local STDIO multiplexing proxy or loopback Streamable HTTP gateway (127.0.0.1:4317)
 node dist/packages/host/src/cli.js proxy --profile reviewed-profile.json
-# or HTTP mode on 127.0.0.1:4317:
+# or HTTP mode (supports initialize, ping, tools/list, server/discover, tools/call, resources/read, prompts/get):
 node dist/packages/host/src/cli.js serve --profile reviewed-profile.json
 
-# 4. Issue a single-use approval nonce in an interactive terminal or via the Ops Console
-node dist/packages/host/src/cli.js approve --request request.json
+# 5. When a tainted sink call is blocked (-32003), AEGIS writes a ready-to-review request in ~/.aegis-mcp/approvals/pending-*.request.json.
+#    Approve interactively (retrying the exact blocked MCP call consumes the 1-shot nonce automatically), or open the Ops Console:
+node dist/packages/host/src/cli.js approve --request ~/.aegis-mcp/approvals/pending-<hash>.request.json
 node dist/packages/host/src/cli.js console
 
-# 5. Export signed public evidence & verify completely offline against pinned SPKI public key
-node dist/packages/host/src/cli.js export --log <log-uuid> --out aegis-receipt.json
-node dist/packages/host/src/cli.js verify --receipt aegis-receipt.json --key operator.spki.pem
+# 6. Export signed public evidence & verify offline against the pinned RECEIPT public key
+#    (accepts either raw unpadded base64url SPKI from ~/.aegis-mcp/trust/public-keys.json or a PEM -----BEGIN PUBLIC KEY----- file)
+node dist/packages/host/src/cli.js export --log 00000000-0000-7000-8000-000000000001 --out aegis-receipt.json
+node dist/packages/host/src/cli.js verify --receipt aegis-receipt.json --key receipt.spki
 ```
 
 > **Note:** You can open the built Offline Browser Crucible (`dist/crucible/index.html`) in any modern browser or serve `dist/crucible/` statically (`vercel.json` is preconfigured with `default-src 'none'; connect-src 'none'`). Drop `aegis-receipt.json` + pinned public key to recompute every SHA-256 link and verify the Ed25519 checkpoint in a sandboxed Web Worker.
+
+### Security Model & Privilege Boundaries
+
+- **Single-OS-Account Threat Coverage:** Stops prompt injection exfiltration (`TAINTED_EXTERNAL` -> sink block), malicious catalog drift, shell/environment injection at STDIO spawn time, and cross-argument approval replay. Private keys and SQLite WAL state are guarded by OS owner-only ACLs (`0700`/`0600` POSIX, single-owner DACL via `icacls` on Windows) or opt-in OS keychain encryption (`AEGIS_KEYCHAIN_BACKEND=OS_KEYCHAIN`).
+- **Same-Account Key Isolation Limit:** On a shared single-user workstation where an untrusted agent executes as the _same_ OS user who ran `init`, OS ACLs cannot block sibling same-UID reads of local files (`trust/operator.pkcs8`). For hardware- or OS-principal-isolated key custody against a same-UID compromise, run operator signing (`init`, `register-upstream`, `approve`) under a dedicated administrative OS account or seal role keys with OS keychain custody (`AEGIS_KEYCHAIN_BACKEND=OS_KEYCHAIN`).
 
 ---
 
@@ -204,7 +217,7 @@ AEGIS-MCP/
 │   ├── console/                        # Authenticated loopback Operational Console UI (127.0.0.1:4318)
 │   └── crucible/                       # Zero-network Offline Browser Receipt Verifier (connect-src 'none')
 ├── tests/
-│   ├── unit/                           # 46 Vitest files (2,943 passing unit + fast-check PBT tests)
+│   ├── unit/                           # 47 Vitest files (2,948 passing unit + fast-check PBT tests)
 │   └── e2e/                            # Playwright end-to-end suites (Crucible UI + Production soak)
 ├── docs/
 │   ├── assets/                         # Dual-theme Protocol Lattice lockups
@@ -230,7 +243,7 @@ AEGIS-MCP was architected and executed in **52 verified slices across 17 phases*
 ## Verification & Benchmarks
 
 Verified on the current working tree:
-- **Unit & Property Tests (`npm test`):** **`46` test files passed (`2,943` tests passing, `0` failed)**.
+- **Unit & Property Tests (`npm test`):** **`47` test files passed (`2,948` tests passing, `0` failed)**.
 - **Strict TypeScript (`npm run typecheck`):** **`tsc --noEmit` exit `0`**.
 - **Code Style & Hygiene (`biome check`):** Zero errors across `packages/`, `apps/`, `tests/`, `scripts/`, configs, and docs.
 - **Playwright E2E (`tests/e2e/12-03.test.ts`, `tests/e2e/16-03.test.ts`):** Browser Crucible CSP isolation + zero-network verification and real-data production soak suites included in CI ([`.github/workflows/quality.yml`](.github/workflows/quality.yml) and [`.github/workflows/release.yml`](.github/workflows/release.yml)).

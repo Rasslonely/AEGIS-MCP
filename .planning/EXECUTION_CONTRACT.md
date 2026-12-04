@@ -28,16 +28,16 @@ The following sections are copied mechanically, preserving DDL, interfaces, budg
 
 Grounding primer yang diakses pada tanggal review:
 
-| Referensi | Bukti dan keputusan |
-|---|---|
-| https://modelcontextprotocol.io/specification/2026-07-28 | Core stateless dan metadata per request dikonfirmasi. |
+| Referensi                                                                                 | Bukti dan keputusan                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| https://modelcontextprotocol.io/specification/2026-07-28                                  | Core stateless dan metadata per request dikonfirmasi.                                                                                                                                                                                                |
 | https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http | `Mcp-Method` semua request; `Mcp-Name` hanya `tools/call`, `prompts/get`, `resources/read`, bersumber dari `name` atau `uri`. Header version cocok dengan `params._meta`. Tetap ada SSE pada respons POST; bukan JSON-only. `HeaderMismatch=-32020`. |
-| https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr | Retry memakai JSON-RPC ID BARU; `inputRequests` map, bukan array; `requestState` opaque dan harus di-echo persis, tidak diinterpretasi proxy. Sampling/roots masih dapat muncul melalui MRTR walaupun deprecated. |
-| https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching | `cacheScope` adalah `public` atau `private`, bukan `server`. TTL tidak membuktikan integritas, bukan janji tidak berubah. Retry MRTR tidak boleh dicache. |
-| https://modelcontextprotocol.io/specification/2025-11-25/basic/transports | Era 2025 sudah memakai Streamable HTTP; HTTP+SSE dua endpoint adalah era 2024, tidak diimplementasikan. GET/DELETE dan optional session milik era 2025 tidak boleh ditolak secara global. |
-| https://kiro.dev/docs/cli/v3/hooks-migration/ dan https://kiro.dev/docs/hooks/types/ | Standalone hook `version: v1`, PascalCase `PreToolUse`, `PostFileSave` didokumentasikan; keberhasilan integrasi harus dites pada versi lokal, bukan diasumsikan. |
-| https://vercel.com/docs/plans/hobby | Hobby personal/non-commercial, 100 GB transfer, 1 juta CDN request per bulan saat diakses; kuota dapat berubah dan kelebihan dapat menghentikan layanan. Hosting tidak menjadi kebutuhan core. |
-| https://www.rfc-editor.org/rfc/rfc8785 dan https://www.unicode.org/reports/tr39/ | Standar kanonisasi dan confusable; implementasi wajib memakai test vector/versioned data, bukan normalisasi Unicode diam-diam. |
+| https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/mrtr              | Retry memakai JSON-RPC ID BARU; `inputRequests` map, bukan array; `requestState` opaque dan harus di-echo persis, tidak diinterpretasi proxy. Sampling/roots masih dapat muncul melalui MRTR walaupun deprecated.                                    |
+| https://modelcontextprotocol.io/specification/2026-07-28/server/utilities/caching         | `cacheScope` adalah `public` atau `private`, bukan `server`. TTL tidak membuktikan integritas, bukan janji tidak berubah. Retry MRTR tidak boleh dicache.                                                                                            |
+| https://modelcontextprotocol.io/specification/2025-11-25/basic/transports                 | Era 2025 sudah memakai Streamable HTTP; HTTP+SSE dua endpoint adalah era 2024, tidak diimplementasikan. GET/DELETE dan optional session milik era 2025 tidak boleh ditolak secara global.                                                            |
+| https://kiro.dev/docs/cli/v3/hooks-migration/ dan https://kiro.dev/docs/hooks/types/      | Standalone hook `version: v1`, PascalCase `PreToolUse`, `PostFileSave` didokumentasikan; keberhasilan integrasi harus dites pada versi lokal, bukan diasumsikan.                                                                                     |
+| https://vercel.com/docs/plans/hobby                                                       | Hobby personal/non-commercial, 100 GB transfer, 1 juta CDN request per bulan saat diakses; kuota dapat berubah dan kelebihan dapat menghentikan layanan. Hosting tidak menjadi kebutuhan core.                                                       |
+| https://www.rfc-editor.org/rfc/rfc8785 dan https://www.unicode.org/reports/tr39/          | Standar kanonisasi dan confusable; implementasi wajib memakai test vector/versioned data, bukan normalisasi Unicode diam-diam.                                                                                                                       |
 
 **Koreksi risiko PRD:** `shell:false` dan basename allowlist tidak membuat `node`, `python`, `npx`, atau `docker` aman. Pin executable absolut, digest, entrypoint, argv grammar, dependency closure dan review instalasi; network install dilarang saat launch. CWD dan WebWorker bukan OS sandbox. Validator `$ref` tidak melindungi SSRF URL biasa atau outbound internal server. CIMD mengidentifikasi metadata OAuth client, bukan bukti identitas end-user. Receipt bertanda tangan membuktikan attestation signer dan integritas kumpulan event yang disertakan, bukan kejujuran signer, kelengkapan global, atau absennya aksi di luar gateway.
 
@@ -82,7 +82,7 @@ flowchart TB
 
 ### 1.4 Service Ownership & Free-Tier Envelope
 
-Satu operator local OS account memiliki host gateway, SQLite, OS Keychain/private keys, local archive segments, dan authenticated loopback console; browser Crucible publik (`apps/crucible`) hanya menerima fixture/redacted receipt dan independently pinned public key. Baseline workstation target Node 24.16.0, RAM 4 GiB tersedia, 1 GiB disk; seluruh runtime Target 1 tetap `$0` operational/infrastructure cost tanpa cloud DB, SaaS collector, atau LLM key berbayar. Host single writer dengan batas runtime yang dapat dikonfigurasi operator (`AEGIS_MAX_CHILD_PROCESSES` default 16 maks 32, `AEGIS_MAX_INFLIGHT_REQUESTS` default 32 maks 128), satu keputusan/dispatch per context pada satu waktu. Storage aktif state 128 MiB / JSONL 128 MiB otomatis melakukan verified archive rotation pada threshold `AEGIS_ARCHIVE_THRESHOLD_MB` (default 96 MiB) ke segmen terkompresi bertanda tangan (`AEGIS_HOME/archives/`) tanpa *silent deletion*; bila disk penuh atau verifikasi arsip gagal => audit/storage error fail-closed. Receipt export tetap bounded 8 MiB per segmen/bundle.
+Satu operator local OS account memiliki host gateway, SQLite, OS Keychain/private keys, local archive segments, dan authenticated loopback console; browser Crucible publik (`apps/crucible`) hanya menerima fixture/redacted receipt dan independently pinned public key. Baseline workstation target Node 24.16.0, RAM 4 GiB tersedia, 1 GiB disk; seluruh runtime Target 1 tetap `$0` operational/infrastructure cost tanpa cloud DB, SaaS collector, atau LLM key berbayar. Host single writer dengan batas runtime yang dapat dikonfigurasi operator (`AEGIS_MAX_CHILD_PROCESSES` default 16 maks 32, `AEGIS_MAX_INFLIGHT_REQUESTS` default 32 maks 128), satu keputusan/dispatch per context pada satu waktu. Storage aktif state 128 MiB / JSONL 128 MiB otomatis melakukan verified archive rotation pada threshold `AEGIS_ARCHIVE_THRESHOLD_MB` (default 96 MiB) ke segmen terkompresi bertanda tangan (`AEGIS_HOME/archives/`) tanpa _silent deletion_; bila disk penuh atau verifikasi arsip gagal => audit/storage error fail-closed. Receipt export tetap bounded 8 MiB per segmen/bundle.
 
 Local Operational Console (`apps/console`) disajikan strictly pada loopback `127.0.0.1:${AEGIS_CONSOLE_PORT}` (default `4318`) dengan autentikasi bearer + CSRF token dan melayani traffic real host; sedangkan Crucible Vite static output `dist/crucible/` tetap zero-network (`connect-src 'none'`), tanpa Function, database, server secret, telemetry eksternal atau biaya model. Vercel Hobby hanya untuk static `dist/crucible/` jika eligible personal/non-commercial dan kuota saat deploy masih cocok; fallback static hosting sendiri atau local preview. Jangan menjanjikan always-free/infinite availability. Sesudah asset Crucible dimuat, fixture dan verifier tidak memerlukan network. Tidak ada cold start compute backend. HTTPS atau localhost diperlukan WebCrypto; feature-probe Ed25519 sebelum enable verifier.
 
@@ -98,15 +98,15 @@ HTTP optional bind `127.0.0.1`, port 4317, exact Host allowlist, bearer token ac
 
 ### 2.1 Ingress / Source Matrix
 
-| Ingress | Authentication / ownership | Limit dan output |
-|---|---|---|
-| STDIO downstream multiplex proxy | Local operator-provisioned profile; parent OS trust, bukan fields model | UTF-8 newline JSON-RPC; 1 MiB/message; stdout hanya protocol, stderr redacted diagnostics. |
-| STDIO child launch config | Signed operator profile plus executable/entrypoint digests | Absolute executable, exact argv pattern, cwd realpath, env allowlist; no `npx`/`uvx` runtime downloads, scripts `.cmd`/`.bat` ditolak di Windows. |
-| HTTP `POST /mcp` | Loopback bearer; pinned context/server routing; no body-selected principal | 1 MiB body, 16 KiB headers, exact JSON-RPC single message, 400 malformed, 401 bad credential, 403 Origin/Host. |
-| HTTP upstream response | Pinned HTTPS origin/TLS plus catalog signature checks | JSON atau SSE incremental; bound cumulative result 1 MiB; no redirect, cookies atau ambient proxy credentials. |
-| CLI review/import/approve/export/verify | Interactive operator tty or explicit review artifact signed out of band | Imported file max 8 MiB receipt, 1 MiB catalog; approval channel tidak tersedia sebagai tool MCP. |
-| Crucible editor/receipt upload | Local browser user; no host privileges | 1 MiB editor, 8 MiB receipt; text only, never HTML render/eval. |
-| Advisory metadata | Manual primary reference review, not scraped at runtime | `tier_1_primary`, `tier_2_corroborated`, `tier_3_hypothesis`; never used as runtime authorization. |
+| Ingress                                 | Authentication / ownership                                                 | Limit dan output                                                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| STDIO downstream multiplex proxy        | Local operator-provisioned profile; parent OS trust, bukan fields model    | UTF-8 newline JSON-RPC; 1 MiB/message; stdout hanya protocol, stderr redacted diagnostics.                                                        |
+| STDIO child launch config               | Signed operator profile plus executable/entrypoint digests                 | Absolute executable, exact argv pattern, cwd realpath, env allowlist; no `npx`/`uvx` runtime downloads, scripts `.cmd`/`.bat` ditolak di Windows. |
+| HTTP `POST /mcp`                        | Loopback bearer; pinned context/server routing; no body-selected principal | 1 MiB body, 16 KiB headers, exact JSON-RPC single message, 400 malformed, 401 bad credential, 403 Origin/Host.                                    |
+| HTTP upstream response                  | Pinned HTTPS origin/TLS plus catalog signature checks                      | JSON atau SSE incremental; bound cumulative result 1 MiB; no redirect, cookies atau ambient proxy credentials.                                    |
+| CLI review/import/approve/export/verify | Interactive operator tty or explicit review artifact signed out of band    | Imported file max 8 MiB receipt, 1 MiB catalog; approval channel tidak tersedia sebagai tool MCP.                                                 |
+| Crucible editor/receipt upload          | Local browser user; no host privileges                                     | 1 MiB editor, 8 MiB receipt; text only, never HTML render/eval.                                                                                   |
+| Advisory metadata                       | Manual primary reference review, not scraped at runtime                    | `tier_1_primary`, `tier_2_corroborated`, `tier_3_hypothesis`; never used as runtime authorization.                                                |
 
 No unauthenticated scraping, paid API dependency, registry lookup at launch, or live credentials in fixture. Upstream URLs cannot be supplied through tool arguments to gateway routing. DNS/egress enforcement for server-internal requests requires separately configured OS/network sandbox and is not claimed here.
 
@@ -133,219 +133,251 @@ Catalog snapshot aggregates at most 64 pages/1000 entries, rejects duplicate nam
 `packages/core/src/contracts.ts` is runtime-neutral SSOT. `artifacts.ts` owns §6 artifact types and strict runtime validators. All object validators reject extra authority-bearing fields; JSON values allow ordinary data keys without unsafe prototype merging. TypeScript declarations below are complete data contracts, not substitute runtime validation.
 
 ```typescript
-export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+export type JsonValue =
+	| null
+	| boolean
+	| number
+	| string
+	| JsonValue[]
+	| { [key: string]: JsonValue };
 export type Revision = "2026-07-28" | "2025-11-25";
 export type TrustMode = "STRICT" | "REVIEW" | "TOFU";
 export type TrustState = "CLEAN" | "TAINTED_EXTERNAL" | "REQUIRES_APPROVAL";
-export type Risk = "PRIVATE_DATA_ACCESS" | "UNTRUSTED_CONTENT_SOURCE" | "EXTERNAL_COMMUNICATION_SINK";
+export type Risk =
+	| "PRIVATE_DATA_ACCESS"
+	| "UNTRUSTED_CONTENT_SOURCE"
+	| "EXTERNAL_COMMUNICATION_SINK";
 export type Decision = "ALLOW" | "DENY" | "REQUIRE_APPROVAL" | "QUARANTINE";
-export type EvidenceTier = "tier_1_primary" | "tier_2_corroborated" | "tier_3_hypothesis";
+export type EvidenceTier =
+	| "tier_1_primary"
+	| "tier_2_corroborated"
+	| "tier_3_hypothesis";
 export type JsonRpcId = string | number;
 export interface ProvenanceRecord {
-  sourceServerId: string;
-  mcpMethod: string;
-  mcpName: string | null;
-  traceparent: string | null;
-  payloadSha256: string;
-  observedAtUtc: string;
+	sourceServerId: string;
+	mcpMethod: string;
+	mcpName: string | null;
+	traceparent: string | null;
+	payloadSha256: string;
+	observedAtUtc: string;
 }
 export interface HandleBinding {
-  serverId: string;
-  valueSha256: string;
-  expiresAtUtc: string;
+	serverId: string;
+	valueSha256: string;
+	expiresAtUtc: string;
 }
 export interface AgentExecutionContext {
-  contextId: string;
-  principalId: string;
-  agentRunId: string;
-  protocolRevision: Revision;
-  trustState: TrustState;
-  tainted: boolean;
-  privateDataSeen: boolean;
-  activeHandles: Record<string, HandleBinding>;
-  provenanceChain: ProvenanceRecord[];
-  grantedCapabilities: string[];
-  policyVersion: string;
-  contextVersion: number;
-  status: "ACTIVE" | "CLOSED" | "BLOCKED_RECOVERY";
+	contextId: string;
+	principalId: string;
+	agentRunId: string;
+	protocolRevision: Revision;
+	trustState: TrustState;
+	tainted: boolean;
+	privateDataSeen: boolean;
+	activeHandles: Record<string, HandleBinding>;
+	provenanceChain: ProvenanceRecord[];
+	grantedCapabilities: string[];
+	policyVersion: string;
+	contextVersion: number;
+	status: "ACTIVE" | "CLOSED" | "BLOCKED_RECOVERY";
 }
 export interface RpcRequest {
-  jsonrpc: "2.0";
-  id: JsonRpcId;
-  method: string;
-  params: { [key: string]: JsonValue };
+	jsonrpc: "2.0";
+	id: JsonRpcId;
+	method: string;
+	params: { [key: string]: JsonValue };
 }
 export interface Invocation {
-  requestId: JsonRpcId;
-  contextId: string;
-  serverId: string;
-  method: "tools/call" | "resources/read" | "prompts/get";
-  name: string;
-  arguments: JsonValue;
-  catalogDigest: string;
-  approvalToken: string | null;
+	requestId: JsonRpcId;
+	contextId: string;
+	serverId: string;
+	method: "tools/call" | "resources/read" | "prompts/get";
+	name: string;
+	arguments: JsonValue;
+	catalogDigest: string;
+	approvalToken: string | null;
 }
 export interface PolicyResult {
-  decision: Decision;
-  reason: string;
-  effectiveCapabilities: string[];
-  risks: Risk[];
-  argumentsSha256: string;
-  contextVersion: number;
+	decision: Decision;
+	reason: string;
+	effectiveCapabilities: string[];
+	risks: Risk[];
+	argumentsSha256: string;
+	contextVersion: number;
 }
 export interface Continuation {
-  continuationId: string;
-  contextId: string;
-  serverId: string;
-  originalRequestId: JsonRpcId;
-  currentRequestId: JsonRpcId;
-  method: string;
-  name: string;
-  argumentsSha256: string;
-  inputIds: string[];
-  requestState: string | null;
-  round: number;
-  expiresAtUtc: string;
+	continuationId: string;
+	contextId: string;
+	serverId: string;
+	originalRequestId: JsonRpcId;
+	currentRequestId: JsonRpcId;
+	method: string;
+	name: string;
+	argumentsSha256: string;
+	inputIds: string[];
+	requestState: string | null;
+	round: number;
+	expiresAtUtc: string;
 }
 export interface ScanFinding {
-  pointer: string;
-  category: "INVISIBLE" | "BIDI" | "CONFUSABLE" | "CREDENTIAL" | "EXTERNAL_REF" | "LIMIT";
-  severity: "WARN" | "QUARANTINE" | "DENY";
-  codePoints: string[];
-  message: string;
+	pointer: string;
+	category:
+		| "INVISIBLE"
+		| "BIDI"
+		| "CONFUSABLE"
+		| "CREDENTIAL"
+		| "EXTERNAL_REF"
+		| "LIMIT";
+	severity: "WARN" | "QUARANTINE" | "DENY";
+	codePoints: string[];
+	message: string;
 }
 export interface ScanResult {
-  findings: ScanFinding[];
-  quarantinedNames: string[];
-  elapsedMs: number;
+	findings: ScanFinding[];
+	quarantinedNames: string[];
+	elapsedMs: number;
 }
 export interface Clock {
-  nowUtc(): string;
-  monotonicMs(): number;
+	nowUtc(): string;
+	monotonicMs(): number;
 }
 export interface RuntimeConfig {
-  home: string;
-  trustMode: TrustMode;
-  host: "127.0.0.1";
-  port: number;
-  allowedOrigins: string[];
-  httpTokenFile: string;
-  maxMessageBytes: number;
-  schemaTimeoutMs: number;
-  upstreamTimeoutMs: number;
+	home: string;
+	trustMode: TrustMode;
+	host: "127.0.0.1";
+	port: number;
+	allowedOrigins: string[];
+	httpTokenFile: string;
+	maxMessageBytes: number;
+	schemaTimeoutMs: number;
+	upstreamTimeoutMs: number;
 }
 export interface PreparedAuditAppend {
-  event: import("./artifacts.js").SecurityEvent;
-  expectedPreviousSeq: number;
-  expectedPublicDigest: string;
-  expectedPrivateHmac: string;
-  publicDigest: string;
-  privateHmac: string;
+	event: import("./artifacts.js").SecurityEvent;
+	expectedPreviousSeq: number;
+	expectedPublicDigest: string;
+	expectedPrivateHmac: string;
+	publicDigest: string;
+	privateHmac: string;
 }
 export interface IntentCommit {
-  operationId: string;
-  invocation: Invocation;
-  expectedContextVersion: number;
-  nextContext: AgentExecutionContext;
-  approvalClaims: import("./artifacts.js").ApprovalClaims | null;
-  audit: PreparedAuditAppend;
-  leaseOwnerId: string;
-  leaseFence: number;
-  nowUtc: string;
+	operationId: string;
+	invocation: Invocation;
+	expectedContextVersion: number;
+	nextContext: AgentExecutionContext;
+	approvalClaims: import("./artifacts.js").ApprovalClaims | null;
+	audit: PreparedAuditAppend;
+	leaseOwnerId: string;
+	leaseFence: number;
+	nowUtc: string;
 }
 export interface OperationCompletion {
-  operationId: string;
-  status: "COMPLETED" | "FAILED" | "OUTCOME_UNKNOWN";
-  audit: PreparedAuditAppend;
-  completedAtUtc: string;
+	operationId: string;
+	status: "COMPLETED" | "FAILED" | "OUTCOME_UNKNOWN";
+	audit: PreparedAuditAppend;
+	completedAtUtc: string;
 }
 export interface StateRepository {
-  commitIntent(input: IntentCommit): Promise<void>;
-  completeOperation(input: OperationCompletion): Promise<void>;
-  loadContext(contextId: string): Promise<AgentExecutionContext>;
-  saveContext(context: AgentExecutionContext, expectedVersion: number): Promise<void>;
-  consumeApproval(nonce: string, contextId: string, argumentsSha256: string, nowUtc: string): Promise<boolean>;
-  appendEvent(event: import("./artifacts.js").SecurityEvent): Promise<void>;
+	commitIntent(input: IntentCommit): Promise<void>;
+	completeOperation(input: OperationCompletion): Promise<void>;
+	loadContext(contextId: string): Promise<AgentExecutionContext>;
+	saveContext(
+		context: AgentExecutionContext,
+		expectedVersion: number,
+	): Promise<void>;
+	consumeApproval(
+		nonce: string,
+		contextId: string,
+		argumentsSha256: string,
+		nowUtc: string,
+	): Promise<boolean>;
+	appendEvent(event: import("./artifacts.js").SecurityEvent): Promise<void>;
 }
 export type RuntimeKind = "node" | "python" | "oci" | "native";
 export type SandboxStatus = "OS_CONTAINED" | "HOST_UNCONTAINED";
 export type KeychainBackend = "OS_KEYCHAIN" | "FILE_ACL";
 export interface OciLaunchSpec {
-  schemaVersion: 1;
-  imageRef: string;
-  imageDigestSha256: string;
-  readOnlyRootfs: true;
-  dropCapabilities: "ALL";
-  networkMode: "none" | "egress_reviewed";
-  entrypointArgs: string[];
+	schemaVersion: 1;
+	imageRef: string;
+	imageDigestSha256: string;
+	readOnlyRootfs: true;
+	dropCapabilities: "ALL";
+	networkMode: "none" | "egress_reviewed";
+	entrypointArgs: string[];
 }
 export interface TlsPinConfig {
-  schemaVersion: 1;
-  origin: string;
-  caBundlePemPath: string | null;
-  pinnedSpkiSha256: string[];
-  clientCertPath: string | null;
-  clientKeyPath: string | null;
+	schemaVersion: 1;
+	origin: string;
+	caBundlePemPath: string | null;
+	pinnedSpkiSha256: string[];
+	clientCertPath: string | null;
+	clientKeyPath: string | null;
 }
 export interface OAuthClientProfile {
-  schemaVersion: 1;
-  serverId: string;
-  issuerUri: string;
-  authorizationEndpoint: string;
-  tokenEndpoint: string;
-  clientId: string;
-  audience: string;
-  scopes: string[];
-  redirectPort: number;
+	schemaVersion: 1;
+	serverId: string;
+	issuerUri: string;
+	authorizationEndpoint: string;
+	tokenEndpoint: string;
+	clientId: string;
+	audience: string;
+	scopes: string[];
+	redirectPort: number;
 }
 export interface KeyRotationRecord {
-  schemaVersion: 1;
-  rotationId: string;
-  role: "publisher" | "operator" | "receipt" | "approval" | "log_hmac" | "cache_hmac";
-  previousKeyId: string;
-  nextKeyId: string;
-  rolloverDigest: string;
-  rotatedAtUtc: string;
+	schemaVersion: 1;
+	rotationId: string;
+	role:
+		| "publisher"
+		| "operator"
+		| "receipt"
+		| "approval"
+		| "log_hmac"
+		| "cache_hmac";
+	previousKeyId: string;
+	nextKeyId: string;
+	rolloverDigest: string;
+	rotatedAtUtc: string;
 }
 export interface ArchiveSegmentRecord {
-  schemaVersion: 1;
-  segmentId: string;
-  logId: string;
-  firstSeq: number;
-  lastSeq: number;
-  headDigest: string;
-  archiveSha256: string;
-  archiveRelPath: string;
-  createdAtUtc: string;
+	schemaVersion: 1;
+	segmentId: string;
+	logId: string;
+	firstSeq: number;
+	lastSeq: number;
+	headDigest: string;
+	archiveSha256: string;
+	archiveRelPath: string;
+	createdAtUtc: string;
 }
 export interface PendingApprovalItem {
-  schemaVersion: 1;
-  requestId: string;
-  contextId: string;
-  serverId: string;
-  toolName: string;
-  argumentsSha256: string;
-  escapedPreview: string;
-  status: "PENDING" | "APPROVED" | "DENIED" | "EXPIRED";
-  createdAtUtc: string;
-  expiresAtUtc: string;
-  decidedAtUtc: string | null;
+	schemaVersion: 1;
+	requestId: string;
+	contextId: string;
+	serverId: string;
+	toolName: string;
+	argumentsSha256: string;
+	escapedPreview: string;
+	status: "PENDING" | "APPROVED" | "DENIED" | "EXPIRED";
+	createdAtUtc: string;
+	expiresAtUtc: string;
+	decidedAtUtc: string | null;
 }
 export interface TelemetryConfig {
-  schemaVersion: 1;
-  otlpEndpoint: string | null;
-  prometheusEnabled: boolean;
-  siemSinkMode: "DISABLED" | "JSONL" | "SYSLOG" | "WEBHOOK";
-  siemTarget: string | null;
+	schemaVersion: 1;
+	otlpEndpoint: string | null;
+	prometheusEnabled: boolean;
+	siemSinkMode: "DISABLED" | "JSONL" | "SYSLOG" | "WEBHOOK";
+	siemTarget: string | null;
 }
 export interface ReleaseManifest {
-  schemaVersion: 1;
-  version: string;
-  createdAtUtc: string;
-  tarballSha256: string;
-  sbomSha256: string;
-  keyId: string;
-  signatureValueBase64url: string;
+	schemaVersion: 1;
+	version: string;
+	createdAtUtc: string;
+	tarballSha256: string;
+	sbomSha256: string;
+	keyId: string;
+	signatureValueBase64url: string;
 }
 ```
 
@@ -635,169 +667,219 @@ All own artifacts have schemaVersion `1`, JSON Schema Draft 2020-12 runtime vali
 
 ```typescript
 export interface Signature {
-  algorithm: "Ed25519";
-  keyId: string;
-  valueBase64url: string;
+	algorithm: "Ed25519";
+	keyId: string;
+	valueBase64url: string;
 }
 export interface PublisherClaim {
-  schemaVersion: 1;
-  serverId: string;
-  protocolVersion: import("./contracts.js").Revision;
-  manifestDigest: string;
-  launchProfileDigest: string;
-  artifactVersion: string;
-  keyId: string;
+	schemaVersion: 1;
+	serverId: string;
+	protocolVersion: import("./contracts.js").Revision;
+	manifestDigest: string;
+	launchProfileDigest: string;
+	artifactVersion: string;
+	keyId: string;
 }
 export interface LockEntry {
-  schemaVersion: 1;
-  serverId: string;
-  protocolVersion: import("./contracts.js").Revision;
-  manifestDigest: string;
-  effectiveSchemaDigest: string;
-  launchProfileDigest: string;
-  catalogVersion: number;
-  ttlMs: number;
-  cacheScope: "public" | "private";
-  authFingerprint: string;
-  publisherIdentity: { status: "VERIFIED" | "UNVERIFIED"; claim: PublisherClaim | null; signature: Signature | null };
-  operatorApproval: { approvalStatus: "APPROVED"; approvedAtUtc: string; keyId: string };
-  operatorSignature: Signature;
+	schemaVersion: 1;
+	serverId: string;
+	protocolVersion: import("./contracts.js").Revision;
+	manifestDigest: string;
+	effectiveSchemaDigest: string;
+	launchProfileDigest: string;
+	catalogVersion: number;
+	ttlMs: number;
+	cacheScope: "public" | "private";
+	authFingerprint: string;
+	publisherIdentity: {
+		status: "VERIFIED" | "UNVERIFIED";
+		claim: PublisherClaim | null;
+		signature: Signature | null;
+	};
+	operatorApproval: {
+		approvalStatus: "APPROVED";
+		approvedAtUtc: string;
+		keyId: string;
+	};
+	operatorSignature: Signature;
 }
 export interface LockFile {
-  schemaVersion: 1;
-  entries: LockEntry[];
+	schemaVersion: 1;
+	entries: LockEntry[];
 }
 export interface CatalogSnapshot {
-  schemaVersion: 1;
-  serverId: string;
-  protocolVersion: import("./contracts.js").Revision;
-  rawPages: import("./contracts.js").JsonValue[];
-  effectiveTools: import("./contracts.js").JsonValue[];
-  receivedAtUtc: string;
-  ttlMs: number;
-  cacheScope: "public" | "private";
-  catalogVersion: number;
-  authFingerprint: string;
+	schemaVersion: 1;
+	serverId: string;
+	protocolVersion: import("./contracts.js").Revision;
+	rawPages: import("./contracts.js").JsonValue[];
+	effectiveTools: import("./contracts.js").JsonValue[];
+	receivedAtUtc: string;
+	ttlMs: number;
+	cacheScope: "public" | "private";
+	catalogVersion: number;
+	authFingerprint: string;
 }
 export interface PolicyProfile {
-  schemaVersion: 1;
-  profileId: string;
-  policyVersion: string;
-  trustMode: import("./contracts.js").TrustMode;
-  profileCapabilities: string[];
-  servers: { serverId: string; capabilities: string[]; tools: { method: string; name: string; risks: import("./contracts.js").Risk[]; requiredCapabilities: string[]; hardDeny: boolean }[]; handlePointers: string[] }[];
-  allowedOrigins: string[];
-  keyId: string;
-  signature: Signature;
+	schemaVersion: 1;
+	profileId: string;
+	policyVersion: string;
+	trustMode: import("./contracts.js").TrustMode;
+	profileCapabilities: string[];
+	servers: {
+		serverId: string;
+		capabilities: string[];
+		tools: {
+			method: string;
+			name: string;
+			risks: import("./contracts.js").Risk[];
+			requiredCapabilities: string[];
+			hardDeny: boolean;
+		}[];
+		handlePointers: string[];
+	}[];
+	allowedOrigins: string[];
+	keyId: string;
+	signature: Signature;
 }
 export interface ApprovalClaims {
-  schemaVersion: 1;
-  principalId: string;
-  contextId: string;
-  agentRunId: string;
-  serverId: string;
-  approvedAction: string;
-  targetToolName: string;
-  canonicalArgumentsSha256: string;
-  catalogDigest: string;
-  policyVersion: string;
-  contextVersion: number;
-  nonce: string;
-  issuedAtUtc: string;
-  expiresAtUtc: string;
-  keyId: string;
+	schemaVersion: 1;
+	principalId: string;
+	contextId: string;
+	agentRunId: string;
+	serverId: string;
+	approvedAction: string;
+	targetToolName: string;
+	canonicalArgumentsSha256: string;
+	catalogDigest: string;
+	policyVersion: string;
+	contextVersion: number;
+	nonce: string;
+	issuedAtUtc: string;
+	expiresAtUtc: string;
+	keyId: string;
 }
 export interface ScopedApprovalToken {
-  claims: ApprovalClaims;
-  signature: Signature;
+	claims: ApprovalClaims;
+	signature: Signature;
 }
 export interface SecurityEvent {
-  schemaVersion: 1;
-  event_id: string;
-  logId: string;
-  seq: number;
-  contextId: string | null;
-  agentRunId: string | null;
-  serverId: string | null;
-  operationId: string | null;
-  occurredAtUtc: string;
-  layer: "BOOT" | "PROTOCOL" | "ATTESTATION" | "SCHEMA" | "POLICY" | "AUDIT";
-  decision: import("./contracts.js").Decision;
-  reason: string;
-  method: string | null;
-  name: string | null;
-  payloadSha256: string | null;
-  traceparent: string | null;
-  scenario: string | null;
-  source_reference: string | null;
-  execution_mode: "SYNTHETIC_REPRODUCTION" | "LIVE_INTERCEPTION";
-  is_real_interception: boolean;
-  latency_ms: number | null;
-  verification: "PENDING_EXECUTION" | "PASSED" | "FAILED" | "BLOCKED_ENVIRONMENT";
-  evidenceTier: import("./contracts.js").EvidenceTier;
+	schemaVersion: 1;
+	event_id: string;
+	logId: string;
+	seq: number;
+	contextId: string | null;
+	agentRunId: string | null;
+	serverId: string | null;
+	operationId: string | null;
+	occurredAtUtc: string;
+	layer: "BOOT" | "PROTOCOL" | "ATTESTATION" | "SCHEMA" | "POLICY" | "AUDIT";
+	decision: import("./contracts.js").Decision;
+	reason: string;
+	method: string | null;
+	name: string | null;
+	payloadSha256: string | null;
+	traceparent: string | null;
+	scenario: string | null;
+	source_reference: string | null;
+	execution_mode: "SYNTHETIC_REPRODUCTION" | "LIVE_INTERCEPTION";
+	is_real_interception: boolean;
+	latency_ms: number | null;
+	verification:
+		| "PENDING_EXECUTION"
+		| "PASSED"
+		| "FAILED"
+		| "BLOCKED_ENVIRONMENT";
+	evidenceTier: import("./contracts.js").EvidenceTier;
 }
 export interface Checkpoint {
-  schemaVersion: 1;
-  receiptId: string;
-  logId: string;
-  firstSeq: 1;
-  lastSeq: number;
-  eventCount: number;
-  genesisDigest: string;
-  headDigest: string;
-  createdAtUtc: string;
-  keyId: string;
+	schemaVersion: 1;
+	receiptId: string;
+	logId: string;
+	firstSeq: 1;
+	lastSeq: number;
+	eventCount: number;
+	genesisDigest: string;
+	headDigest: string;
+	createdAtUtc: string;
+	keyId: string;
 }
 export interface PublicReceipt {
-  schemaVersion: 1;
-  checkpoint: Checkpoint;
-  events: SecurityEvent[];
-  signature: Signature;
+	schemaVersion: 1;
+	checkpoint: Checkpoint;
+	events: SecurityEvent[];
+	signature: Signature;
 }
 export interface VerificationReport {
-  schemaVersion: 1;
-  status: "SIGNATURE_AND_CHAIN_VALID" | "INVALID" | "UNTRUSTED_KEY" | "UNSUPPORTED_CRYPTO";
-  reason: string;
-  verifiedEvents: number;
-  keyId: string | null;
-  freshness: "NOT_EXTERNALLY_ANCHORED";
+	schemaVersion: 1;
+	status:
+		| "SIGNATURE_AND_CHAIN_VALID"
+		| "INVALID"
+		| "UNTRUSTED_KEY"
+		| "UNSUPPORTED_CRYPTO";
+	reason: string;
+	verifiedEvents: number;
+	keyId: string | null;
+	freshness: "NOT_EXTERNALLY_ANCHORED";
 }
 export type WorkerRequest =
-  | { requestId: string; type: "INSPECT"; manifestText: string }
-  | { requestId: string; type: "RUN_FIXTURE"; fixtureId: string; seed: number }
-  | { requestId: string; type: "VERIFY"; receiptText: string; pinnedSpkiBase64url: string }
-  | { requestId: string; type: "RESET" };
+	| { requestId: string; type: "INSPECT"; manifestText: string }
+	| { requestId: string; type: "RUN_FIXTURE"; fixtureId: string; seed: number }
+	| {
+			requestId: string;
+			type: "VERIFY";
+			receiptText: string;
+			pinnedSpkiBase64url: string;
+	  }
+	| { requestId: string; type: "RESET" };
 export type WorkerResponse =
-  | { requestId: string; ok: true; data: import("./contracts.js").JsonValue }
-  | { requestId: string; ok: false; reason: string };
+	| { requestId: string; ok: true; data: import("./contracts.js").JsonValue }
+	| { requestId: string; ok: false; reason: string };
 export interface Fixture {
-  schemaVersion: 1;
-  event_id: string;
-  scenario: string;
-  source_reference: string | null;
-  execution_mode: "SYNTHETIC_REPRODUCTION";
-  is_real_interception: false;
-  latency_ms: number | null;
-  verification: "PENDING_EXECUTION" | "PASSED" | "FAILED" | "BLOCKED_ENVIRONMENT";
-  evidenceTier: import("./contracts.js").EvidenceTier;
-  requestSequence: import("./contracts.js").JsonValue[];
-  expectedDecisions: import("./contracts.js").Decision[];
+	schemaVersion: 1;
+	event_id: string;
+	scenario: string;
+	source_reference: string | null;
+	execution_mode: "SYNTHETIC_REPRODUCTION";
+	is_real_interception: false;
+	latency_ms: number | null;
+	verification:
+		| "PENDING_EXECUTION"
+		| "PASSED"
+		| "FAILED"
+		| "BLOCKED_ENVIRONMENT";
+	evidenceTier: import("./contracts.js").EvidenceTier;
+	requestSequence: import("./contracts.js").JsonValue[];
+	expectedDecisions: import("./contracts.js").Decision[];
 }
 export interface BenchmarkReport {
-  schemaVersion: 1;
-  runId: string;
-  startedAtUtc: string;
-  runtime: string;
-  os: string;
-  cpu: string;
-  seed: number;
-  warmupCount: number;
-  sampleCount: number;
-  stageLatencies: { stage: "TOTAL" | "JCS_HASH" | "POLICY"; p50Ms: number; p95Ms: number; p99Ms: number }[];
-  attacks: { attempted: number; prevented: number; ratio: number | null };
-  benign: { attempted: number; blocked: number; falsePositiveRate: number | null };
-  properties: { numRuns: number; seed: number; failures: number; counterexamplePath: string | null };
-  rawSamplesMs: number[];
+	schemaVersion: 1;
+	runId: string;
+	startedAtUtc: string;
+	runtime: string;
+	os: string;
+	cpu: string;
+	seed: number;
+	warmupCount: number;
+	sampleCount: number;
+	stageLatencies: {
+		stage: "TOTAL" | "JCS_HASH" | "POLICY";
+		p50Ms: number;
+		p95Ms: number;
+		p99Ms: number;
+	}[];
+	attacks: { attempted: number; prevented: number; ratio: number | null };
+	benign: {
+		attempted: number;
+		blocked: number;
+		falsePositiveRate: number | null;
+	};
+	properties: {
+		numRuns: number;
+		seed: number;
+		failures: number;
+		counterexamplePath: string | null;
+	};
+	rawSamplesMs: number[];
 }
 ```
 

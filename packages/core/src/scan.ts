@@ -35,6 +35,88 @@ import type {
 type Severity = ScanFinding["severity"];
 type Category = ScanFinding["category"];
 
+/** Structural confusables lookup interface matching `ConfusablesTable`. */
+export interface ConfusableMappingSource {
+	readonly mapping: ReadonlyMap<number, readonly number[]>;
+}
+
+/**
+ * Compact browser-safe default confusable prototype subset (Cyrillic, Greek,
+ * Armenian, and Fullwidth Latin homoglyphs) used when callers do not supply the
+ * full verified UTS #39 `confusables.txt` table.
+ */
+const BUILTIN_CONFUSABLE_PAIRS: ReadonlyArray<readonly [number, number]> = [
+	// Cyrillic -> Latin
+	[0x0405, 0x0053],
+	[0x0406, 0x0049],
+	[0x0408, 0x004a],
+	[0x0410, 0x0041],
+	[0x0412, 0x0042],
+	[0x0415, 0x0045],
+	[0x041a, 0x004b],
+	[0x041c, 0x004d],
+	[0x041d, 0x0048],
+	[0x041e, 0x004f],
+	[0x0420, 0x0050],
+	[0x0421, 0x0043],
+	[0x0422, 0x0054],
+	[0x0425, 0x0058],
+	[0x0430, 0x0061],
+	[0x0435, 0x0065],
+	[0x043e, 0x006f],
+	[0x0440, 0x0070],
+	[0x0441, 0x0063],
+	[0x0443, 0x0079],
+	[0x0445, 0x0078],
+	[0x0455, 0x0073],
+	[0x0456, 0x0069],
+	[0x0458, 0x006a],
+	[0x04bb, 0x0068],
+	[0x04cf, 0x006c],
+	[0x0501, 0x0064],
+	[0x051b, 0x0071],
+	[0x051d, 0x0077],
+	// Greek -> Latin
+	[0x0391, 0x0041],
+	[0x0392, 0x0042],
+	[0x0395, 0x0045],
+	[0x0396, 0x005a],
+	[0x0397, 0x0048],
+	[0x0399, 0x0049],
+	[0x039a, 0x004b],
+	[0x039c, 0x004d],
+	[0x039d, 0x004e],
+	[0x039f, 0x004f],
+	[0x03a1, 0x0050],
+	[0x03a4, 0x0054],
+	[0x03a7, 0x0058],
+	[0x03b1, 0x0061],
+	[0x03b9, 0x0069],
+	[0x03ba, 0x006b],
+	[0x03bd, 0x0076],
+	[0x03bf, 0x006f],
+	[0x03c1, 0x0070],
+	// Armenian -> Latin
+	[0x0570, 0x0068],
+	[0x0578, 0x006e],
+	[0x0581, 0x0067],
+	[0x0585, 0x006f],
+];
+
+function createBuiltinConfusablesTable(): ConfusableMappingSource {
+	const mapping = new Map<number, readonly number[]>();
+	for (const [source, target] of BUILTIN_CONFUSABLE_PAIRS) {
+		mapping.set(source, [target]);
+	}
+	for (let cp = 0xff01; cp <= 0xff5e; cp += 1) {
+		mapping.set(cp, [cp - 0xfee0]);
+	}
+	return { mapping };
+}
+
+const DEFAULT_CONFUSABLES_TABLE: ConfusableMappingSource =
+	createBuiltinConfusablesTable();
+
 /** Default and maximum budgets for one scan section. */
 export const SCAN_LIMITS = {
 	maxDepth: MAX_JSON_DEPTH,
@@ -54,6 +136,8 @@ export interface ScanOptions {
 	readonly schemaPointers?: readonly string[];
 	/** Severity of the high-entropy heuristic; defaults to `WARN`. */
 	readonly entropySeverity?: "WARN" | "QUARANTINE";
+	/** Optional full UTS #39 confusables table (defaults to built-in subset). */
+	readonly confusablesTable?: ConfusableMappingSource;
 	/** Budgets may only be tightened below `SCAN_LIMITS`. */
 	readonly maxDepth?: number;
 	readonly maxNodes?: number;
@@ -905,17 +989,134 @@ function descend(
 const NO_LABELS: readonly string[] = [];
 const MAX_JOINED_CHARS = LIMITS.maxText;
 
+const SCRIPT_NAMES = [
+	"Latin",
+	"Cyrillic",
+	"Greek",
+	"Armenian",
+	"Hebrew",
+	"Arabic",
+] as const;
+const SCRIPT_PATTERNS: ReadonlyArray<readonly [string, RegExp]> =
+	SCRIPT_NAMES.map((name) => [name, new RegExp(`^\\p{Script=${name}}$`, "u")]);
+const ANY_LETTER_RE = /^\p{L}$/u;
+const COMBINING_MARKS_RE = /\p{M}/gu;
+
+function scriptTagOf(cp: number): string | null {
+	if (cp < 0x80) return isUpper(cp) || isLower(cp) ? "Latin" : null;
+	const ch = String.fromCodePoint(cp);
+	for (const [name, re] of SCRIPT_PATTERNS) {
+		if (re.test(ch)) return name;
+	}
+	return ANY_LETTER_RE.test(ch) ? "Other" : null;
+}
+
+function collectConfusablePoints(
+	text: string,
+	mapping: ReadonlyMap<number, readonly number[]>,
+): string[] {
+	const points: string[] = [];
+	const seen = new Set<string>();
+	const pushPt = (cp: number): void => {
+		const label = formatCodePoint(cp);
+		if (!seen.has(label) && points.length < MAX_REPORTED_CODE_POINTS) {
+			seen.add(label);
+			points.push(label);
+		}
+	};
+	const hasAsciiLetterInText = /[A-Za-z]/.test(text);
+	let scripts = new Set<string>();
+	let hasAscii = false;
+	let lookalikes: number[] = [];
+
+	const flushToken = (): void => {
+		if (lookalikes.length > 0) {
+			const mixed = scripts.size >= 2;
+			const hasAsciiMapped =
+				hasAscii &&
+				lookalikes.some((cp) => {
+					const proto = mapping.get(cp);
+					return proto?.every((m) => m < 0x80) ?? false;
+				});
+			const standaloneEmbedded =
+				hasAsciiLetterInText &&
+				!hasAscii &&
+				lookalikes.every((cp) => {
+					const proto = mapping.get(cp);
+					return (
+						proto !== undefined &&
+						proto.length > 0 &&
+						proto.every((m) => m < 0x80)
+					);
+				});
+			if (mixed || hasAsciiMapped || standaloneEmbedded) {
+				for (const cp of lookalikes) pushPt(cp);
+			}
+		}
+		scripts = new Set();
+		hasAscii = false;
+		lookalikes = [];
+	};
+
+	for (const ch of text) {
+		const cp = ch.codePointAt(0) ?? 0;
+		if (cp < 0x80 && !isAlnum(cp)) {
+			flushToken();
+			continue;
+		}
+		const script = scriptTagOf(cp);
+		if (script !== null) scripts.add(script);
+		if (isUpper(cp) || isLower(cp)) hasAscii = true;
+		if (cp >= 0x80 && mapping.has(cp)) {
+			lookalikes.push(cp);
+		}
+	}
+	flushToken();
+	return points;
+}
+
+function skeletonKeyOf(
+	text: string,
+	mapping: ReadonlyMap<number, readonly number[]>,
+): string {
+	let out = "";
+	for (const ch of text) {
+		const cp = ch.codePointAt(0) ?? 0;
+		if (classifyCodePoint(cp) !== 0) continue;
+		const mapped = mapping.get(cp);
+		out += mapped === undefined ? ch : String.fromCodePoint(...mapped);
+	}
+	return out.replace(COMBINING_MARKS_RE, "");
+}
+
 class Scanner {
 	readonly findings: ScanFinding[] = [];
 	private readonly budgets: Budgets;
 	private readonly entropySeverity: Severity;
+	private readonly confusablesTable: ConfusableMappingSource;
 	private section: Section = newSection();
 	private suppressed = 0;
 	private suppressedRank = 0;
 
-	constructor(budgets: Budgets, entropySeverity: Severity) {
+	constructor(
+		budgets: Budgets,
+		entropySeverity: Severity,
+		confusablesTable: ConfusableMappingSource = DEFAULT_CONFUSABLES_TABLE,
+	) {
 		this.budgets = budgets;
 		this.entropySeverity = entropySeverity;
+		this.confusablesTable = confusablesTable;
+	}
+
+	/** Records an externally detected finding (for example skeleton collisions). */
+	addExternalFinding(finding: ScanFinding): void {
+		this.add(
+			finding.category,
+			finding.severity,
+			finding.pointer,
+			[...finding.codePoints],
+			finding.message,
+		);
 	}
 
 	beginSection(): void {
@@ -1257,6 +1458,19 @@ class Scanner {
 				`${hits.invisible.total} invisible, control or unpaired surrogate code point(s) in ${what}`,
 			);
 		}
+		const confusablePoints = collectConfusablePoints(
+			text,
+			this.confusablesTable.mapping,
+		);
+		if (confusablePoints.length > 0) {
+			this.add(
+				"CONFUSABLE",
+				"QUARANTINE",
+				frame,
+				confusablePoints,
+				`UTS #39 confusable or mixed-script lookalike code point(s) in ${what}`,
+			);
+		}
 	}
 
 	/** Secrets split across sibling string values of one container. */
@@ -1312,6 +1526,7 @@ export function scanValue(
 	const scanner = new Scanner(
 		resolveBudgets(options),
 		entropySeverityOf(options),
+		options.confusablesTable ?? DEFAULT_CONFUSABLES_TABLE,
 	);
 	scanner.scanRoot(value, "", trie);
 	return {
@@ -1401,9 +1616,11 @@ function inspectCatalogNow(
 	options: ScanOptions,
 ): ScanResult {
 	const started = options.clock?.monotonicMs() ?? 0;
+	const table = options.confusablesTable ?? DEFAULT_CONFUSABLES_TABLE;
 	const scanner = new Scanner(
 		resolveBudgets(options),
 		entropySeverityOf(options),
+		table,
 	);
 	const entries = new Map<string, ToolEntry>();
 	const rawTrie = newTrie();
@@ -1459,6 +1676,39 @@ function inspectCatalogNow(
 	scanner.scanRoot(rawPages, "/rawPages", rawTrie);
 	scanner.beginSection();
 	scanner.scanRoot(effectiveTools, "/effectiveTools", effectiveTrie);
+
+	const groups = new Map<
+		string,
+		Array<{ readonly pointer: string; readonly name: string }>
+	>();
+	for (const entry of entries.values()) {
+		if (entry.name !== null && entry.prefix.startsWith("/effectiveTools/")) {
+			const key = skeletonKeyOf(entry.name, table.mapping);
+			const group = groups.get(key) ?? [];
+			group.push({ pointer: `${entry.prefix}/name`, name: entry.name });
+			groups.set(key, group);
+		}
+	}
+	for (const group of groups.values()) {
+		const first = group[0];
+		if (first !== undefined && group.some((item) => item.name !== first.name)) {
+			for (const item of group) {
+				const nonAscii: string[] = [];
+				for (const ch of item.name) {
+					const cp = ch.codePointAt(0) ?? 0;
+					if (cp >= 0x80) nonAscii.push(formatCodePoint(cp));
+				}
+				scanner.addExternalFinding({
+					pointer: item.pointer,
+					category: "CONFUSABLE",
+					severity: "DENY",
+					codePoints: nonAscii,
+					message:
+						"tool name shares a UTS #39 skeleton with a different tool name",
+				});
+			}
+		}
+	}
 
 	const findings = scanner.finish();
 	const names = new Set<string>();

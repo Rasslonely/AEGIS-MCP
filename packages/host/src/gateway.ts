@@ -208,7 +208,9 @@ export interface GatewayAudit extends AuditPreparer {
 export type GatewayRepository = Pick<
 	StateRepository,
 	"loadContext" | "commitIntent" | "completeOperation"
->;
+> & {
+	readonly appendPreparedEvent?: (audit: PreparedAuditAppend) => Promise<void>;
+};
 
 export interface GatewayBinding {
 	contextId: string;
@@ -230,6 +232,8 @@ export interface GatewayConfig {
 	upstream: UpstreamTransport;
 	/** Wait for the upstream after sending, 1..MAX_UPSTREAM_TIMEOUT_MS. */
 	upstreamTimeoutMs: number;
+	/** When true, record denied/approval-required verdicts in the audit ledger. */
+	auditDenials?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -547,16 +551,106 @@ export class HostGateway {
 		const verdict = await this.#evaluate(context, invocation, argumentsSha256);
 		if (verdict.decision === "REQUIRE_APPROVAL") {
 			if (invocation.approvalToken === null) {
+				await this.#auditDenialIfEnabled(
+					context,
+					invocation,
+					argumentsSha256,
+					"REQUIRE_APPROVAL",
+					verdict.reason,
+				);
 				throw new GatewayError("APPROVAL_REQUIRED", verdict.reason);
 			}
 		} else if (verdict.decision !== "ALLOW") {
+			await this.#auditDenialIfEnabled(
+				context,
+				invocation,
+				argumentsSha256,
+				"DENY",
+				verdict.reason,
+			);
 			throw new GatewayError("POLICY_DENIED", verdict.reason);
 		}
-		await this.#assertCatalog(invocation);
+		try {
+			await this.#assertCatalog(invocation);
+		} catch (error) {
+			if (error instanceof GatewayError) {
+				await this.#auditDenialIfEnabled(
+					context,
+					invocation,
+					argumentsSha256,
+					"DENY",
+					error.code,
+				);
+			}
+			throw error;
+		}
 		if (verdict.decision === "ALLOW") {
 			return this.#storeAllowed(context, invocation, verdict, argumentsSha256);
 		}
-		return this.#storeApproved(invocation);
+		try {
+			return await this.#storeApproved(invocation);
+		} catch (error) {
+			if (
+				error instanceof GatewayError &&
+				(error.code === "APPROVAL_FAILED" ||
+					error.code === "POLICY_DENIED" ||
+					error.code === "CATALOG_MISMATCH")
+			) {
+				await this.#auditDenialIfEnabled(
+					context,
+					invocation,
+					argumentsSha256,
+					"DENY",
+					error.code,
+				);
+			}
+			throw error;
+		}
+	}
+
+	async #auditDenialIfEnabled(
+		context: AgentExecutionContext,
+		invocation: Invocation,
+		payloadSha256: string,
+		decision: "DENY" | "REQUIRE_APPROVAL",
+		reason: string,
+	): Promise<void> {
+		if (
+			this.#config.auditDenials !== true ||
+			typeof this.#config.repository.appendPreparedEvent !== "function"
+		) {
+			return;
+		}
+		const operationId = this.#mintOperationId();
+		for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+			const prepared = await this.#prepareAudit({
+				operationId,
+				contextId: context.contextId,
+				agentRunId: context.agentRunId,
+				serverId: invocation.serverId,
+				method: invocation.method,
+				name: invocation.name,
+				payloadSha256,
+				decision,
+				reason,
+				occurredAtUtc: this.#config.clock.nowUtc(),
+			});
+			if (prepared === null) continue;
+			try {
+				await this.#config.repository.appendPreparedEvent(prepared);
+			} catch (error) {
+				if (
+					error instanceof StoreError &&
+					error.code === "AUDIT_CONFLICT" &&
+					attempt < MAX_ATTEMPTS
+				) {
+					continue;
+				}
+				return;
+			}
+			this.#appendMirror(prepared);
+			return;
+		}
 	}
 
 	async #loadContext(): Promise<AgentExecutionContext> {

@@ -1,14 +1,14 @@
 {
-  "status": "PASS",
-  "architecture_version": "1.2",
-  "architecture_sha256": "c5baacfc4f7368c500a861daa7c40ea350535e47ee4056fb5b9d3b7d8197e5f2",
-  "non_test_files": 83,
-  "dedicated_tests": 48,
-  "phases": 16,
-  "units": 48,
-  "shards": 4,
-  "exact_tree_coverage": true,
-  "sqlite_ddl": "executed using Python sqlite3, not application runtime",
-  "application_tests": "NOT_RUN_NOT_IMPLEMENTED",
-  "errors": []
+	"status": "PASS",
+	"architecture_version": "1.2",
+	"architecture_sha256": "c5baacfc4f7368c500a861daa7c40ea350535e47ee4056fb5b9d3b7d8197e5f2",
+	"non_test_files": 83,
+	"dedicated_tests": 48,
+	"phases": 16,
+	"units": 48,
+	"shards": 4,
+	"exact_tree_coverage": true,
+	"sqlite_ddl": "executed using Python sqlite3, not application runtime",
+	"application_tests": "NOT_RUN_NOT_IMPLEMENTED",
+	"errors": []
 }

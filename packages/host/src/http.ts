@@ -154,6 +154,13 @@ export class HttpError extends Error {
 /* Public types                                                        */
 /* ------------------------------------------------------------------ */
 
+export interface HttpDiscoveryHandlers {
+	readonly initialize?: (params: JsonValue) => Promise<JsonValue> | JsonValue;
+	readonly ping?: () => Promise<JsonValue> | JsonValue;
+	readonly toolsList?: () => Promise<JsonValue> | JsonValue;
+	readonly serverDiscover?: () => Promise<JsonValue> | JsonValue;
+}
+
 export interface HttpServerOptions {
 	readonly config: RuntimeConfig;
 	/** The only route a request may take into the host. */
@@ -168,6 +175,62 @@ export interface HttpServerOptions {
 	readonly sessions?: LegacySessionRegistry | undefined;
 	/** Owner-only check for the token file; the OS provider when omitted. */
 	readonly permissions?: PermissionProvider | undefined;
+	/** Optional MCP discovery/handshake handlers for `serve` mode. */
+	readonly discovery?: HttpDiscoveryHandlers | undefined;
+	/** Optional alias resolver mapping exposed tool names to `(serverId, name)`. */
+	readonly resolveTarget?:
+		| ((
+				method: "tools/call" | "resources/read" | "prompts/get",
+				name: string,
+		  ) => { readonly serverId: string; readonly name: string } | null)
+		| undefined;
+	/** Optional JSON Schema validator for `tools/call` arguments. */
+	readonly validateInput?:
+		| ((
+				serverId: string,
+				toolName: string,
+				args: JsonValue,
+		  ) => Promise<{
+				readonly decision: "ALLOW" | "DENY";
+				readonly reason?: string;
+		  }>)
+		| undefined;
+	/** Optional pending approval token resolver for the "approve then retry" loop. */
+	readonly resolveApprovalToken?:
+		| ((target: {
+				readonly contextId: string;
+				readonly serverId: string;
+				readonly method: "tools/call" | "resources/read" | "prompts/get";
+				readonly name: string;
+				readonly arguments: JsonValue;
+				readonly catalogDigest: string;
+		  }) => Promise<{
+				readonly token: string;
+				readonly consume: () => void;
+		  } | null>)
+		| undefined;
+	/** Optional callback invoked when the HTTP endpoint denies before dispatch. */
+	readonly onDenied?:
+		| ((details: {
+				readonly serverId: string;
+				readonly method: "tools/call" | "resources/read" | "prompts/get";
+				readonly name: string;
+				readonly arguments: JsonValue;
+				readonly reason: string;
+		  }) => Promise<void>)
+		| undefined;
+	/** Optional callback invoked when dispatch requires operator approval. */
+	readonly onApprovalRequired?:
+		| ((details: {
+				readonly requestId: JsonRpcId;
+				readonly contextId: string;
+				readonly serverId: string;
+				readonly method: "tools/call" | "resources/read" | "prompts/get";
+				readonly name: string;
+				readonly arguments: JsonValue;
+				readonly catalogDigest: string;
+		  }) => Promise<void>)
+		| undefined;
 }
 
 export interface RunningHttpServer {
@@ -873,6 +936,44 @@ class LoopbackEndpoint {
 			return badRequest(res, request.id, eraFailure.rpc, eraFailure.message);
 		}
 		if (routed === null) {
+			const discovery = this.#options.discovery;
+			if (discovery !== undefined) {
+				let result: JsonValue | undefined;
+				let matched = false;
+				if (
+					request.method === "initialize" &&
+					discovery.initialize !== undefined
+				) {
+					matched = true;
+					result = await discovery.initialize(request.params);
+				} else if (request.method === "ping" && discovery.ping !== undefined) {
+					matched = true;
+					result = await discovery.ping();
+				} else if (
+					request.method === "tools/list" &&
+					discovery.toolsList !== undefined
+				) {
+					matched = true;
+					result = await discovery.toolsList();
+				} else if (
+					request.method === "server/discover" &&
+					discovery.serverDiscover !== undefined
+				) {
+					matched = true;
+					result = await discovery.serverDiscover();
+				}
+				if (matched) {
+					return writeReply(
+						res,
+						200,
+						JSON.stringify({
+							jsonrpc: "2.0",
+							id: request.id,
+							result: result ?? {},
+						}),
+					);
+				}
+			}
 			return rpcFailure(
 				res,
 				request.id,
@@ -881,29 +982,100 @@ class LoopbackEndpoint {
 			);
 		}
 		const { profile } = this.#settings;
-		const catalogDigest = await this.#options.catalog.currentDigest(
-			profile.serverId,
-		);
-		if (catalogDigest === null) {
-			return rpcFailure(res, request.id, DENIED.rpc, DENIED.message);
-		}
-		try {
-			const result = await this.#options.gateway.dispatch({
-				requestId: request.id,
-				contextId: this.#options.binding.contextId,
+		const resolvedTarget = this.#options.resolveTarget
+			? this.#options.resolveTarget(routed.method, routed.name)
+			: { serverId: profile.serverId, name: routed.name };
+		if (resolvedTarget === null) {
+			await this.#options.onDenied?.({
 				serverId: profile.serverId,
 				method: routed.method,
 				name: routed.name,
 				arguments: routed.arguments,
-				catalogDigest,
-				approvalToken: null,
+				reason: "TOOL_UNMAPPED",
 			});
+			return rpcFailure(res, request.id, DENIED.rpc, DENIED.message);
+		}
+		if (
+			routed.method === "tools/call" &&
+			this.#options.validateInput !== undefined
+		) {
+			const inputVerdict = await this.#options.validateInput(
+				resolvedTarget.serverId,
+				resolvedTarget.name,
+				routed.arguments,
+			);
+			if (inputVerdict.decision !== "ALLOW") {
+				await this.#options.onDenied?.({
+					serverId: resolvedTarget.serverId,
+					method: routed.method,
+					name: resolvedTarget.name,
+					arguments: routed.arguments,
+					reason: inputVerdict.reason ?? "INVALID_PARAMS",
+				});
+				return rpcFailure(
+					res,
+					request.id,
+					RPC_ERROR_CODES.INVALID_PARAMS,
+					"params are invalid for this method",
+				);
+			}
+		}
+		const catalogDigest = await this.#options.catalog.currentDigest(
+			resolvedTarget.serverId,
+		);
+		if (catalogDigest === null) {
+			await this.#options.onDenied?.({
+				serverId: resolvedTarget.serverId,
+				method: routed.method,
+				name: resolvedTarget.name,
+				arguments: routed.arguments,
+				reason: "CATALOG_DIGEST_MISSING",
+			});
+			return rpcFailure(res, request.id, DENIED.rpc, DENIED.message);
+		}
+		const pendingApproval = this.#options.resolveApprovalToken
+			? await this.#options.resolveApprovalToken({
+					contextId: this.#options.binding.contextId,
+					serverId: resolvedTarget.serverId,
+					method: routed.method,
+					name: resolvedTarget.name,
+					arguments: routed.arguments,
+					catalogDigest,
+				})
+			: null;
+		try {
+			const result = await this.#options.gateway.dispatch({
+				requestId: request.id,
+				contextId: this.#options.binding.contextId,
+				serverId: resolvedTarget.serverId,
+				method: routed.method,
+				name: resolvedTarget.name,
+				arguments: routed.arguments,
+				catalogDigest,
+				approvalToken: pendingApproval?.token ?? null,
+			});
+			pendingApproval?.consume();
 			writeReply(
 				res,
 				200,
 				JSON.stringify({ jsonrpc: "2.0", id: request.id, result }),
 			);
 		} catch (error) {
+			if (error instanceof GatewayError) {
+				if (error.code === "APPROVAL_REQUIRED" && pendingApproval === null) {
+					await this.#options.onApprovalRequired?.({
+						requestId: request.id,
+						contextId: this.#options.binding.contextId,
+						serverId: resolvedTarget.serverId,
+						method: routed.method,
+						name: resolvedTarget.name,
+						arguments: routed.arguments,
+						catalogDigest,
+					});
+				} else if (error.code === "APPROVAL_FAILED") {
+					pendingApproval?.consume();
+				}
+			}
 			const failure = describeGatewayFailure(error);
 			rpcFailure(res, request.id, failure.rpc, failure.message);
 		}

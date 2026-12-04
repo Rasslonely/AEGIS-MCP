@@ -8,6 +8,7 @@
   - `tests/unit/09-01.test.ts`
 
 ## Verification Evidence
+
 - **Gate G0 (Untracked Integrity):** PASS
 - **Gate G1 (Scope Lock):** PASS (`packages/core/src/events.ts`, `tests/unit/09-01.test.ts`)
 - **Gate G2 (Carbon + AST Gate):** PASS (0 violations, 0 placeholder slop)

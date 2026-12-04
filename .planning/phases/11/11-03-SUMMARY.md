@@ -1,7 +1,7 @@
 # Execution Unit 11-03 Summary — Kiro EARS policy and hook integration
 
 - **Commit:** `4a81433` (`feat(phase-11): complete slice 11-03 [kiro-v3 verified]`)
-- **Engine / Model / Effort:** `kiro-cli 3.5.0 (--v3)` | `claude-sonnet-5.5` | `high` *(timed out at 600s after writing all four target files; user authorized running Gates G0–G3.5 first, all passed with 0 retries needed)*
+- **Engine / Model / Effort:** `kiro-cli 3.5.0 (--v3)` | `claude-sonnet-5.5` | `high` _(timed out at 600s after writing all four target files; user authorized running Gates G0–G3.5 first, all passed with 0 retries needed)_
 - **Kiro Credits:** telemetry unparsed (`0.0` recorded cumulative)
 - **Modified Files:**
   - `.kiro/specs/requirements.md`
@@ -10,6 +10,7 @@
   - `tests/unit/11-03.test.ts`
 
 ## Verification Evidence
+
 - **Gate G0 (Untracked Integrity):** PASS
 - **Gate G1 (Scope Lock):** PASS (`.kiro/hooks/aegis.json`, `.kiro/specs/requirements.md`, `.kiro/steering/security-invariants.md`, `tests/unit/11-03.test.ts`; `packages/host/src/cli.ts` untouched)
 - **Gate G2 (Carbon + AST Gate):** PASS (0 violations, 0 placeholder slop)

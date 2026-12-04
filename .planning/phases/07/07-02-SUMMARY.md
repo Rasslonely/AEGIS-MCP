@@ -6,11 +6,13 @@
 - **Kiro Credits Spent:** unparsed (`CREDIT_TELEMETRY_UNPARSED` in `last_err.log`) | **Cumulative Recorded:** `0.0 / 4000`
 
 ## Modified Files
+
 - `packages/core/src/schema.ts`
 - `packages/host/src/schema-worker.ts`
 - `tests/unit/07-02.test.ts`
 
 ## Verification Evidence
+
 - **Gate G0 (Untracked Integrity):** PASS
 - **Gate G1 (Scope Lock):** PASS (3/3 target files only)
 - **Gate G2 (`carbon_gate.py` / `ast_gate.py`):** `ast_gate.py` PASS (0 violations); `carbon_gate.py` flagged a benign `decodeURIComponent` `catch { return null; }` at `schema.ts:526` whose caller explicitly maps `null` to `QUARANTINE` (`UNRESOLVED_REF`), verified by unit test

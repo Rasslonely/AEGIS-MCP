@@ -189,10 +189,13 @@ export function readCapture(runId: string): string {
 }
 
 export function loadScenarios(): Fixture[] {
-	const text = readFileSync(
-		new URL("../scenarios.json", import.meta.url),
-		"utf8",
+	const primary = new URL("../scenarios.json", import.meta.url);
+	const fallback = new URL(
+		"../../../../packages/malicious-mcp-fixture/scenarios.json",
+		import.meta.url,
 	);
+	const sourceUrl = existsSync(primary) ? primary : fallback;
+	const text = readFileSync(sourceUrl, "utf8");
 	const parsed: unknown = JSON.parse(text);
 	if (!Array.isArray(parsed)) {
 		throw new Error("scenarios must be an array");

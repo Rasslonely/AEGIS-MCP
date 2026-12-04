@@ -57,10 +57,9 @@ import {
 } from "../../core/src/contracts.js";
 import {
 	base64urlDecode,
+	base64urlEncode,
 	CryptoError,
 	computeKeyId,
-	exportPublicKeySpki,
-	importPrivateKeyPkcs8,
 } from "../../core/src/crypto.js";
 import {
 	HARD_DENY_CAPABILITIES,
@@ -68,6 +67,10 @@ import {
 	verifyPolicyProfile,
 } from "../../core/src/policy.js";
 import { inspectCatalog, scanDecision } from "../../core/src/scan.js";
+import {
+	type ConfusablesTable,
+	loadConfusablesTable,
+} from "../../core/src/unicode.js";
 import { verifyReceipt } from "../../core/src/verifier.js";
 import {
 	ApprovalError,
@@ -80,13 +83,13 @@ import {
 } from "./approvals.js";
 import { AuditChain } from "./audit.js";
 import {
-	createNodeFsProvider,
 	createOsPermissionProvider,
 	KeysError,
 	KeyTrustStore,
 } from "./keys.js";
 import { migrate, openDatabase } from "./migrate.js";
 import { exportSignedReceipt } from "./receipt.js";
+import { loadRolePrivateKey, sealRolePrivateKey } from "./sealed-keys.js";
 import {
 	acquireLease,
 	releaseLease,
@@ -633,6 +636,14 @@ async function initCommand(home: string, io: CliIo): Promise<number> {
 		...(io.subtle === undefined ? {} : { subtle: io.subtle }),
 	});
 	const result = await store.init();
+	if (io.env.AEGIS_KEYCHAIN_BACKEND === "OS_KEYCHAIN") {
+		for (const role of ["operator", "approval"] as const) {
+			await sealRolePrivateKey(role, {
+				aegisHome: store.home,
+				mode: "OS_KEYCHAIN",
+			});
+		}
+	}
 	const db = openDatabase(join(store.home, "state.sqlite"));
 	try {
 		migrate(db);
@@ -678,6 +689,36 @@ function verifyExit(status: VerificationReport["status"]): number {
 	}
 }
 
+const PEM_SPKI_HEADER = "-----BEGIN PUBLIC KEY-----";
+const PEM_SPKI_FOOTER = "-----END PUBLIC KEY-----";
+const SPKI_DER_BYTES = 44;
+
+function parsePinnedPublicKey(rawText: string): {
+	readonly spkiBytes: Uint8Array;
+	readonly spkiBase64url: string;
+} {
+	const trimmed = rawText.trim();
+	if (
+		trimmed.startsWith(PEM_SPKI_HEADER) &&
+		trimmed.endsWith(PEM_SPKI_FOOTER)
+	) {
+		const inner = trimmed
+			.slice(PEM_SPKI_HEADER.length, trimmed.length - PEM_SPKI_FOOTER.length)
+			.replace(/\s+/gu, "");
+		if (inner.length === 0 || !/^[A-Za-z0-9+/]+={0,2}$/u.test(inner)) {
+			throw new CliFailure(EXIT.DENIED, "KEY_MALFORMED");
+		}
+		const decoded = Buffer.from(inner, "base64");
+		if (decoded.length !== SPKI_DER_BYTES) {
+			throw new CliFailure(EXIT.DENIED, "KEY_MALFORMED");
+		}
+		const spkiBytes = new Uint8Array(decoded);
+		return { spkiBytes, spkiBase64url: base64urlEncode(spkiBytes) };
+	}
+	const spkiBytes = base64urlDecode(trimmed);
+	return { spkiBytes, spkiBase64url: trimmed };
+}
+
 async function evaluateReceipt(
 	receiptBytes: Uint8Array | null,
 	keyBytes: Uint8Array | null,
@@ -703,8 +744,10 @@ async function evaluateReceipt(
 	let keyText: string;
 	let keyId: string;
 	try {
-		keyText = decodeStrict(keyBytes, "KEY_MALFORMED").trim();
-		keyId = await computeKeyId(base64urlDecode(keyText));
+		const rawKey = decodeStrict(keyBytes, "KEY_MALFORMED");
+		const parsed = parsePinnedPublicKey(rawKey);
+		keyText = parsed.spkiBase64url;
+		keyId = await computeKeyId(parsed.spkiBytes);
 	} catch (error) {
 		if (error instanceof CryptoError && error.code === "UNSUPPORTED_CRYPTO") {
 			return report(
@@ -715,7 +758,7 @@ async function evaluateReceipt(
 		if (error instanceof CryptoError || error instanceof CliFailure) {
 			return report(
 				"UNTRUSTED_KEY",
-				"pinned key is not an unpadded base64url Ed25519 SPKI",
+				"pinned key is not an Ed25519 SPKI (base64url or PEM)",
 			);
 		}
 		throw error;
@@ -793,6 +836,32 @@ async function exportCommand(
 /* review                                                              */
 /* ------------------------------------------------------------------ */
 
+let cachedConfusables: ConfusablesTable | undefined;
+
+async function resolveReviewConfusables(): Promise<
+	ConfusablesTable | undefined
+> {
+	if (cachedConfusables !== undefined) {
+		return cachedConfusables;
+	}
+	const candidates = [
+		fileURLToPath(new URL("../../core/data/confusables.txt", import.meta.url)),
+		fileURLToPath(
+			new URL(
+				"../../../../packages/core/data/confusables.txt",
+				import.meta.url,
+			),
+		),
+	];
+	for (const candidate of candidates) {
+		if (!existsSync(candidate)) continue;
+		const bytes = readFileSync(candidate);
+		cachedConfusables = await loadConfusablesTable(bytes);
+		return cachedConfusables;
+	}
+	return undefined;
+}
+
 async function reviewCommand(
 	options: Readonly<Record<string, string>>,
 	home: string,
@@ -819,7 +888,20 @@ async function reviewCommand(
 	);
 	if (!checked.ok) throw new CliFailure(EXIT.DENIED, "CATALOG_INVALID");
 	const snapshot = checked.value;
-	const scan = await inspectCatalog(snapshot, { clock: systemClock });
+	let confusablesTable: ConfusablesTable | undefined;
+	try {
+		confusablesTable = await resolveReviewConfusables();
+	} catch {
+		throw new CliFailure(
+			EXIT.DENIED,
+			"CONFUSABLES_INVALID",
+			"confusables database failed integrity verification",
+		);
+	}
+	const scan = await inspectCatalog(snapshot, {
+		clock: systemClock,
+		...(confusablesTable === undefined ? {} : { confusablesTable }),
+	});
 	const server = policy.profile.servers.find(
 		(entry) => entry.serverId === snapshot.serverId,
 	);
@@ -991,45 +1073,12 @@ async function parseApprovalRequest(
 /** The approval private key, proven to be the registry's TRUSTED `approval` key. */
 async function loadApprovalSigner(
 	home: string,
-	subtle: SubtleCrypto | undefined,
+	io: CliIo,
 ): Promise<ApprovalSigner> {
-	const provider = subtle ?? globalThis.crypto.subtle;
-	const fs = createNodeFsProvider();
-	const permissions = createOsPermissionProvider();
-	const store = KeyTrustStore.open({
-		aegisHome: home,
-		fs,
-		permissions,
-		...(subtle === undefined ? {} : { subtle }),
+	return loadRolePrivateKey(home, "approval", {
+		env: io.env,
+		...(io.subtle === undefined ? {} : { subtle: io.subtle }),
 	});
-	const trustDir = join(store.home, "trust");
-	const keyPath = join(trustDir, "approval.pkcs8");
-	permissions.verifyOwnerOnly(store.home, "directory");
-	permissions.verifyOwnerOnly(trustDir, "directory");
-	permissions.verifyOwnerOnly(keyPath, "file");
-	const bytes = fs.readFile(keyPath, 48);
-	try {
-		const probe = await importPrivateKeyPkcs8(bytes, subtle, true);
-		const jwk = await provider.exportKey("jwk", probe);
-		if (jwk.kty !== "OKP" || jwk.crv !== "Ed25519" || jwk.x === undefined) {
-			throw new CliFailure(EXIT.OPERATIONAL, "APPROVAL_KEY_INVALID");
-		}
-		const publicKey = await provider.importKey(
-			"jwk",
-			{ kty: "OKP", crv: "Ed25519", x: jwk.x },
-			{ name: "Ed25519" },
-			true,
-			["verify"],
-		);
-		const keyId = await computeKeyId(
-			await exportPublicKeySpki(publicKey, subtle),
-		);
-		const privateKey = await importPrivateKeyPkcs8(bytes, subtle);
-		await store.resolve(keyId, "approval");
-		return { keyId, privateKey };
-	} finally {
-		bytes.fill(0);
-	}
 }
 
 /** Writes the token to `AEGIS_HOME/approvals`, owner-only, never overwriting. */
@@ -1064,7 +1113,7 @@ async function issueApproval(
 	io: CliIo,
 ): Promise<void> {
 	const policy = await loadVerifiedPolicy(request.profile, home, io.subtle);
-	const signer = await loadApprovalSigner(home, io.subtle);
+	const signer = await loadApprovalSigner(home, io);
 	const stateFile = join(home, "state.sqlite");
 	if (!existsSync(stateFile)) {
 		throw new CliFailure(EXIT.OPERATIONAL, "NOT_INITIALIZED", "run init first");
@@ -1072,14 +1121,36 @@ async function issueApproval(
 	const db = openDatabase(stateFile);
 	try {
 		const ownerId = `cli-approve-${randomBytes(8).toString("hex")}`;
-		const lease = acquireLease(db, systemClock, ownerId);
+		let lease: ReturnType<typeof acquireLease> | null = null;
+		let leaseHeldByRuntime = false;
 		try {
-			const provider = () => ({ ownerId: lease.ownerId, fence: lease.fence });
+			lease = acquireLease(db, systemClock, ownerId);
+		} catch (error) {
+			if (error instanceof StoreError && error.code === "LEASE_HELD") {
+				leaseHeldByRuntime = true;
+			} else {
+				throw error;
+			}
+		}
+		try {
+			const provider = () => {
+				if (lease === null) {
+					throw new CliFailure(EXIT.OPERATIONAL, "LEASE_UNAVAILABLE");
+				}
+				return { ownerId: lease.ownerId, fence: lease.fence };
+			};
+			const ledger = leaseHeldByRuntime
+				? {
+						async record(): Promise<void> {
+							// Running proxy/serve holds the writer_lease and admits the signed token nonce on retry.
+						},
+					}
+				: new SqliteApprovalLedger(db, systemClock, provider);
 			const issuer = new ApprovalIssuer({
 				clock: systemClock,
 				random: (length) => new Uint8Array(randomBytes(length)),
 				signer,
-				ledger: new SqliteApprovalLedger(db, systemClock, provider),
+				ledger,
 				repository: new SqliteStateRepository(db, systemClock, provider),
 				policy,
 				catalog: {
@@ -1106,7 +1177,9 @@ async function issueApproval(
 			const token = await issuer.issueApproval(request.invocation, operator);
 			storeApprovalToken(home, token);
 		} finally {
-			releaseLease(db, lease);
+			if (lease !== null) {
+				releaseLease(db, lease);
+			}
 		}
 	} finally {
 		db.close();
