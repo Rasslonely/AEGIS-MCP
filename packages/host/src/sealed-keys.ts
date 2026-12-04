@@ -9,7 +9,7 @@
  *   bound to AAD `{ purpose: "aegis-role-key", keyName: role }`.
  */
 
-import { renameSync, writeFileSync } from "node:fs";
+import { renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseBounded } from "../../core/src/canonical.js";
 import {
@@ -95,10 +95,15 @@ export async function sealRolePrivateKey(
 			keyName: role,
 		});
 		const tempPath = `${keyPath}.tmp.${process.pid}`;
-		writeFileSync(tempPath, `${JSON.stringify(sealed)}\n`, { mode: 0o600 });
-		permissions.enforceOwnerOnly(tempPath, "file");
-		renameSync(tempPath, keyPath);
-		permissions.verifyOwnerOnly(keyPath, "file");
+		try {
+			writeFileSync(tempPath, `${JSON.stringify(sealed)}\n`, { mode: 0o600 });
+			permissions.enforceOwnerOnly(tempPath, "file");
+			renameSync(tempPath, keyPath);
+			permissions.verifyOwnerOnly(keyPath, "file");
+		} catch (error) {
+			rmSync(tempPath, { force: true });
+			throw error;
+		}
 	} finally {
 		raw.fill(0);
 	}

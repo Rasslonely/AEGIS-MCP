@@ -14,6 +14,8 @@ import {
 	mkdirSync,
 	readFileSync,
 	realpathSync,
+	renameSync,
+	rmSync,
 	writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
@@ -142,10 +144,17 @@ export async function registerUpstream(
 			`ALREADY_EXISTS: ${launchFilePath} already exists (pass --force to replace)`,
 		);
 	}
-	writeFileSync(launchFilePath, `${JSON.stringify(envelope, null, 2)}\n`, {
-		mode: 0o600,
-	});
-	permissions.enforceOwnerOnly(launchFilePath, "file");
+	const tempPath = `${launchFilePath}.tmp.${process.pid}`;
+	try {
+		writeFileSync(tempPath, `${JSON.stringify(envelope, null, 2)}\n`, {
+			mode: 0o600,
+		});
+		permissions.enforceOwnerOnly(tempPath, "file");
+		renameSync(tempPath, launchFilePath);
+	} catch (error) {
+		rmSync(tempPath, { force: true });
+		throw error;
+	}
 
 	return {
 		launchFilePath,

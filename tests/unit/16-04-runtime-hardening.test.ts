@@ -419,6 +419,9 @@ describe("16-04 real-world installation and runtime hardening", () => {
 				arguments: { body: "summary" },
 			});
 			expect((blockedSink.error as { code: number }).code).toBe(-32003);
+			const blockedMsg = (blockedSink.error as { message: string }).message;
+			expect(blockedMsg).toMatch(/^APPROVAL_REQUIRED: /);
+			expect(blockedMsg).not.toContain("APPROVAL_REQUIRED: APPROVAL_REQUIRED:");
 
 			const approvalsDir = join(home, "approvals");
 			const requestFiles = readdirSync(approvalsDir).filter((f) =>
@@ -784,5 +787,28 @@ describe("16-04 real-world installation and runtime hardening", () => {
 				driver: mockDriver,
 			}),
 		).rejects.toBeInstanceOf(KeychainError);
+
+		// Atomic cleanup: a failed enforceOwnerOnly on temp file must leave zero .tmp. files
+		const basePermissions = createOsPermissionProvider();
+		await expect(
+			sealRolePrivateKey("receipt", {
+				aegisHome: home,
+				mode: "OS_KEYCHAIN",
+				driver: mockDriver,
+				permissions: {
+					verifyOwnerOnly: (path, kind) =>
+						basePermissions.verifyOwnerOnly(path, kind),
+					enforceOwnerOnly(path, kind) {
+						if (kind === "file" && path.includes(".tmp.")) {
+							throw new Error("injected_acl_failure");
+						}
+						basePermissions.enforceOwnerOnly(path, kind);
+					},
+				},
+			}),
+		).rejects.toThrow("injected_acl_failure");
+		expect(
+			readdirSync(join(home, "trust")).filter((name) => name.includes(".tmp.")),
+		).toEqual([]);
 	});
 });

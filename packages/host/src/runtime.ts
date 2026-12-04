@@ -70,7 +70,11 @@ import {
 	type UpstreamTransport,
 } from "./gateway.js";
 import { startHttpServer } from "./http.js";
-import { createOsPermissionProvider, KeyTrustStore } from "./keys.js";
+import {
+	createOsPermissionProvider,
+	KeyTrustStore,
+	type PermissionProvider,
+} from "./keys.js";
 import { migrate, openDatabase } from "./migrate.js";
 import { mirrorPathFor } from "./ops-cli.js";
 import { type ChildSession, createChildSpawner } from "./process.js";
@@ -151,14 +155,15 @@ export function resolvePendingApprovalToken(
 		readonly argumentsSha256: string;
 	},
 	clock: Clock = systemClock,
+	permissions: PermissionProvider = createOsPermissionProvider(),
 ): PendingTokenMatch | null {
 	const dir = join(home, "approvals");
 	if (!existsSync(dir)) return null;
-	const permissions = createOsPermissionProvider();
-	permissions.verifyOwnerOnly(dir, "directory");
 	const entries = readdirSync(dir)
 		.filter((name) => name.endsWith(".token"))
 		.sort();
+	if (entries.length === 0) return null;
+	permissions.verifyOwnerOnly(dir, "directory");
 	const nowIso = clock.nowUtc();
 	for (const entry of entries) {
 		const filePath = join(dir, entry);
@@ -781,6 +786,7 @@ export function createDefaultRuntime(): CliRuntime {
 					}
 				};
 
+				const approvalPermissions = createOsPermissionProvider();
 				const admitAndResolveApproval = async (target: {
 					readonly contextId: string;
 					readonly serverId: string;
@@ -810,6 +816,7 @@ export function createDefaultRuntime(): CliRuntime {
 							argumentsSha256: argsSha,
 						},
 						clock,
+						approvalPermissions,
 					);
 					if (found === null) return null;
 					try {
@@ -1183,7 +1190,9 @@ export function createDefaultRuntime(): CliRuntime {
 									id,
 									error: {
 										code: rpcErrorCodeForGateway(error),
-										message: `${error.code}: ${error.message}`,
+										message: error.message.startsWith(`${error.code}: `)
+											? error.message
+											: `${error.code}: ${error.message}`,
 									},
 								});
 								return;

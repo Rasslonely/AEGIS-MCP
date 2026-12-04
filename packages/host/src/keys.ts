@@ -447,7 +447,7 @@ function runWindowsTool(executable: string, args: readonly string[]): string {
 	return execFileSync(executable, [...args], {
 		encoding: "latin1",
 		windowsHide: true,
-		timeout: 15_000,
+		timeout: 60_000,
 		maxBuffer: 1024 * 1024,
 		stdio: ["ignore", "pipe", "pipe"],
 	});
@@ -495,6 +495,12 @@ function createWindowsPermissionProvider(): PermissionProvider {
 			assertKind(path, kind);
 			const nativePath = realpathSync.native(path);
 			const owner = currentIdentity();
+			if (kind === "file") {
+				const existing = scanAcl(nativePath, owner.name);
+				if (existing.ownerEntries > 0 && existing.foreign.length === 0) {
+					return;
+				}
+			}
 			const grant =
 				kind === "directory" ? `*${owner.sid}:(OI)(CI)F` : `*${owner.sid}:F`;
 			runWindowsTool(ICACLS, [nativePath, "/inheritance:r", "/grant:r", grant]);

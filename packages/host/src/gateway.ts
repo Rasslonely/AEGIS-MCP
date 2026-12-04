@@ -163,7 +163,7 @@ export class GatewayError extends Error {
 		options?: { cause?: unknown; storeCode?: StoreErrorCode },
 	) {
 		super(
-			`${code}: ${detail}`,
+			detail.startsWith(`${code}: `) ? detail : `${code}: ${detail}`,
 			options?.cause === undefined ? undefined : { cause: options.cause },
 		);
 		this.name = "GatewayError";
