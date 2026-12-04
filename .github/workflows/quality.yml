@@ -38,4 +38,24 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npx playwright install chromium
+      - name: Harden Node runtime ACLs
+        shell: pwsh
+        run: |
+          $nodeExe = (Get-Command node).Source
+          $nodeDir = Split-Path -Parent $nodeExe
+          $me = (whoami)
+          $dirAcl = New-Object System.Security.AccessControl.DirectorySecurity
+          $dirAcl.SetAccessRuleProtection($true, $false)
+          foreach ($id in @("NT AUTHORITY\SYSTEM", "BUILTIN\Administrators", $me)) {
+            $dirAcl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($id, "FullControl", "ContainerInherit,ObjectInherit", "None", "Allow")))
+          }
+          $dirAcl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule("BUILTIN\Users", "ReadAndExecute", "ContainerInherit,ObjectInherit", "None", "Allow")))
+          Set-Acl -LiteralPath $nodeDir -AclObject $dirAcl
+          $fileAcl = New-Object System.Security.AccessControl.FileSecurity
+          $fileAcl.SetAccessRuleProtection($true, $false)
+          foreach ($id in @("NT AUTHORITY\SYSTEM", "BUILTIN\Administrators", $me)) {
+            $fileAcl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule($id, "FullControl", "Allow")))
+          }
+          $fileAcl.AddAccessRule((New-Object System.Security.AccessControl.FileSystemAccessRule("BUILTIN\Users", "ReadAndExecute", "Allow")))
+          Set-Acl -LiteralPath $nodeExe -AclObject $fileAcl
       - run: npm test
