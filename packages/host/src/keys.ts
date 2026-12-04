@@ -470,10 +470,11 @@ function createWindowsPermissionProvider(): PermissionProvider {
 	};
 	const verifyOwnerOnly = (path: string, kind: PathKind): void => {
 		assertKind(path, kind);
+		const nativePath = realpathSync.native(path);
 		const owner = currentIdentity();
 		const scan = findForeignAclPrincipals(
-			runWindowsTool(ICACLS, [path]),
-			path,
+			runWindowsTool(ICACLS, [nativePath]),
+			nativePath,
 			owner.name,
 		);
 		if (scan.ownerEntries === 0) {
@@ -490,11 +491,12 @@ function createWindowsPermissionProvider(): PermissionProvider {
 	return {
 		enforceOwnerOnly(path, kind) {
 			assertKind(path, kind);
+			const nativePath = realpathSync.native(path);
 			const owner = currentIdentity();
 			const grant =
 				kind === "directory" ? `*${owner.sid}:(OI)(CI)F` : `*${owner.sid}:F`;
-			runWindowsTool(ICACLS, [path, "/inheritance:r", "/grant:r", grant]);
-			verifyOwnerOnly(path, kind);
+			runWindowsTool(ICACLS, [nativePath, "/inheritance:r", "/grant:r", grant]);
+			verifyOwnerOnly(nativePath, kind);
 		},
 		verifyOwnerOnly,
 	};

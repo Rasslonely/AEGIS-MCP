@@ -436,7 +436,7 @@ describe("15-02 operator console", () => {
 			expect(await page.locator("#catalog-list").textContent()).toContain(
 				"No catalogs loaded",
 			);
-			await waitForText(page, "#stream-status", "connected");
+			await waitForText(page, "#stream-status", "Stream: connected");
 			expect(await page.locator("#btn-connect").textContent()).toBe("Refresh");
 			expect(await page.locator("#btn-disconnect").isDisabled()).toBe(false);
 			expect(await page.locator("#bearer-token-input").inputValue()).toBe("");
@@ -493,7 +493,7 @@ describe("15-02 operator console", () => {
 			const scriptsBefore = await page.locator("script").count();
 			await connectUi(page);
 			await waitForText(page, "#approval-list .item-title", "onerror");
-			await waitForText(page, "#stream-status", "connected");
+			await waitForText(page, "#stream-status", "Stream: connected");
 
 			stack.server.publish({
 				type: "security_event",
@@ -568,7 +568,7 @@ describe("15-02 operator console", () => {
 
 			await connectUi(page);
 			await waitForText(page, "#approval-list .item-title", "send_http");
-			await waitForText(page, "#stream-status", "connected");
+			await waitForText(page, "#stream-status", "Stream: connected");
 			const row = page.locator(`li[data-request-id="${item.requestId}"]`);
 			expect(await row.locator(".status-badge").textContent()).toBe(
 				"[Pending]",
@@ -631,7 +631,7 @@ describe("15-02 operator console", () => {
 			});
 			const { page } = await openConsole(stack);
 			await connectUi(page);
-			await waitForText(page, "#stream-status", "connected");
+			await waitForText(page, "#stream-status", "Stream: connected");
 			await page
 				.locator(`li[data-request-id="${denied.requestId}"] .status-badge`)
 				.waitFor();
@@ -731,7 +731,7 @@ describe("15-02 operator console", () => {
 			const stack = await startStack();
 			const { page } = await openConsole(stack);
 			await connectUi(page);
-			await waitForText(page, "#stream-status", "connected");
+			await waitForText(page, "#stream-status", "Stream: connected");
 			const port = stack.server.port;
 
 			await stack.server.close();
@@ -894,7 +894,7 @@ describe("15-02 operator console", () => {
 				await page.emulateMedia({ reducedMotion: "reduce" });
 				await connectUi(page);
 				await waitForText(page, "#approval-list .item-title", "tttt");
-				await waitForText(page, "#stream-status", "connected");
+				await waitForText(page, "#stream-status", "Stream: connected");
 
 				const metrics = await page.evaluate(() => {
 					const width = window.innerWidth;

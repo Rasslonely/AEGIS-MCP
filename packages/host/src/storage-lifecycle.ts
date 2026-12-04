@@ -295,7 +295,16 @@ export function writeFileDurable(path: string, bytes: Uint8Array): void {
 
 /** Removes `path` when it exists. Other failures propagate. */
 export function discardFile(path: string): void {
-	rmSync(path, { force: true, maxRetries: 3 });
+	try {
+		rmSync(path, { force: true, maxRetries: 3 });
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code;
+		// On POSIX, unlinking under a non-directory parent raises ENOTDIR.
+		if (code === "ENOENT" || code === "ENOTDIR") {
+			return;
+		}
+		throw error;
+	}
 }
 
 /** Unique sibling name so concurrent writers never share a temp file. */
