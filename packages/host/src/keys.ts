@@ -468,15 +468,17 @@ function createWindowsPermissionProvider(): PermissionProvider {
 		}
 		return identity;
 	};
+	const scanAcl = (nativePath: string, ownerName: string): AclScan =>
+		findForeignAclPrincipals(
+			runWindowsTool(ICACLS, [nativePath]),
+			nativePath,
+			ownerName,
+		);
 	const verifyOwnerOnly = (path: string, kind: PathKind): void => {
 		assertKind(path, kind);
 		const nativePath = realpathSync.native(path);
 		const owner = currentIdentity();
-		const scan = findForeignAclPrincipals(
-			runWindowsTool(ICACLS, [nativePath]),
-			nativePath,
-			owner.name,
-		);
+		const scan = scanAcl(nativePath, owner.name);
 		if (scan.ownerEntries === 0) {
 			throw new KeysError("PERMISSION_UNVERIFIED", {
 				detail: "no owner entry in the access control list",
@@ -484,7 +486,7 @@ function createWindowsPermissionProvider(): PermissionProvider {
 		}
 		if (scan.foreign.length > 0) {
 			throw new KeysError("PERMISSION_UNVERIFIED", {
-				detail: "access control list grants other principals access",
+				detail: `access control list grants other principals access: ${scan.foreign.join(", ")}`,
 			});
 		}
 	};
@@ -496,6 +498,15 @@ function createWindowsPermissionProvider(): PermissionProvider {
 			const grant =
 				kind === "directory" ? `*${owner.sid}:(OI)(CI)F` : `*${owner.sid}:F`;
 			runWindowsTool(ICACLS, [nativePath, "/inheritance:r", "/grant:r", grant]);
+			// Strip explicit foreign ACEs (e.g. CREATOR OWNER or Administrators when elevated).
+			const after = scanAcl(nativePath, owner.name);
+			if (after.foreign.length > 0) {
+				const removeArgs = [...new Set(after.foreign)].flatMap((principal) => [
+					"/remove",
+					/^S-1-[0-9-]+$/i.test(principal) ? `*${principal}` : principal,
+				]);
+				runWindowsTool(ICACLS, [nativePath, ...removeArgs]);
+			}
 			verifyOwnerOnly(nativePath, kind);
 		},
 		verifyOwnerOnly,
